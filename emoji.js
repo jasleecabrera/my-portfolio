@@ -326,22 +326,7 @@ void main(){
   const api = {
     set, list, calm, groups, KINDS, flat, burst,
     kind(o, k) { o.kind = k; o.pulse = .8; o.vs -= 6; if (document.documentElement.classList.contains('no-gl')) o.el.style.backgroundImage = `url(${flat(k, 256)})`; },
-    mode(el, m) { const g = groups.get(el); if (!g) return; g.mode = m; g.items.forEach(o => { o.home = m === 'free'; if (m === 'drop') { o.vx += (Math.random() - .5) * 700; o.vy -= 300; } }); },
-    /* A picture of one box: its headline with the emojis on top */
-    snapshot(box, word) {
-      render(performance.now());
-      const c = document.createElement('canvas'), x = c.getContext('2d'), r = box.getBoundingClientRect(), k = 2, cs = getComputedStyle(word), w = word.getBoundingClientRect();
-      c.width = r.width * k; c.height = r.height * k; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-      x.save(); x.scale(k, k); x.translate(w.left - r.left + w.width / 2, w.top - r.top + w.height / 2);
-      x.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      if ('fontStretch' in x) x.fontStretch = 'expanded';
-      if ('letterSpacing' in x) x.letterSpacing = cs.letterSpacing;
-      const m = x.measureText(word.textContent);
-      x.fillStyle = cs.color; x.scale(w.width / Math.max(1, m.width), 1);
-      x.fillText(word.textContent, -m.width / 2, (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2); x.restore();
-      x.drawImage(canvas, r.left * scale, r.top * scale, r.width * scale, r.height * scale, 0, 0, c.width, c.height);
-      return c.toDataURL('image/png');
-    }
+    mode(el, m) { const g = groups.get(el); if (!g) return; g.mode = m; g.items.forEach(o => { o.home = m === 'free'; if (m === 'drop') { o.vx += (Math.random() - .5) * 700; o.vy -= 300; } }); }
   };
   document.querySelectorAll('.spot').forEach(add);
   try {

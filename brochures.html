@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brochures, Your Name</title>
+  <meta name="description" content="Brochures you can page through.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231557FF'/%3E%3Cpath d='M8 13a9 9 0 0 1 7-6' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script src="emoji.js" defer></script>
+  <script src="site.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="num" href="index.html" aria-label="Page 4. Go to the home page">04</a>
+  <nav aria-label="Pages">
+    <a href="index.html#work" aria-current="page">Work</a>
+    <a href="about.html">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <a class="num" href="campaigns.html" aria-label="Next page, Campaigns">05</a>
+</header>
+
+<main>
+  <section id="intro" class="hero">
+    <div class="sel title-frame"><h1 data-split data-fit=".78" data-max=".26">Brochures</h1></div>
+    <i class="spot h1s" data-kind="care"></i><i class="spot h2s" data-kind="like"></i>
+  </section>
+
+  <!-- EDIT: one <section class="brochure"> per brochure. List its pages in order, front cover first.
+       Use an even number of pages, all the same size. -->
+  <section class="brochure works" data-book>
+    <div class="book" style="--ratio:900/1270;view-transition-name:panel-brochures">
+      <div class="leaf"><img src="images/brochure-1.svg" alt="Page 1" draggable="false"><img src="images/brochure-2.svg" alt="Page 2" draggable="false"></div>
+      <div class="leaf"><img src="images/brochure-3.svg" alt="Page 3" draggable="false"><img src="images/brochure-4.svg" alt="Page 4" draggable="false"></div>
+      <div class="leaf"><img src="images/brochure-5.svg" alt="Page 5" draggable="false"><img src="images/brochure-6.svg" alt="Page 6" draggable="false"></div>
+      <div class="leaf"><img src="images/brochure-7.svg" alt="Page 7" draggable="false"><img src="images/brochure-8.svg" alt="Page 8" draggable="false"></div>
+    </div>
+    <div class="book-bar"><button class="btn quiet" type="button" data-turn="-1">Previous page</button><p class="book-num" aria-live="polite"></p><button class="btn" type="button" data-turn="1">Next page</button></div>
+    <p class="book-hint">Drag a page to turn it.</p>
+    <div class="overview">
+      <div><h2 class="blank-title">Brochure title</h2><p class="blank big-blank">Who it was for and what it had to explain</p></div>
+      <dl class="sel dotted facts">
+        <div><dt>Client</dt><dd class="blank">Client or school</dd></div>
+        <div><dt>Year</dt><dd class="blank">Year</dd></div>
+        <div><dt>Size</dt><dd class="blank">Paper size and fold</dd></div>
+        <div><dt>Tools</dt><dd class="blank">Tools you used</dd></div>
+      </dl>
+    </div>
+    <h2 class="sub">Every page</h2>
+    <div class="strip">
+      <button class="piece sel" type="button"><img src="images/brochure-1.svg" width="900" height="1270" alt="Brochure page 1" loading="lazy"><span class="cap"><b>Page 1</b></span></button>
+      <button class="piece sel" type="button"><img src="images/brochure-2.svg" width="900" height="1270" alt="Brochure page 2" loading="lazy"><span class="cap"><b>Page 2</b></span></button>
+      <button class="piece sel" type="button"><img src="images/brochure-3.svg" width="900" height="1270" alt="Brochure page 3" loading="lazy"><span class="cap"><b>Page 3</b></span></button>
+      <button class="piece sel" type="button"><img src="images/brochure-4.svg" width="900" height="1270" alt="Brochure page 4" loading="lazy"><span class="cap"><b>Page 4</b></span></button>
+      <button class="piece sel" type="button"><img src="images/brochure-5.svg" width="900" height="1270" alt="Brochure page 5" loading="lazy"><span class="cap"><b>Page 5</b></span></button>
+      <button class="piece sel" type="button"><img src="images/brochure-6.svg" width="900" height="1270" alt="Brochure page 6" loading="lazy"><span class="cap"><b>Page 6</b></span></button>
+      <button class="piece sel" type="button"><img src="images/brochure-7.svg" width="900" height="1270" alt="Brochure page 7" loading="lazy"><span class="cap"><b>Page 7</b></span></button>
+      <button class="piece sel" type="button"><img src="images/brochure-8.svg" width="900" height="1270" alt="Brochure page 8" loading="lazy"><span class="cap"><b>Page 8</b></span></button>
+    </div>
+  </section>
+
+  <a class="next" href="campaigns.html"><span>Next</span><strong data-fit=".94">Campaigns</strong></a>
+
+  <!-- ========== CONTACT (same on every page) ========== -->
+  <section id="contact" class="contact">
+    <h2 data-fit=".94">Contact</h2>
+    <i class="spot c1" data-kind="care"></i><i class="spot c2" data-kind="haha"></i><i class="spot c3" data-kind="like"></i>
+    <!-- EDIT: turn each blank into a link, for example
+         <dd><a href="mailto:me@example.com">me@example.com</a></dd> -->
+    <dl>
+      <div><dt>Email</dt><dd class="blank">Your email</dd></div>
+      <div><dt>LinkedIn</dt><dd class="blank">Your LinkedIn</dd></div>
+      <div><dt>Behance</dt><dd class="blank">Your Behance</dd></div>
+      <div><dt>Résumé</dt><dd class="blank">Your résumé PDF</dd></div>
+    </dl>
+  </section>
+  <dialog class="viewer" id="viewer" aria-label="Artwork viewer">
+    <img id="viewImg" alt="">
+    <div class="view-bar"><p id="viewCap"></p><p id="viewNum"></p><button class="btn quiet" type="button" data-step="-1">Previous</button><button class="btn quiet" type="button" data-step="1">Next</button><button class="btn" type="button" id="viewClose">Close</button></div>
+  </dialog>
+</main>
+</body>
+</html>

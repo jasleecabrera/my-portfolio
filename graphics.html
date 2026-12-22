@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Graphics, Your Name</title>
+  <meta name="description" content="Social posts, banners and other graphics.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231557FF'/%3E%3Cpath d='M8 13a9 9 0 0 1 7-6' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script src="emoji.js" defer></script>
+  <script src="site.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="num" href="index.html" aria-label="Page 3. Go to the home page">03</a>
+  <nav aria-label="Pages">
+    <a href="index.html#work" aria-current="page">Work</a>
+    <a href="about.html">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <a class="num" href="brochures.html" aria-label="Next page, Brochures">04</a>
+</header>
+
+<main>
+  <section id="intro" class="hero">
+    <div class="sel title-frame"><h1 data-split data-fit=".78" data-max=".26">Graphics</h1></div>
+    <i class="spot h1s" data-kind="wow"></i><i class="spot h2s" data-kind="haha"></i>
+  </section>
+
+  <!-- EDIT: put your graphics in the images folder, then change src, width, height, alt, the title and the year.
+       Copy a <button> to add one. Any size works, nothing gets cropped. -->
+  <section id="gallery" class="works">
+    <div class="masonry">
+      <button class="piece sel" type="button"><img src="images/graphic-1.svg" width="1080" height="1080" alt="Placeholder graphic 1" style="view-transition-name:panel-graphics"><span class="cap"><b class="blank">Graphic title</b><span class="blank">Year</span></span></button>
+      <button class="piece sel" type="button"><img src="images/graphic-2.svg" width="1080" height="1350" alt="Placeholder graphic 2"><span class="cap"><b class="blank">Graphic title</b><span class="blank">Year</span></span></button>
+      <button class="piece sel" type="button"><img src="images/graphic-3.svg" width="1600" height="900" alt="Placeholder graphic 3"><span class="cap"><b class="blank">Graphic title</b><span class="blank">Year</span></span></button>
+      <button class="piece sel" type="button"><img src="images/graphic-4.svg" width="1080" height="1080" alt="Placeholder graphic 4"><span class="cap"><b class="blank">Graphic title</b><span class="blank">Year</span></span></button>
+      <button class="piece sel" type="button"><img src="images/graphic-5.svg" width="1080" height="1350" alt="Placeholder graphic 5" loading="lazy"><span class="cap"><b class="blank">Graphic title</b><span class="blank">Year</span></span></button>
+      <button class="piece sel" type="button"><img src="images/graphic-6.svg" width="1080" height="1080" alt="Placeholder graphic 6" loading="lazy"><span class="cap"><b class="blank">Graphic title</b><span class="blank">Year</span></span></button>
+      <button class="piece sel" type="button"><img src="images/graphic-7.svg" width="1600" height="900" alt="Placeholder graphic 7" loading="lazy"><span class="cap"><b class="blank">Graphic title</b><span class="blank">Year</span></span></button>
+      <button class="piece sel" type="button"><img src="images/graphic-8.svg" width="1080" height="1080" alt="Placeholder graphic 8" loading="lazy"><span class="cap"><b class="blank">Graphic title</b><span class="blank">Year</span></span></button>
+    </div>
+  </section>
+
+  <a class="next" href="brochures.html"><span>Next</span><strong data-fit=".94">Brochures</strong></a>
+
+  <!-- ========== CONTACT (same on every page) ========== -->
+  <section id="contact" class="contact">
+    <h2 data-fit=".94">Contact</h2>
+    <i class="spot c1" data-kind="care"></i><i class="spot c2" data-kind="haha"></i><i class="spot c3" data-kind="like"></i>
+    <!-- EDIT: turn each blank into a link, for example
+         <dd><a href="mailto:me@example.com">me@example.com</a></dd> -->
+    <dl>
+      <div><dt>Email</dt><dd class="blank">Your email</dd></div>
+      <div><dt>LinkedIn</dt><dd class="blank">Your LinkedIn</dd></div>
+      <div><dt>Behance</dt><dd class="blank">Your Behance</dd></div>
+      <div><dt>Résumé</dt><dd class="blank">Your résumé PDF</dd></div>
+    </dl>
+  </section>
+  <dialog class="viewer" id="viewer" aria-label="Artwork viewer">
+    <img id="viewImg" alt="">
+    <div class="view-bar"><p id="viewCap"></p><p id="viewNum"></p><button class="btn quiet" type="button" data-step="-1">Previous</button><button class="btn quiet" type="button" data-step="1">Next</button><button class="btn" type="button" id="viewClose">Close</button></div>
+  </dialog>
+</main>
+</body>
+</html>
