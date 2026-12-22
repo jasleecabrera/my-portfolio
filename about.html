@@ -5,57 +5,47 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>About, Your Name</title>
   <meta name="description" content="About a UI/UX Designer and Multimedia Designer.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23C4259B'/%3E%3Cpath d='M16 7v18' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
-  <script>
-    /* Keeps the visitor's colour, motion and dark mode choices between pages */
-    (function (d) {
-      var s = {}; try { s = JSON.parse(localStorage.getItem('look') || '{}'); } catch (e) {}
-      var dark = 'dark' in s ? s.dark : matchMedia('(prefers-color-scheme: dark)').matches;
-      d.dataset.theme = dark ? 'dark' : 'light';
-      if (s.accent) d.style.setProperty('--accent', s.accent);
-      if (s.bez) d.style.setProperty('--ease', 'cubic-bezier(' + s.bez.join(',') + ')');
-    })(document.documentElement);
-  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231557FF'/%3E%3Cpath d='M8 13a9 9 0 0 1 7-6' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
   <link rel="stylesheet" href="style.css">
+  <script src="glass.js" defer></script>
   <script src="site.js" defer></script>
 </head>
 <body>
 <header class="top">
-  <!-- EDIT: your name -->
-  <a class="brand" href="index.html">Your Name</a>
+  <a class="num" href="index.html" aria-label="Page 6. Go to the home page">06</a>
   <nav aria-label="Pages">
     <a href="index.html#work">Work</a>
     <a href="about.html" aria-current="page">About</a>
     <a href="playground.html">Playground</a>
     <a href="#contact">Contact</a>
   </nav>
+  <a class="num" href="playground.html" aria-label="Next page, Playground">07</a>
 </header>
 
 <main>
-  <section id="intro" class="about" data-clip="Intro">
-    <!-- EDIT: replace this div with <img class="photo" src="photo.jpg" alt="Your name"> -->
-    <div class="photo blank">Your photo</div>
-    <div>
-      <h1 class="page-title">About</h1>
-      <!-- EDIT: your bio -->
-      <p class="blank big-blank tall">Your bio, two or three short paragraphs</p>
-    </div>
+  <section id="intro" class="about">
+    <h1 class="huge"><span data-ink>About</span></h1>
+    <!-- EDIT: put <img src="photo.jpg" alt="Your name"> in place of the inner div -->
+    <div class="sel photo"><div class="blank">Your photo</div></div>
+    <!-- EDIT: your bio -->
+    <p class="blank big-blank bio">Your bio, two or three short paragraphs</p>
+    <i class="spot a1" data-shape="star" data-color="#FFD400"></i><i class="spot a2" data-shape="ball" data-color="#FF4A1C"></i>
   </section>
 
-  <section id="skills" class="paper mix" data-clip="Skills" style="--m:.5">
-    <div class="mix-grid" aria-hidden="true"><i style="--r:90deg;--dx:22px;--dy:-20px;--h:#F2B705"></i><i style="--r:-45deg;--dx:-8px;--dy:16px;--h:#0E7F4B"></i><i style="--r:180deg;--dx:16px;--dy:-10px;--h:#2D54E8"></i><i style="--r:30deg;--dx:-26px;--dy:24px;--h:#C4259B"></i><i style="--r:-120deg;--dx:10px;--dy:-14px;--h:#FF6A48"></i><i style="--r:60deg;--dx:-18px;--dy:8px;--h:#F2B705"></i><i style="--r:90deg;--dx:22px;--dy:-20px;--h:#0E7F4B"></i><i style="--r:-45deg;--dx:-8px;--dy:16px;--h:#2D54E8"></i><i style="--r:180deg;--dx:16px;--dy:-10px;--h:#C4259B"></i><i style="--r:30deg;--dx:-26px;--dy:24px;--h:#FF6A48"></i><i style="--r:-120deg;--dx:10px;--dy:-14px;--h:#F2B705"></i><i style="--r:60deg;--dx:-18px;--dy:8px;--h:#0E7F4B"></i><i style="--r:90deg;--dx:22px;--dy:-20px;--h:#2D54E8"></i><i style="--r:-45deg;--dx:-8px;--dy:16px;--h:#C4259B"></i><i style="--r:180deg;--dx:16px;--dy:-10px;--h:#FF6A48"></i><i style="--r:30deg;--dx:-26px;--dy:24px;--h:#F2B705"></i><i style="--r:-120deg;--dx:10px;--dy:-14px;--h:#0E7F4B"></i><i style="--r:60deg;--dx:-18px;--dy:8px;--h:#2D54E8"></i><i style="--r:90deg;--dx:22px;--dy:-20px;--h:#C4259B"></i><i style="--r:-45deg;--dx:-8px;--dy:16px;--h:#FF6A48"></i><i style="--r:180deg;--dx:16px;--dy:-10px;--h:#F2B705"></i><i style="--r:30deg;--dx:-26px;--dy:24px;--h:#0E7F4B"></i><i style="--r:-120deg;--dx:10px;--dy:-14px;--h:#2D54E8"></i><i style="--r:60deg;--dx:-18px;--dy:8px;--h:#C4259B"></i></div>
-    <label class="mixer"><span>UI/UX</span><input id="mix" type="range" min="0" max="100" value="50" aria-label="Mix between UI/UX and Multimedia"><span>Multimedia</span></label>
+  <section id="skills" class="mix" style="--m:.5">
+    <div class="sk-ui"><h2>UI/UX</h2><ul><li>User research</li><li>Wireframes</li><li>Prototypes</li><li>Design systems</li></ul></div>
+    <div class="mix-mid">
+      <i class="spot mx" data-shape="morph" data-color="#1557FF"></i>
+      <label class="mixer"><span>UI/UX</span><input id="mix" type="range" min="0" max="100" value="50" aria-label="Mix between UI/UX and Multimedia"><span>Multimedia</span></label>
+    </div>
     <!-- EDIT: keep only what you actually do -->
-    <div class="skills">
-      <div class="sk-ui"><h2>UI/UX</h2><ul><li>User research</li><li>Wireframes</li><li>Prototypes</li><li>Design systems</li></ul></div>
-      <div class="sk-mm"><h2>Multimedia</h2><ul><li>Motion graphics</li><li>Video editing</li><li>Illustration</li><li>Graphic design</li></ul></div>
-    </div>
+    <div class="sk-mm"><h2>Multimedia</h2><ul><li>Motion graphics</li><li>Video editing</li><li>Illustration</li><li>Graphic design</li></ul></div>
   </section>
 
-  <section id="experience" class="exp" data-clip="Experience">
+  <section id="experience" class="exp">
     <h2>Experience</h2>
     <!-- EDIT: copy a <li> to add a job, school or certificate -->
     <ol>
@@ -69,8 +59,9 @@
   </section>
 
   <!-- ========== CONTACT (same on every page) ========== -->
-  <section id="contact" class="contact" data-clip="Contact">
-    <h2>Contact</h2>
+  <section id="contact" class="contact" data-fill="#0B0B0F">
+    <h2 data-ink data-fit=".94">Contact</h2>
+    <i class="spot c1" data-shape="drop" data-color="#1557FF"></i><i class="spot c2" data-shape="ball" data-color="#FFD400"></i><i class="spot c3" data-shape="star" data-color="#FF4A1C"></i>
     <!-- EDIT: turn each blank into a link, for example
          <dd><a href="mailto:me@example.com">me@example.com</a></dd> -->
     <dl>
@@ -81,10 +72,5 @@
     </dl>
   </section>
 </main>
-
-<nav class="timeline" id="timeline" aria-label="Sections on this page">
-  <div class="clips" id="clips"></div>
-  <i class="playhead" id="playhead" aria-hidden="true"></i>
-</nav>
 </body>
 </html>

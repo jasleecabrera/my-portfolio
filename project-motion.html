@@ -5,54 +5,44 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Project title, Your Name</title>
   <meta name="description" content="Case study: Multimedia, motion graphics.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23C4259B'/%3E%3Cpath d='M16 7v18' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
-  <script>
-    /* Keeps the visitor's colour, motion and dark mode choices between pages */
-    (function (d) {
-      var s = {}; try { s = JSON.parse(localStorage.getItem('look') || '{}'); } catch (e) {}
-      var dark = 'dark' in s ? s.dark : matchMedia('(prefers-color-scheme: dark)').matches;
-      d.dataset.theme = dark ? 'dark' : 'light';
-      if (s.accent) d.style.setProperty('--accent', s.accent);
-      if (s.bez) d.style.setProperty('--ease', 'cubic-bezier(' + s.bez.join(',') + ')');
-    })(document.documentElement);
-  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231557FF'/%3E%3Cpath d='M8 13a9 9 0 0 1 7-6' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
   <link rel="stylesheet" href="style.css">
+  <script src="glass.js" defer></script>
   <script src="site.js" defer></script>
 </head>
-<body class="project" style="--bg:#2D54E8;--fg:#FFFFFF;--on:#FFFFFF">
+<body>
 <header class="top">
-  <!-- EDIT: your name -->
-  <a class="brand" href="index.html">Your Name</a>
+  <a class="num" href="index.html" aria-label="Page 5. Go to the home page">05</a>
   <nav aria-label="Pages">
     <a href="index.html#work" aria-current="page">Work</a>
     <a href="about.html">About</a>
     <a href="playground.html">Playground</a>
     <a href="#contact">Contact</a>
   </nav>
+  <a class="num" href="about.html" aria-label="Next page, About">06</a>
 </header>
 
 <main>
-  <section id="intro" class="hero" data-clip="Intro" data-play-in style="--p:0">
-    <div class="stage" style="view-transition-name:stage-motion">
-      <div class="art"><svg class="tiles" viewBox="0 0 640 700" aria-hidden="true"><g transform="translate(95 125)"><g class="t L1" style="--x:-220px;--y:-160px;--rot:-90deg"><rect width="150" height="150" fill="none"/><path fill="#F2B705" d="M0 150A150 150 0 0 1 150 0V150Z"/></g></g><g transform="translate(245 125)"><g class="t L2" style="--x:60px;--y:-260px;--rot:0deg"><rect width="150" height="150" fill="none"/><circle cx="75" cy="75" r="75" fill="#F7F8FA"/><circle cx="75" cy="75" r="34" fill="#14161B"/></g></g><g transform="translate(395 125)"><g class="t L1" style="--x:240px;--y:-120px;--rot:180deg"><rect width="150" height="150" fill="none"/><path fill="#FF6A48" d="M0 0A150 150 0 0 1 150 150H0Z"/></g></g><g transform="translate(95 275)"><g class="t L3" style="--x:-280px;--y:20px;--rot:0deg"><rect width="150" height="150" fill="none"/><path fill="#14161B" d="M0 0H150V25H0ZM0 50H150V75H0ZM0 100H150V125H0Z"/></g></g><g transform="translate(245 275)"><g class="t L4" style="--x:0px;--y:0px;--rot:135deg"><rect width="150" height="150" fill="none"/><rect width="150" height="150" fill="#FF6A48"/><path fill="#F2B705" d="M0 150L75 0L150 150Z"/></g></g><g transform="translate(395 275)"><g class="t L2" style="--x:260px;--y:60px;--rot:0deg"><rect width="150" height="150" fill="none"/><circle cx="75" cy="75" r="75" fill="#3FD08A"/></g></g><g transform="translate(95 425)"><g class="t L1" style="--x:-180px;--y:220px;--rot:90deg"><rect width="150" height="150" fill="none"/><path fill="#F7F8FA" d="M0 0H150A150 150 0 0 1 0 150Z"/></g></g><g transform="translate(245 425)"><g class="t L4" style="--x:-40px;--y:280px;--rot:-180deg"><rect width="150" height="150" fill="none"/><rect width="150" height="150" fill="#3FD08A"/><path fill="#14161B" d="M0 0H150A75 75 0 0 1 0 0Z"/></g></g><g transform="translate(395 425)"><g class="t L3" style="--x:240px;--y:200px;--rot:90deg"><rect width="150" height="150" fill="none"/><path fill="#F2B705" d="M0 0H25V150H0ZM50 0H75V150H50ZM100 0H125V150H100Z"/></g></g></svg></div>
-      <div class="stage-text">
-        <p>Multimedia, motion graphics</p>
-        <!-- EDIT: project title -->
-        <h1>Project title</h1>
-      </div>
+  <section id="intro" class="hero" data-play-in style="--p:0">
+    <p class="kind">Multimedia, motion graphics</p>
+    <div class="sel title-frame">
+      <!-- EDIT: project title -->
+      <h1 data-split data-fit=".93" data-max=".26">Project title</h1>
     </div>
+    <div class="panel wide" data-fill="#1557FF" style="--bg:#1557FF;--fg:#FFFFFF;view-transition-name:panel-motion"><div class="art"><svg class="tiles" viewBox="0 0 640 700" aria-hidden="true"><g transform="translate(95 125)"><g class="t L1" style="--x:-220px;--y:-160px;--rot:-90deg"><rect width="150" height="150" fill="none"/><path fill="#FFD400" d="M0 150A150 150 0 0 1 150 0V150Z"/></g></g><g transform="translate(245 125)"><g class="t L2" style="--x:60px;--y:-260px;--rot:0deg"><rect width="150" height="150" fill="none"/><circle cx="75" cy="75" r="75" fill="#FFFFFF"/><circle cx="75" cy="75" r="34" fill="#0B0B0F"/></g></g><g transform="translate(395 125)"><g class="t L1" style="--x:240px;--y:-120px;--rot:180deg"><rect width="150" height="150" fill="none"/><path fill="#FF4A1C" d="M0 0A150 150 0 0 1 150 150H0Z"/></g></g><g transform="translate(95 275)"><g class="t L3" style="--x:-280px;--y:20px;--rot:0deg"><rect width="150" height="150" fill="none"/><path fill="#0B0B0F" d="M0 0H150V25H0ZM0 50H150V75H0ZM0 100H150V125H0Z"/></g></g><g transform="translate(245 275)"><g class="t L4" style="--x:0px;--y:0px;--rot:135deg"><rect width="150" height="150" fill="none"/><rect width="150" height="150" fill="#FF4A1C"/><path fill="#FFD400" d="M0 150L75 0L150 150Z"/></g></g><g transform="translate(395 275)"><g class="t L2" style="--x:260px;--y:60px;--rot:0deg"><rect width="150" height="150" fill="none"/><circle cx="75" cy="75" r="75" fill="#A9C1FF"/></g></g><g transform="translate(95 425)"><g class="t L1" style="--x:-180px;--y:220px;--rot:90deg"><rect width="150" height="150" fill="none"/><path fill="#FFFFFF" d="M0 0H150A150 150 0 0 1 0 150Z"/></g></g><g transform="translate(245 425)"><g class="t L4" style="--x:-40px;--y:280px;--rot:-180deg"><rect width="150" height="150" fill="none"/><rect width="150" height="150" fill="#A9C1FF"/><path fill="#0B0B0F" d="M0 0H150A75 75 0 0 1 0 0Z"/></g></g><g transform="translate(395 425)"><g class="t L3" style="--x:240px;--y:200px;--rot:90deg"><rect width="150" height="150" fill="none"/><path fill="#FFD400" d="M0 0H25V150H0ZM50 0H75V150H50ZM100 0H125V150H100Z"/></g></g></svg></div></div>
+    <i class="spot h1s" data-shape="ring" data-color="#FF4A1C"></i><i class="spot h2s" data-shape="ball" data-color="#FFD400"></i>
   </section>
 
   <!-- EDIT: project details -->
-  <section id="overview" class="overview" data-clip="Overview">
+  <section id="overview" class="overview">
     <div>
       <h2>Overview</h2>
       <p class="blank big-blank">What this project is, in two or three sentences</p>
     </div>
-    <dl class="facts">
+    <dl class="sel dotted facts">
       <div><dt>Role</dt><dd class="blank">Your role</dd></div>
       <div><dt>Year</dt><dd class="blank">Year</dd></div>
       <div><dt>Tools</dt><dd class="blank">Tools you used</dd></div>
@@ -60,11 +50,11 @@
     </dl>
   </section>
 
-  <section class="paper" id="edit" data-clip="Timing">
+  <section id="edit">
     <h2>Retime the animation</h2>
     <p class="hint-lg">Drag a bar to move a layer. Drag its right end to make it slower.</p>
     <div class="editor retime" id="player" data-player style="--p:0">
-      <div class="canvas blue"><svg class="tiles" viewBox="0 0 640 700" aria-hidden="true"><g transform="translate(95 125)"><g class="t L1" style="--x:-220px;--y:-160px;--rot:-90deg"><rect width="150" height="150" fill="none"/><path fill="#F2B705" d="M0 150A150 150 0 0 1 150 0V150Z"/></g></g><g transform="translate(245 125)"><g class="t L2" style="--x:60px;--y:-260px;--rot:0deg"><rect width="150" height="150" fill="none"/><circle cx="75" cy="75" r="75" fill="#F7F8FA"/><circle cx="75" cy="75" r="34" fill="#14161B"/></g></g><g transform="translate(395 125)"><g class="t L1" style="--x:240px;--y:-120px;--rot:180deg"><rect width="150" height="150" fill="none"/><path fill="#FF6A48" d="M0 0A150 150 0 0 1 150 150H0Z"/></g></g><g transform="translate(95 275)"><g class="t L3" style="--x:-280px;--y:20px;--rot:0deg"><rect width="150" height="150" fill="none"/><path fill="#14161B" d="M0 0H150V25H0ZM0 50H150V75H0ZM0 100H150V125H0Z"/></g></g><g transform="translate(245 275)"><g class="t L4" style="--x:0px;--y:0px;--rot:135deg"><rect width="150" height="150" fill="none"/><rect width="150" height="150" fill="#FF6A48"/><path fill="#F2B705" d="M0 150L75 0L150 150Z"/></g></g><g transform="translate(395 275)"><g class="t L2" style="--x:260px;--y:60px;--rot:0deg"><rect width="150" height="150" fill="none"/><circle cx="75" cy="75" r="75" fill="#3FD08A"/></g></g><g transform="translate(95 425)"><g class="t L1" style="--x:-180px;--y:220px;--rot:90deg"><rect width="150" height="150" fill="none"/><path fill="#F7F8FA" d="M0 0H150A150 150 0 0 1 0 150Z"/></g></g><g transform="translate(245 425)"><g class="t L4" style="--x:-40px;--y:280px;--rot:-180deg"><rect width="150" height="150" fill="none"/><rect width="150" height="150" fill="#3FD08A"/><path fill="#14161B" d="M0 0H150A75 75 0 0 1 0 0Z"/></g></g><g transform="translate(395 425)"><g class="t L3" style="--x:240px;--y:200px;--rot:90deg"><rect width="150" height="150" fill="none"/><path fill="#F2B705" d="M0 0H25V150H0ZM50 0H75V150H50ZM100 0H125V150H100Z"/></g></g></svg></div>
+      <div class="canvas blue"><svg class="tiles" viewBox="0 0 640 700" aria-hidden="true"><g transform="translate(95 125)"><g class="t L1" style="--x:-220px;--y:-160px;--rot:-90deg"><rect width="150" height="150" fill="none"/><path fill="#FFD400" d="M0 150A150 150 0 0 1 150 0V150Z"/></g></g><g transform="translate(245 125)"><g class="t L2" style="--x:60px;--y:-260px;--rot:0deg"><rect width="150" height="150" fill="none"/><circle cx="75" cy="75" r="75" fill="#FFFFFF"/><circle cx="75" cy="75" r="34" fill="#0B0B0F"/></g></g><g transform="translate(395 125)"><g class="t L1" style="--x:240px;--y:-120px;--rot:180deg"><rect width="150" height="150" fill="none"/><path fill="#FF4A1C" d="M0 0A150 150 0 0 1 150 150H0Z"/></g></g><g transform="translate(95 275)"><g class="t L3" style="--x:-280px;--y:20px;--rot:0deg"><rect width="150" height="150" fill="none"/><path fill="#0B0B0F" d="M0 0H150V25H0ZM0 50H150V75H0ZM0 100H150V125H0Z"/></g></g><g transform="translate(245 275)"><g class="t L4" style="--x:0px;--y:0px;--rot:135deg"><rect width="150" height="150" fill="none"/><rect width="150" height="150" fill="#FF4A1C"/><path fill="#FFD400" d="M0 150L75 0L150 150Z"/></g></g><g transform="translate(395 275)"><g class="t L2" style="--x:260px;--y:60px;--rot:0deg"><rect width="150" height="150" fill="none"/><circle cx="75" cy="75" r="75" fill="#A9C1FF"/></g></g><g transform="translate(95 425)"><g class="t L1" style="--x:-180px;--y:220px;--rot:90deg"><rect width="150" height="150" fill="none"/><path fill="#FFFFFF" d="M0 0H150A150 150 0 0 1 0 150Z"/></g></g><g transform="translate(245 425)"><g class="t L4" style="--x:-40px;--y:280px;--rot:-180deg"><rect width="150" height="150" fill="none"/><rect width="150" height="150" fill="#A9C1FF"/><path fill="#0B0B0F" d="M0 0H150A75 75 0 0 1 0 0Z"/></g></g><g transform="translate(395 425)"><g class="t L3" style="--x:240px;--y:200px;--rot:90deg"><rect width="150" height="150" fill="none"/><path fill="#FFD400" d="M0 0H25V150H0ZM50 0H75V150H50ZM100 0H125V150H100Z"/></g></g></svg></div>
       <div class="retime-side">
         <div class="player-bar"><button class="btn play" type="button">Pause</button><input class="seek" type="range" min="0" max="1000" value="0" aria-label="Position"><span class="time">0:00 / 0:06</span></div>
         <div class="layers" id="layers"><div class="layer"><span>Quarters</span><div class="lane"><button type="button" class="bar" data-l="1" aria-label="Quarters. Left and right arrows move it, up and down arrows change its length."></button></div></div><div class="layer"><span>Circles</span><div class="lane"><button type="button" class="bar" data-l="2" aria-label="Circles. Left and right arrows move it, up and down arrows change its length."></button></div></div><div class="layer"><span>Stripes</span><div class="lane"><button type="button" class="bar" data-l="3" aria-label="Stripes. Left and right arrows move it, up and down arrows change its length."></button></div></div><div class="layer"><span>Squares</span><div class="lane"><button type="button" class="bar" data-l="4" aria-label="Squares. Left and right arrows move it, up and down arrows change its length."></button></div></div><i class="lane-head" aria-hidden="true"></i></div>
@@ -74,17 +64,18 @@
   </section>
 
   <!-- EDIT: replace each div with <img src="your-image.jpg" alt="What it shows"> -->
-  <section id="gallery" class="gallery-sec" data-clip="Gallery">
+  <section id="gallery">
     <h2>Stills</h2>
     <div class="gallery"><div class="blank">Image 1</div><div class="blank">Image 2</div><div class="blank">Image 3</div></div>
     <div class="result"><h3>Result</h3><p class="blank big-blank">What changed because of this work</p></div>
   </section>
 
-  <a class="next" href="project-app.html" style="--bg:#F2B705;--fg:#14161B;--on:#14161B"><span>Next project</span><strong>Project title</strong><span>UI/UX, mobile app</span></a>
+  <a class="next" href="project-app.html"><span>Next project, UI/UX, mobile app</span><strong data-ink data-fit=".94">Project title</strong></a>
 
   <!-- ========== CONTACT (same on every page) ========== -->
-  <section id="contact" class="contact" data-clip="Contact">
-    <h2>Contact</h2>
+  <section id="contact" class="contact" data-fill="#0B0B0F">
+    <h2 data-ink data-fit=".94">Contact</h2>
+    <i class="spot c1" data-shape="drop" data-color="#1557FF"></i><i class="spot c2" data-shape="ball" data-color="#FFD400"></i><i class="spot c3" data-shape="star" data-color="#FF4A1C"></i>
     <!-- EDIT: turn each blank into a link, for example
          <dd><a href="mailto:me@example.com">me@example.com</a></dd> -->
     <dl>
@@ -95,10 +86,5 @@
     </dl>
   </section>
 </main>
-
-<nav class="timeline" id="timeline" aria-label="Sections on this page">
-  <div class="clips" id="clips"></div>
-  <i class="playhead" id="playhead" aria-hidden="true"></i>
-</nav>
 </body>
 </html>
