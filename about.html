@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
   <link rel="stylesheet" href="style.css">
-  <script src="glass.js" defer></script>
+  <script src="emoji.js" defer></script>
   <script src="site.js" defer></script>
 </head>
 <body>
@@ -27,18 +27,18 @@
 
 <main>
   <section id="intro" class="about">
-    <h1 class="huge"><span data-ink>About</span></h1>
+    <h1 class="huge"><span>About</span></h1>
     <!-- EDIT: put <img src="photo.jpg" alt="Your name"> in place of the inner div -->
     <div class="sel photo"><div class="blank">Your photo</div></div>
     <!-- EDIT: your bio -->
     <p class="blank big-blank bio">Your bio, two or three short paragraphs</p>
-    <i class="spot a1" data-shape="star" data-color="#FFD400"></i><i class="spot a2" data-shape="ball" data-color="#FF4A1C"></i>
+    <i class="spot a1" data-kind="care"></i><i class="spot a2" data-kind="love"></i>
   </section>
 
   <section id="skills" class="mix" style="--m:.5">
     <div class="sk-ui"><h2>UI/UX</h2><ul><li>User research</li><li>Wireframes</li><li>Prototypes</li><li>Design systems</li></ul></div>
     <div class="mix-mid">
-      <i class="spot mx" data-shape="morph" data-color="#1557FF"></i>
+      <i class="spot mx" data-kind="like"></i>
       <label class="mixer"><span>UI/UX</span><input id="mix" type="range" min="0" max="100" value="50" aria-label="Mix between UI/UX and Multimedia"><span>Multimedia</span></label>
     </div>
     <!-- EDIT: keep only what you actually do -->
@@ -59,9 +59,9 @@
   </section>
 
   <!-- ========== CONTACT (same on every page) ========== -->
-  <section id="contact" class="contact" data-fill="#0B0B0F">
-    <h2 data-ink data-fit=".94">Contact</h2>
-    <i class="spot c1" data-shape="drop" data-color="#1557FF"></i><i class="spot c2" data-shape="ball" data-color="#FFD400"></i><i class="spot c3" data-shape="star" data-color="#FF4A1C"></i>
+  <section id="contact" class="contact">
+    <h2 data-fit=".94">Contact</h2>
+    <i class="spot c1" data-kind="care"></i><i class="spot c2" data-kind="haha"></i><i class="spot c3" data-kind="like"></i>
     <!-- EDIT: turn each blank into a link, for example
          <dd><a href="mailto:me@example.com">me@example.com</a></dd> -->
     <dl>

@@ -7,7 +7,7 @@
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const ARROWS = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
-  const G = window.Glass;
+  const E = window.Emoji;
 
   /* Follows a pointer from press to release */
   function drag(el, start) {
@@ -31,10 +31,10 @@
     }));
   }
 
-  /* Wraps each word so the glass can bend it */
+  /* Wraps each word so headlines can stack on small screens */
   $$('[data-split]').forEach(el => {
     el.setAttribute('aria-label', el.textContent);
-    const words = el.textContent.trim().split(/\s+/).map(w => { const s = document.createElement('span'); s.dataset.ink = ''; s.style.display = 'inline-block'; s.textContent = w; return s; });
+    const words = el.textContent.trim().split(/\s+/).map(w => { const s = document.createElement('span'); s.className = 'word'; s.style.display = 'inline-block'; s.textContent = w; return s; });
     el.replaceChildren(...words.flatMap((w, i) => i ? [' ', w] : [w]));
   });
 
@@ -50,7 +50,6 @@
       const wide = stacked ? Math.max(...parts.map(p => p.offsetWidth)) : parts.length ? parts[parts.length - 1].offsetLeft + parts[parts.length - 1].offsetWidth - parts[0].offsetLeft : el.scrollWidth;
       el.style.fontSize = Math.min(100 * room * +el.dataset.fit / wide, innerHeight * (+el.dataset.max || 1) * (stacked ? .8 : 1)) + 'px';
     });
-    G.touch();
   }
   fitText();
   addEventListener('resize', fitText);
@@ -68,7 +67,6 @@
     const set = (a, b) => {
       r = clamp(a, -40, 40); k = clamp(b, .45, 1.15);
       nameFrame.style.setProperty('--r', r.toFixed(2) + 'deg'); nameFrame.style.setProperty('--s', k.toFixed(3));
-      G.touch();
     };
     $$('.h', nameFrame).forEach(h => {
       drag(h, e => {
@@ -85,22 +83,22 @@
     });
   }
 
-  /* ---------- Melt, Drop, Shuffle ---------- */
-  const KINDS = ['ball', 'jack', 'star', 'ring', 'play', 'cursor', 'slab', 'drop'];
+  /* ---------- Gather, Drop, Shuffle ---------- */
   $$('[data-tool]').forEach(b => {
     const group = b.dataset.for ? $(b.dataset.for) : b.closest('[data-group]');
     b.addEventListener('click', () => {
       const m = b.dataset.tool;
       if (m === 'shuffle') {
-        G.groups.get(group).items.forEach(o => {
-          const others = KINDS.filter(v => v !== o.shape);
-          o.shape = others[Math.floor(Math.random() * others.length)]; o.wy += 9; o.pulse = .6;
+        E.groups.get(group).items.forEach(o => {
+          const others = E.KINDS.filter(k => k !== o.kind);
+          E.kind(o, others[Math.floor(Math.random() * others.length)]); o.wy += 11;
         });
+        group.dispatchEvent(new Event('shuffled'));
         return;
       }
       const on = b.getAttribute('aria-pressed') !== 'true';
       $$('[data-tool][aria-pressed]').forEach(x => x.setAttribute('aria-pressed', on && x === b));
-      G.mode(group, on ? m : 'free');
+      E.mode(group, on ? m : 'free');
     });
   });
 
@@ -122,7 +120,7 @@
     const filter = $('#filter');
     segment(filter, b => {
       scenes.forEach(s => { s.hidden = b.dataset.filter !== 'all' && s.dataset.kind !== b.dataset.filter; });
-      follow(); G.touch();
+      follow();
     });
     $$('[data-go]').forEach(a => a.addEventListener('click', () => $('[data-filter="' + a.dataset.go + '"]', filter).click()));
   }
@@ -278,34 +276,34 @@
   /* ---------- About: mixer ---------- */
   const mix = $('#mix');
   if (mix) {
-    const sec = $('#skills'), o = $('.mx').glass, from = [21, 87, 255], to = [255, 74, 28];
+    const sec = $('#skills'), o = $('.mx').emoji, path = ['like', 'care', 'wow', 'haha', 'love'];
     const set = () => {
       const m = mix.value / 100;
-      sec.style.setProperty('--m', m); o.morph = m;
-      o.color = from.map((v, i) => (v + (to[i] - v) * m) / 255);
+      sec.style.setProperty('--m', m);
+      const k = path[Math.min(path.length - 1, Math.floor(m * path.length))];
+      if (k !== o.kind) { E.kind(o, k); o.wy += 8; }
     };
     mix.addEventListener('input', () => { set(); o.wy += .12; });
     set();
   }
 
-  /* ---------- Playground: glass studio ---------- */
+  /* ---------- Playground: emoji studio ---------- */
   const stage = $('#stage');
   if (stage) {
     const word = $('#studioWord'), input = $('#studioInput');
-    let picked = $('.t1').glass;
-    const mark = () => {
-      $$('#shapes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.shapeTo === picked.shape));
-      $$('#colours button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === picked.hex));
-    };
-    G.list.forEach(o => { o.hex = o.el.dataset.color; });
-    G.groups.get(stage).items.forEach(o => o.el.addEventListener('pointerdown', () => { picked = o; mark(); }));
-    $$('#shapes button').forEach(b => b.addEventListener('click', () => { picked.shape = b.dataset.shapeTo; picked.pulse = .5; picked.wy += 5; mark(); }));
-    $$('#colours button').forEach(b => b.addEventListener('click', () => { picked.hex = b.dataset.c; G.color(picked, picked.hex); picked.pulse = .5; mark(); }));
+    let picked = $('.t1').emoji;
+    const buttons = $$('#kinds button'), mark = () => buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.kindTo === picked.kind));
+    E.groups.get(stage).items.forEach(o => o.el.addEventListener('pointerdown', () => { picked = o; mark(); }));
+    buttons.forEach(b => {
+      const im = new Image(); im.src = E.flat(b.dataset.kindTo); im.alt = ''; b.prepend(im);
+      b.addEventListener('click', () => { E.kind(picked, b.dataset.kindTo); mark(); });
+    });
+    stage.addEventListener('shuffled', mark);
     input.addEventListener('input', () => { word.textContent = input.value || ' '; fitText(); });
-    $$('[data-glass]').forEach(r => r.addEventListener('input', () => { G.set[r.dataset.glass] = r.dataset.glass === 'melt' ? +r.value : r.value / 100; }));
+    $$('[data-emoji]').forEach(r => r.addEventListener('input', () => { E.set[r.dataset.emoji] = r.value / 100; }));
     $('#studioSave').addEventListener('click', () => {
       const a = document.createElement('a');
-      a.download = 'glass.png'; a.href = G.snapshot(stage); a.click();
+      a.download = 'reactions.png'; a.href = E.snapshot(stage, word); a.click();
     });
     mark();
   }
@@ -377,7 +375,7 @@
         return b;
       });
     });
-    const tempo = $('#tempo'), btn = $('#beatPlay'), dots = $$('#beatStage .spot').map(e => e.glass);
+    const tempo = $('#tempo'), btn = $('#beatPlay'), dots = $$('#beatStage .spot').map(e => e.emoji);
     let ac, out, noise, timer = 0, step = 0, next = 0;
     const hit = (r, t, i) => {
       const g = ac.createGain(); g.connect(out);
@@ -397,7 +395,7 @@
     const light = i => {
       cells.forEach((row, r) => {
         row.forEach((b, n) => b.classList.toggle('now', n === i));
-        if (i >= 0 && grid[r][i]) { dots[r].pulse = 1; dots[r].wy += r % 2 ? 3 : -3; dots[r].wx += 2; }
+        if (i >= 0 && grid[r][i]) { dots[r].pulse = 1; dots[r].vs -= 5; dots[r].wy += r % 2 ? 1.5 : -1.5; }
       });
     };
     const schedule = () => {
