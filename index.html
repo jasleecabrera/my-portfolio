@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- PALITAN: pangalan mo -->
+  <title>Your Name | Portfolio</title>
+  <meta name="description" content="Portfolio of Your Name — Web Developer & Designer">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <header class="nav">
+    <a href="#" class="logo">YN.</a>
+    <nav>
+      <a href="#about">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ===== HERO ===== -->
+    <section class="hero">
+      <!-- PALITAN: ilagay ang photo mo sa images/ at palitan ang src -->
+      <img src="images/profile.svg" alt="Profile photo" class="avatar">
+      <p class="eyebrow">Hi, I'm</p>
+      <h1>Your Name</h1>
+      <p class="tagline">Web Developer &amp; Designer who builds clean, fast, and user-friendly websites.</p>
+      <div class="buttons">
+        <a href="#projects" class="btn primary">View my work</a>
+        <a href="#contact" class="btn">Get in touch</a>
+      </div>
+    </section>
+
+    <!-- ===== ABOUT ===== -->
+    <section id="about">
+      <h2>About me</h2>
+      <p>
+        I'm a passionate developer based in the Philippines with a love for turning ideas
+        into simple, beautiful, and functional websites. I enjoy learning new tools,
+        solving problems, and working with people to bring their projects to life.
+      </p>
+      <p style="margin-top:1rem">
+        When I'm not coding, you'll find me exploring design trends, joining tech
+        communities, or working on personal side projects.
+      </p>
+      <ul class="skills">
+        <li>HTML</li>
+        <li>CSS</li>
+        <li>JavaScript</li>
+        <li>Responsive Design</li>
+        <li>Figma</li>
+        <li>Canva</li>
+        <li>Git &amp; GitHub</li>
+      </ul>
+    </section>
+
+    <!-- ===== PROJECTS ===== -->
+    <section id="projects">
+      <h2>Projects</h2>
+      <div class="grid">
+
+        <!-- Kopyahin ang buong <article> para magdagdag ng project -->
+        <article class="card">
+          <img src="images/project1.svg" alt="Business website preview">
+          <div class="card-body">
+            <h3>Small Business Website</h3>
+            <p>A responsive landing page for a local coffee shop, featuring a menu, location map, and contact form.</p>
+            <p class="tech">HTML · CSS · JavaScript</p>
+            <div class="links">
+              <a href="#">Live demo</a>
+              <a href="#">GitHub</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <img src="images/project2.svg" alt="Mobile app design preview">
+          <div class="card-body">
+            <h3>Mobile App UI Design</h3>
+            <p>A clean and modern UI design for a to-do list app, focused on simplicity and easy navigation.</p>
+            <p class="tech">Figma · UI/UX</p>
+            <div class="links">
+              <a href="#">View design</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <img src="images/project3.svg" alt="Dashboard preview">
+          <div class="card-body">
+            <h3>Expense Tracker</h3>
+            <p>A simple web app that tracks daily expenses and shows spending in an easy-to-read chart.</p>
+            <p class="tech">JavaScript · Chart.js</p>
+            <div class="links">
+              <a href="#">Live demo</a>
+              <a href="#">GitHub</a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ===== CONTACT ===== -->
+    <section id="contact">
+      <h2>Let's work together</h2>
+      <p>I'm open to internships, freelance projects, and collaborations. Feel free to reach out!</p>
+      <div class="buttons">
+        <!-- PALITAN: email at links mo -->
+        <a href="mailto:yourname@email.com" class="btn primary">Email me</a>
+        <a href="https://github.com/" class="btn">GitHub</a>
+        <a href="https://linkedin.com/" class="btn">LinkedIn</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© <span id="year"></span> Your Name. Built with HTML &amp; CSS.</p>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
