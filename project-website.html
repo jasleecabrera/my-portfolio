@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project title, Your Name</title>
+  <meta name="description" content="Case study: UI/UX, website.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23C4259B'/%3E%3Cpath d='M16 7v18' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+  <script>
+    /* Keeps the visitor's colour, motion and dark mode choices between pages */
+    (function (d) {
+      var s = {}; try { s = JSON.parse(localStorage.getItem('look') || '{}'); } catch (e) {}
+      var dark = 'dark' in s ? s.dark : matchMedia('(prefers-color-scheme: dark)').matches;
+      d.dataset.theme = dark ? 'dark' : 'light';
+      if (s.accent) d.style.setProperty('--accent', s.accent);
+      if (s.bez) d.style.setProperty('--ease', 'cubic-bezier(' + s.bez.join(',') + ')');
+    })(document.documentElement);
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body class="project" style="--bg:#0E7F4B;--fg:#FFFFFF;--on:#FFFFFF">
+<svg class="defs" width="0" height="0" aria-hidden="true"><defs><g id="g-web"><rect class="a" x="20" y="120" width="560" height="430" rx="16"/><circle class="c" cx="44" cy="142" r="6"/><circle class="b" cx="62" cy="142" r="6"/><circle class="g" cx="80" cy="142" r="6"/>
+<path class="ln" d="M20 164H580"/><rect class="d" x="48" y="186" width="54" height="12" rx="6"/><rect class="g" x="400" y="188" width="38" height="8" rx="4"/><rect class="g" x="452" y="188" width="38" height="8" rx="4"/><rect class="c" x="506" y="180" width="50" height="24" rx="12"/>
+<rect class="d" x="48" y="244" width="210" height="26" rx="5"/><rect class="d" x="48" y="280" width="164" height="26" rx="5"/><rect class="g" x="48" y="324" width="196" height="8" rx="4"/><rect class="g" x="48" y="340" width="160" height="8" rx="4"/><rect class="c" x="48" y="368" width="110" height="38" rx="19"/>
+<rect class="b" x="300" y="228" width="256" height="196" rx="14"/><path class="c" d="M300 424 V340 A84 84 0 0 1 384 424Z"/><path class="e" d="M556 228 V326 A98 98 0 0 1 458 228Z"/><circle class="d" cx="428" cy="338" r="34"/>
+<rect class="e" x="48" y="448" width="156" height="102" rx="12"/><rect class="c" x="224" y="448" width="156" height="102" rx="12"/><rect class="b" x="400" y="448" width="156" height="102" rx="12"/><rect class="d" x="64" y="468" width="70" height="10" rx="5"/><rect class="d" x="240" y="468" width="70" height="10" rx="5"/><rect class="d" x="416" y="468" width="70" height="10" rx="5"/>
+<g transform="translate(474 330)"><rect class="a" x="0" y="0" width="146" height="292" rx="24"/><rect class="b" x="12" y="14" width="122" height="104" rx="14"/><path class="c" d="M12 104 A66 66 0 0 1 78 118 H26 A14 14 0 0 1 12 104Z"/><circle class="d" cx="94" cy="56" r="17"/>
+<rect class="d" x="14" y="134" width="92" height="14" rx="4"/><rect class="g" x="14" y="158" width="112" height="6" rx="3"/><rect class="g" x="14" y="170" width="84" height="6" rx="3"/><rect class="c" x="14" y="190" width="118" height="30" rx="15"/><rect class="e" x="14" y="234" width="118" height="40" rx="10"/></g></g>
+<filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="11"/></filter></defs></svg><header class="top">
+  <!-- EDIT: your name -->
+  <a class="brand" href="index.html">Your Name</a>
+  <nav aria-label="Pages">
+    <a href="index.html#work" aria-current="page">Work</a>
+    <a href="about.html">About</a>
+    <a href="playground.html">Playground</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <section id="intro" class="hero" data-clip="Intro" data-play-in style="--p:0">
+    <div class="stage" style="view-transition-name:stage-web">
+      <div class="art ui-art web" aria-hidden="true">
+<svg class="wire" viewBox="0 0 640 700"><use href="#g-web"/></svg><svg class="final" viewBox="0 0 640 700"><use href="#g-web"/></svg><i class="split"></i></div>
+      <div class="stage-text">
+        <p>UI/UX, website</p>
+        <!-- EDIT: project title -->
+        <h1>Project title</h1>
+      </div>
+    </div>
+  </section>
+
+  <!-- EDIT: project details -->
+  <section id="overview" class="overview" data-clip="Overview">
+    <div>
+      <h2>Overview</h2>
+      <p class="blank big-blank">What this project is, in two or three sentences</p>
+    </div>
+    <dl class="facts">
+      <div><dt>Role</dt><dd class="blank">Your role</dd></div>
+      <div><dt>Year</dt><dd class="blank">Year</dd></div>
+      <div><dt>Tools</dt><dd class="blank">Tools you used</dd></div>
+      <div><dt>Problem</dt><dd class="blank">What needed solving</dd></div>
+    </dl>
+  </section>
+
+  <section class="paper" id="process" data-clip="Process">
+    <div class="sec-head"><h2>Sketch to final</h2><div class="seg" id="fidelity" role="group" aria-label="Fidelity"><button type="button" data-f="0" aria-pressed="true">Sketch</button><button type="button" data-f="1" aria-pressed="false">Wireframe</button><button type="button" data-f="2" aria-pressed="false">Final</button></div></div>
+    <div class="fid" id="fidArt" data-f="0" aria-hidden="true"><svg class="sketch web" viewBox="0 0 640 700"><use href="#g-web"/></svg><svg class="wire web" viewBox="0 0 640 700"><use href="#g-web"/></svg><svg class="final web" viewBox="0 0 640 700"><use href="#g-web"/></svg></div>
+  </section>
+  <section id="responsive" data-clip="Responsive">
+    <div class="sec-head"><h2>One layout, any screen</h2>
+      <div class="seg" id="sizes" role="group" aria-label="Screen size"><button type="button" data-w="9999" aria-pressed="true">Desktop</button><button type="button" data-w="680" aria-pressed="false">Tablet</button><button type="button" data-w="320" aria-pressed="false">Phone</button></div></div>
+    <p class="hint-lg">Drag the edge to resize the page. <output id="frameW"></output></p>
+    <div class="frame-wrap"><div class="frame" id="frame">
+      <div class="site">
+        <div class="s-nav"><b>Logo</b><span>Shop</span><span>Story</span><span>Visit</span><em>Menu</em></div>
+        <div class="s-hero"><div><strong>Headline goes here</strong><p>Supporting line goes here</p><i>Button</i></div><div class="s-img" aria-hidden="true"></div></div>
+        <div class="s-cards"><i></i><i></i><i></i></div>
+      </div></div>
+      <button class="frame-handle" id="frameHandle" type="button" aria-label="Resize the page with the left and right arrows"></button></div>
+  </section>
+
+  <!-- EDIT: replace each div with <img src="your-image.jpg" alt="What it shows"> -->
+  <section id="gallery" class="gallery-sec" data-clip="Gallery">
+    <h2>Screens</h2>
+    <div class="gallery"><div class="blank">Image 1</div><div class="blank">Image 2</div><div class="blank">Image 3</div></div>
+    <div class="result"><h3>Result</h3><p class="blank big-blank">What changed because of this work</p></div>
+  </section>
+
+  <a class="next" href="project-video.html" style="--bg:#FF8A5C;--fg:#FFFFFF;--on:#14161B"><span>Next project</span><strong>Project title</strong><span>Multimedia, video</span></a>
+
+  <!-- ========== CONTACT (same on every page) ========== -->
+  <section id="contact" class="contact" data-clip="Contact">
+    <h2>Contact</h2>
+    <!-- EDIT: turn each blank into a link, for example
+         <dd><a href="mailto:me@example.com">me@example.com</a></dd> -->
+    <dl>
+      <div><dt>Email</dt><dd class="blank">Your email</dd></div>
+      <div><dt>LinkedIn</dt><dd class="blank">Your LinkedIn</dd></div>
+      <div><dt>Behance</dt><dd class="blank">Your Behance</dd></div>
+      <div><dt>Résumé</dt><dd class="blank">Your résumé PDF</dd></div>
+    </dl>
+  </section>
+</main>
+
+<nav class="timeline" id="timeline" aria-label="Sections on this page">
+  <div class="clips" id="clips"></div>
+  <i class="playhead" id="playhead" aria-hidden="true"></i>
+</nav>
+</body>
+</html>
