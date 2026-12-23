@@ -64,18 +64,18 @@
 
   /* ---------- The claw ---------- */
   const claw = new T.Group(), arms = []; scene.add(claw);
-  const dark = gloss('#2A1810');
-  add(claw, new T.CylinderGeometry(.24, .24, 18, 20), dark, 0, 11.1, 0);
-  for (let i = 0; i < 34; i++) add(claw, new T.TorusGeometry(.25, .065, 8, 22), steel, 0, 2.55 + i * .26, 0).rotation.x = Math.PI / 2;
-  add(claw, new T.CylinderGeometry(.62, .92, .4, 40), chrome, 0, 2.2, 0); add(claw, new T.CylinderGeometry(1.02, 1.02, .95, 48), gloss(C.main), 0, 1.55, 0);
-  for (const y of [1.05, 2.03]) add(claw, new T.TorusGeometry(1.02, .08, 12, 48), chrome, 0, y, 0).rotation.x = Math.PI / 2;
-  add(claw, new T.CylinderGeometry(.86, .5, .5, 40), chrome, 0, .78, 0); add(claw, new T.CylinderGeometry(.26, .26, .9, 24), steel, 0, .2, 0); add(claw, new T.SphereGeometry(.4, 28, 20), chrome, 0, -.12, 0);
-  add(claw, slab(1.3, .56, .1, .1), dark, 0, 1.55, 1.02);
-  face(claw, 1.15, .44, art(320, 122, x => { x.fillStyle = '#1C0A02'; x.fillRect(0, 0, 320, 122); label(x, 'PICK ME', 58, 160, 65, '#FFB066'); }), 0, 1.55, 1.13);
-  for (const [turn, reach] of [[0, 1], [Math.PI, 1], [Math.PI / 2, .5]]) {
-    const holder = new T.Group(), arm = new T.Group(), k = reach; holder.rotation.y = turn; holder.position.y = -.05;
-    add(arm, tube([[.3, 0, 0], [1.1 * k, .28, 0], [1.95 * k, -.35, 0]], .13), chrome); add(arm, new T.SphereGeometry(.22, 20, 16), steel, 1.95 * k, -.35, 0);
-    add(arm, tube([[1.95 * k, -.35, 0], [2.65 * k, -1.2, 0], [2.72 * k, -2.2, 0], [2.42 * k, -2.75, 0]], .115), chrome); add(arm, new T.SphereGeometry(.17, 18, 14), gloss(C.yellow), 2.42 * k, -2.75, 0);
+  const dark = gloss('#2A1810'), FLOOR = 2.7, LIP = 3.3;
+  const black = gloss('#1B1512', { roughness: .32, clearcoat: .6 }), cord = gloss('#FF7D8A'), white = gloss('#FFF8F1'), red = gloss('#F0331F');
+  add(claw, new T.CylinderGeometry(.1, .1, 18, 16), cord, 0, 11.4, 0);
+  for (const [r, h, y] of [[.3, .3, 2.5], [.52, .34, 2.2], [.42, .22, 1.94], [.56, .62, 1.52], [.4, .2, 1.12]]) add(claw, new T.CylinderGeometry(r, r, h, 36), black, 0, y, 0);
+  for (const y of [2.2, 1.52]) add(claw, new T.TorusGeometry(y > 2 ? .52 : .56, .035, 8, 40), steel, 0, y, 0).rotation.x = Math.PI / 2;
+  add(claw, new T.CylinderGeometry(.13, .13, 1, 20), chrome, 0, .6, 0); add(claw, new T.CylinderGeometry(.36, .36, .3, 32), black, 0, .1, 0); add(claw, new T.SphereGeometry(.17, 20, 16), chrome, 0, -.12, 0);
+  for (const turn of [0, Math.PI, Math.PI / 2]) {
+    const holder = new T.Group(), arm = new T.Group(), k = turn === Math.PI / 2 ? .5 : 1; holder.rotation.y = turn; holder.position.y = .05;
+    add(arm, slab(.5, .22, .2, .07, .02), black, .55, .02, 0); add(arm, new T.CylinderGeometry(.13, .13, .34, 20), steel, .78, .02, 0).rotation.x = Math.PI / 2;
+    add(arm, tube([[.75, .02, 0], [1.5 * k + .1, -.18, 0], [2.35 * k, -1.05, 0], [2.6 * k, -2, 0], [2.42 * k, -2.7, 0]], .075), white);
+    add(arm, tube([[2.6 * k, -2.15, 0], [2.53 * k, -2.5, 0], [2.3 * k, -2.98, 0]], .125), red); add(arm, new T.SphereGeometry(.125, 16, 12), red, 2.3 * k, -2.98, 0);
+    add(holder, tube([[.38, 1.05, 0], [.62, .6, 0], [.78, .05, 0]], .05), white);
     holder.add(arm); claw.add(holder); arms.push(arm);
   }
 
@@ -117,53 +117,61 @@
     wake();
   }
 
-  /* ---------- The bin and the console ---------- */
-  const bin = new T.Group(); scene.add(bin);
-  const pane = new T.MeshPhysicalMaterial({ color: '#FFB27A', transparent: true, opacity: .14, roughness: .05, clearcoat: 1, depthWrite: false });
-  add(bin, new T.PlaneGeometry(60, 3), pane, 0, 1.3, 1.62, false).renderOrder = 6;
-  const back = add(bin, new T.PlaneGeometry(60, 4), gloss('#FFD2AC', { envMapIntensity: .3 }), 0, 1, -1.75, false); back.receiveShadow = true;
-  add(bin, new T.BoxGeometry(60, .16, .16), gloss('#FFA562', { transparent: true, opacity: .8 }), 0, 2.86, 1.62); add(bin, new T.BoxGeometry(60, .16, .2), gloss(C.main), 0, 3.02, -1.7);
-  const deskG = new T.Group(); scene.add(deskG); deskG.position.set(0, 2, 3); deskG.rotation.x = -.5;
-  /* Frosted glass: the balls behind it show through, blurred */
-  const frost = new T.MeshPhysicalMaterial({ color: '#FFF1E4', transmission: 1, thickness: .5, ior: 1.25, roughness: .42, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: .8 });
-  const frostLite = gloss('#FFD9BD', { transparent: true, opacity: .62 }); ren.transmissionResolutionScale = .6;
-  const pad = add(deskG, slab(5.4, 1.7, .7, .32, .1), frost);
-  add(deskG, slab(5.46, 1.76, .05, .35, .03, .07), gloss('#fff', { transparent: true, opacity: .75 }), 0, 0, .42);
+  /* ---------- The cabinet: a solid front, glass walls, and the console on it ---------- */
+  const cab = new T.Group(); scene.add(cab);
+  add(cab, new T.BoxGeometry(60, 6, .5), gloss(C.main, { roughness: .3 }), 0, LIP - 3.1, 2.45);
+  add(cab, slab(60, .34, .62, .16, .05), gloss('#FF8A45'), 0, LIP - .1, 2.45);
+  add(cab, new T.BoxGeometry(60, .3, 6), gloss('#E8590C'), 0, FLOOR - .15, -.6); add(cab, slab(60, .5, .2, .1, .04), gloss('#FF9A5C'), 0, FLOOR + .2, -3.2);
+  const wall = new T.MeshPhysicalMaterial({ color: '#fff', transparent: true, opacity: .3, roughness: .04, clearcoat: 1, depthWrite: false }), posts = [];
+  for (const side of [-1, 1]) for (const z of [2.3, -3.3]) posts.push([side, add(cab, slab(z > 0 ? .3 : .2, 30, .3, .1, .04), wall, 0, 15 + LIP, z, false)]);
+  const glare = new T.MeshBasicMaterial({ transparent: true, opacity: .5, depthWrite: false, map: art(256, 512, x => { for (const [a, w, o] of [[30, 58, .55], [104, 16, .8], [140, 90, .3]]) { const g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.4, `rgba(255,255,255,${o})`); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(a + 26, 0); x.lineTo(a + w + 26, 0); x.lineTo(a + w - 26, 512); x.lineTo(a - 26, 512); x.fill(); } }) });
+  for (const side of [-1, 1]) { const g = add(cab, new T.PlaneGeometry(1.5, 5.5), glare, 0, 6.2, 2.3, false); g.renderOrder = 7; posts.push([side * .87, g]); }
+  const deskG = new T.Group(); scene.add(deskG); deskG.position.set(0, 1.98, 3); deskG.rotation.x = -.42;
+  add(deskG, slab(5.6, 1.75, .7, .3, .1), gloss('#E8590C', { roughness: .28 })); add(deskG, slab(5.3, 1.45, .06, .22, .03), gloss('#FF8A45', { roughness: .3 }), 0, 0, .44);
+  for (const a of [-1, 1]) for (const b of [-1, 1]) add(deskG, new T.SphereGeometry(.075, 16, 12), chrome, a * 2.48, b * .55, .5);
   add(deskG, slab(2.1, 1, .08, .12), dark, 0, 0, .52);
   const screen = art(560, 260, () => {}); face(deskG, 1.98, .9, screen, 0, 0, .62);
   const say = (a, b) => { screen.paint(x => { x.fillStyle = '#1C0A02'; x.fillRect(0, 0, 560, 260); label(x, a, 54, 280, 82, '#FFB066', 520); label(x, b, 66, 280, 162, '#fff', 520); for (let i = 0; i < 10; i++) { x.fillStyle = i % 3 ? C.main : C.yellow; x.fillRect(82 + i * 40, 212, 28, 16); } }); wake(); };
   const stick = new T.Group(); stick.position.set(-1.8, 0, .5); deskG.add(stick);
   add(deskG, new T.CylinderGeometry(.5, .56, .16, 36), chrome, -1.8, 0, .52).rotation.x = Math.PI / 2;
-  add(stick, new T.CylinderGeometry(.1, .1, .8, 16), steel, 0, 0, .4).rotation.x = Math.PI / 2; add(stick, new T.SphereGeometry(.36, 32, 24), chrome, 0, 0, .95);
+  add(stick, new T.CylinderGeometry(.1, .1, .8, 16), steel, 0, 0, .4).rotation.x = Math.PI / 2; add(stick, new T.SphereGeometry(.38, 32, 24), gloss('#4DB848'), 0, 0, 1);
   add(deskG, new T.CylinderGeometry(.56, .6, .16, 40), chrome, 1.8, 0, .52).rotation.x = Math.PI / 2;
   const knob = add(deskG, new T.CylinderGeometry(.42, .44, .26, 40), gloss(C.yellow), 1.8, 0, .7); knob.rotation.x = Math.PI / 2;
 
   /* ---------- The balls ---------- */
-  /* Reaction emojis in tinted glass: a see-through body, a solid face and a bright rim.
-     They blend by hand (not `transparent`) so the frosted console can still see them.
-     The face is projected on the front and the back of the ball. */
-  const faces = Emoji.KINDS.map(kind => {
-    const m = gloss('#fff', { roughness: .08, clearcoatRoughness: .03, envMapIntensity: 1.3, blending: 5, blendSrc: 204, blendDst: 205, blendSrcAlpha: 201, blendDstAlpha: 205, map: art(512, 512, x => {
-      const [a, b] = Emoji.COLORS[kind], g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(.08, a); g.addColorStop(.92, b); x.globalAlpha = .7; x.fillStyle = g; x.fillRect(0, 0, 512, 512); x.globalAlpha = 1;
-      x.save(); x.translate(256, 256); x.scale(262, 262); Emoji.FACES[kind](x); x.restore();
-    }) });
-    m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `
-      float rim = pow(1. - saturate(dot(normalize(normal), normalize(vViewPosition))), 2.6);
-      vec3 glint = max(outgoingLight - totalDiffuse, vec3(0.));
-      outgoingLight += (diffuseColor.rgb * .5 + .35) * rim;
-      diffuseColor.a = saturate(diffuseColor.a + rim * .55 + dot(glint, vec3(.4)));
-      #include <opaque_fragment>`); };
-    return m;
-  });
+  /* Reactions. Most come in a capsule, half clear and half coloured; the rest are loose balls.
+     The face is projected on the front and the back of its ball. */
+  const faces = Emoji.KINDS.map(kind => gloss('#fff', { roughness: .22, map: art(512, 512, x => {
+    const [a, b] = Emoji.COLORS[kind], g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(.08, a); g.addColorStop(.92, b); x.fillStyle = g; x.fillRect(0, 0, 512, 512);
+    x.save(); x.translate(256, 256); x.scale(262, 262); Emoji.FACES[kind](x); x.restore();
+  }) }));
   const ORDER = [3, 1, 0, 4, 2, 3, 1, 5, 0, 6, 4, 1, 2, 0];
   const ballGeo = new T.SphereGeometry(1, 40, 28), bp = ballGeo.attributes.position, bu = ballGeo.attributes.uv; let balls = [], half = 8, quiet = 0, busy = false;
   for (let i = 0; i < bp.count; i++) bu.setXY(i, (bp.getZ(i) < 0 ? -1 : 1) * bp.getX(i) * .5 + .5, bp.getY(i) * .5 + .5);
-  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const topGeo = new T.SphereGeometry(1, 44, 20, 0, Math.PI * 2, 0, Math.PI / 2), lowGeo = new T.SphereGeometry(1, 44, 20, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), ringGeo = new T.TorusGeometry(1, .03, 10, 56);
+  const shells = ['#FF6A13', '#FFC928', '#FF7F8C', '#2F86FF', '#4DB848', '#FFF1E0'].map(c => gloss(c, { side: T.DoubleSide }));
+  const clear = new T.MeshPhysicalMaterial({ color: '#fff', transparent: true, opacity: .13, roughness: .04, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.2, depthWrite: false });
+  clear.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `
+    float rim = pow(1. - saturate(dot(normalize(normal), normalize(vViewPosition))), 2.4);
+    vec3 glint = max(outgoingLight - totalDiffuse, vec3(0.)); outgoingLight += vec3(.5) * rim;
+    diffuseColor.a = saturate(diffuseColor.a + rim * .5 + dot(glint, vec3(.35)));
+    #include <opaque_fragment>`); };
+  function reaction(i) {
+    const g = new T.Group(), face = faces[ORDER[i % ORDER.length]];
+    if (i % 4 === 3) add(g, ballGeo, face);
+    else {
+      add(g, ballGeo, face, 0, 0, .06).scale.setScalar(.7);
+      const shell = new T.Group(); shell.rotation.set(.55 + rnd() * .5, 0, (rnd() - .5) * 2.2); g.add(shell);
+      const c = shells[(i * 5 + (i >> 2)) % 6]; add(shell, lowGeo, c); add(shell, ringGeo, c).rotation.x = Math.PI / 2; add(shell, topGeo, clear, 0, 0, 0, false).renderOrder = 4;
+    }
+    scene.add(g); return g;
+  }
+  let seed = 7, unit = 1; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   function pour() {
     balls.forEach(b => scene.remove(b.m)); seed = 7;
-    const n = Math.round(clamp(half * 8.5, 28, 86));
+    const size = mix(.62, 1, unit), n = Math.round(clamp(half * 4.6 / size, 17, 60));
     balls = Array.from({ length: n }, (_, i) => {
-      const r = .5 + rnd() * .24, m = add(scene, ballGeo, faces[ORDER[i % ORDER.length]]); m.scale.setScalar(r);
+      const r = (.8 + rnd() * .22) * size, m = reaction(i); m.scale.setScalar(r);
       m.rotation.set((rnd() - .5) * .5, (rnd() - .5) * .7, (rnd() - .5) * .7);
       return { m, r, q: m.quaternion.clone(), x: (rnd() * 2 - 1) * (half - r), y: 1 + rnd() * 5, z: (rnd() - .5) * 2, vx: 0, vy: 0, vz: 0 };
     });
@@ -171,7 +179,7 @@
   }
   const axis = new T.Vector3();
   function step(dt, turn = true) {
-    const px = claw.position.x, py = claw.position.y + box.position.y, low = busy && py < 4.6; let top = 0;
+    const px = claw.position.x, py = claw.position.y + box.position.y * unit - FLOOR, low = busy && py < 4.2; let top = 0;
     for (const b of balls) {
       b.ox = b.x; b.oy = b.y; b.oz = b.z; b.vy -= 20 * dt; b.vx *= .992; b.vz *= .992; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
       if (low) { /* the case pushes the balls aside */
@@ -191,42 +199,42 @@
       }
       if (a.y < a.r) { a.y = a.r; if (a.vy < 0) a.vy *= -.25; a.vx *= .96; a.vz *= .96; }
       if (a.x < a.r - half) { a.x = a.r - half; a.vx = Math.abs(a.vx) * .4; } if (a.x > half - a.r) { a.x = half - a.r; a.vx = -Math.abs(a.vx) * .4; }
-      if (a.z < a.r - 1.6) { a.z = a.r - 1.6; a.vz = Math.abs(a.vz) * .3; } if (a.z > 1.5 - a.r) { a.z = 1.5 - a.r; a.vz = -Math.abs(a.vz) * .3; }
+      if (a.z < a.r - 2.9) { a.z = a.r - 2.9; a.vz = Math.abs(a.vz) * .3; } if (a.z > 2.1 - a.r) { a.z = 2.1 - a.r; a.vz = -Math.abs(a.vz) * .3; }
     }
     for (const b of balls) {
       const s = Math.hypot(b.vx, b.vz); top = Math.max(top, Math.hypot(b.x - b.ox, b.y - b.oy, b.z - b.oz) / dt);
       if (turn && s > .15) { axis.set(b.vz / s, 0, -b.vx / s); b.m.rotateOnWorldAxis(axis, s / b.r * dt); }
       else if (turn) b.m.quaternion.slerp(b.q, .06); /* settle face up */
-      b.m.position.set(b.x, b.y, b.z); b.m.renderOrder = 10 + b.z; /* far ones first, so they show through */
+      b.m.position.set(b.x, b.y + FLOOR, b.z);
     }
     quiet = top < .6 && !low ? quiet + 1 : 0;
   }
 
   /* ---------- Layout ---------- */
-  /* Slower devices get fewer pixels, plainer glass, then no shadows */
+  /* Slower devices get fewer pixels, then no shadows */
   let level = 0, frames = 0, spent = 0;
   function pace(ms) {
     if (ms > 400) return;
     frames++; spent += ms;
     if (frames < 24) return;
-    if (spent / frames > 30 && level < 2) { level++; pad.material = frostLite; if (level === 2) sun.castShadow = false; size(); }
+    if (spent / frames > 30 && level < 2) { level++; if (level === 2) sun.castShadow = false; size(); }
     frames = spent = 0;
   }
-  let W = 1, H = 1, unit = 1, wordY = 9.2;
+  let W = 1, H = 1, wordY = 9.2;
   function size() {
     const w = home.clientWidth, h = home.clientHeight; if (!w || !h) return;
     W = w; H = h; ren.setPixelRatio(Math.min(devicePixelRatio || 1, [1.75, 1.2, .8][level])); ren.setSize(W, H);
     cam.aspect = W / H; cam.updateProjectionMatrix();
     const was = half; half = VIEW / 2 * cam.aspect; unit = clamp(half / 5.2, .5, 1);
-    claw.scale.setScalar(unit); deskG.scale.setScalar(clamp(half / 4.2, .62, 1));
+    claw.scale.setScalar(unit); deskG.scale.setScalar(clamp(half / 3.5, .62, 1)); deskG.position.x = half > 6 ? 3.5 - half * .87 : 0; posts.forEach(([k, m]) => { m.position.x = k * (half * .9 - .2); });
     const wide = Math.min(half * 2 * .98, 17.5) / LETTERS.width; word.scale.setScalar(wide); wordY = half < 5 ? 9.9 : 8.9; word.position.set(0, wordY, -3.2);
     if (Math.abs(was - half) > .2 || !balls.length) { goal = clamp(goal, -reach(), reach()); pour(); quiet = 0; }
     wake();
   }
-  const reach = () => Math.max(.3, half - 2.6 * unit), rest = () => 5.1 + 3.05 * unit;
+  const reach = () => Math.max(.3, half - 2.6 * unit), rest = () => 6 + 3.05 * unit;
 
   /* ---------- Playing ---------- */
-  let goal = 0, lean = 0, x = 0, vx = 0, swing = .1, vs = 0, lift = .24, open = 1 /* hangs lower while empty, clear of the word */, press = 0, now = -1, clock = 0, tail = Promise.resolve();
+  let goal = 0, lean = 0, x = 0, vx = 0, swing = .1, vs = 0, lift = .1, open = 1, press = 0, now = -1, clock = 0, tail = Promise.resolve();
   const info = $('#prize'), go = $('#go'), grab = $('#grab'), stickB = $('#stick');
   let tween = null;
   const run = (ms, fn) => new Promise(ok => { tween = { ms: calm ? 1 : ms, t: 0, fn, ok }; wake(); });
@@ -258,7 +266,7 @@
     aim(e); if (e.pointerType !== 'touch') { mouse.x = at.x; mouse.y = at.y; }
     const d = ray.ray.direction, o = ray.ray.origin, k = (1 - o.z) / d.z; spot.copy(o).addScaledVector(d, k);
     const mx = clamp((spot.x - lastX) * 9, -7, 7), my = clamp((spot.y - lastY) * 9, -7, 7); lastX = spot.x; lastY = spot.y;
-    if (spot.y < 3.6 && e.target === home) balls.forEach(b => { if (Math.hypot(b.x - spot.x, b.y - spot.y) < b.r + .35) { b.vx += mx * .5; b.vy += Math.abs(mx) * .25 + Math.max(0, my) * .5; b.vz -= .8; quiet = 0; } });
+    if (spot.y < FLOOR + 3.6 && e.target === home) balls.forEach(b => { if (Math.hypot(b.x - spot.x, b.y + FLOOR - spot.y) < b.r + .35) { b.vx += mx * .5; b.vy += Math.abs(mx) * .25 + Math.max(0, my) * .5; b.vz -= .8; quiet = 0; } });
     const k2 = (-3.2 - o.z) / d.z, wx = o.x + d.x * k2, wy = o.y + d.y * k2, s = word.scale.x;
     letters.forEach(l => { const near = e.target === home && Math.abs(l.m.position.x * s - wx) < l.w * s && Math.abs(wy - wordY) < .45 * s; if (near && !l.hot) l.v += 7; l.hot = near; });
     home.style.cursor = e.target === home && onCase() ? 'pointer' : ''; wake();
@@ -268,7 +276,7 @@
     if (e.target !== home) return;
     aim(e);
     if (onCase()) { if (held && !busy) go.click(); else pickNext(); return; }
-    const hit = ray.intersectObjects(balls.map(b => b.m))[0], b = hit && balls.find(b => b.m === hit.object);
+    const hit = ray.intersectObjects(balls.map(b => b.m))[0], b = hit && balls.find(b => { for (let o = hit.object; o; o = o.parent) if (o === b.m) return true; });
     if (b) { b.vy += 9; b.vx += (rnd() - .5) * 5; quiet = 0; }
   });
 
@@ -282,7 +290,7 @@
     if (lean && !busy) goal = clamp(goal + lean * dt * 6, -reach(), reach());
     const ax = (goal - x) * 26 - vx * 8; vx += ax * dt; x += vx * dt;
     vs += ((-swing + .09 - vx * .035) * 24 - vs * 2.4) * dt; swing += vs * dt;
-    claw.position.set(x, rest() - lift * (rest() - 3.05 * unit + 3), 0);
+    claw.position.set(x, rest() - lift * (rest() - 2.5 * unit), 0);
     claw.rotation.z = calm ? 0 : swing * .25 - .02; box.rotation.z = -.09 - swing * .5 + (calm ? 0 : Math.sin(clock * 1.1) * .018); box.rotation.y = (calm ? 0 : mouse.x * .3) - .12; box.visible = held && lift < .985;
     arms.forEach(a => { a.rotation.z = open * .34 - .06; });
     stick.rotation.y = mix(stick.rotation.y, lean * .5, .25); press = Math.max(0, press - dt * 2.5); knob.position.z = .7 - Math.sin(press * Math.PI) * .14;
