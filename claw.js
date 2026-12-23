@@ -1,6 +1,6 @@
-/* The 3D claw machine on the home page.
-   Move the joystick (or use the arrow keys), press the yellow button, and the claw
-   brings up one part of the portfolio. The list of prizes is in index.html (#prizes). */
+/* The claw machine on the home screen, drawn with three.js.
+   Press the yellow button and the claw picks a ball, carries it to the DROP chute and lets go; it comes out in the prize box.
+   Each ball is one part of the portfolio. The list is in index.html (#prizes). A cat lives among the balls. */
 (() => {
   const $ = s => document.querySelector(s), home = $('#home');
   if (!home || !window.THREE) return;
