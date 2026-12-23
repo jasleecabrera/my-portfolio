@@ -44,6 +44,7 @@
   }
   function paintObj(o, c) {
     o.color = c;
+    const clip = $$('.clip')[TRACKS.findIndex(t => t.name === o.name)]; if (clip) clip.style.setProperty('--c', c);
     if (o.item && o.item.type === 'folder') Scene3D.color(o.item, c); else o.el.style.color = c;
   }
   function show(o, on) { o.el.style.visibility = on ? '' : 'hidden'; if (o.label) o.label.hidden = !on; o.off = !on; if (o.item) o.item.el.hidden = !on; Scene3D.kick(); }
@@ -59,7 +60,7 @@
     objs.push(o);
     const hit = $('.hit', el);
     if (hit) {
-      o.state = { hot: false, open: false, yaw: +el.dataset.yaw || 0, width: () => el.offsetWidth * o.v.s * zoom, turn: () => o.v.r };
+      o.state = { hot: false, open: false, yaw: +el.dataset.yaw || 0, width: () => el.offsetWidth * o.v.s * zoom * (o.as ?? 1), turn: () => o.v.r + (o.ar || 0) };
       o.item = { el: hit, state: o.state, color: o.color, kind: el.dataset.kind, type: el.dataset.kind ? 'sticker' : 'folder', images: (el.dataset.images || '').split(' ') };
       Scene3D.add(o.item);
       if (el.dataset.open) { /* A copy of the label above the 3D layer, clear of the shadows */
@@ -71,6 +72,7 @@
     }
     drag(el, e => {
       if (e.target.closest('.knob') || el.querySelector('[contenteditable]')) return;
+      if (time < LEN) settle();
       const x = e.clientX, y = e.clientY, a = { ...o.v }; let far = false;
       pick(o);
       const move = ev => {
@@ -85,7 +87,7 @@
       };
       return move;
     });
-    el.addEventListener('focus', () => { if (el.matches(':focus-visible')) pick(o); });
+    el.addEventListener('focus', () => { if (time < LEN) settle(); if (el.matches(':focus-visible')) pick(o); });
     el.addEventListener('keydown', e => {
       const d = ARROWS[e.key];
       if (!d || e.target !== el) return;
@@ -307,6 +309,7 @@
   function front(w) { stack.splice(stack.indexOf(w), 1); stack.push(w); tabs(); }
   function folderOf(id) { return objs.find(o => o.el.dataset.open === id); }
   function openWin(id, opener) {
+    if (time < LEN) settle();
     const w = document.getElementById(id), f = folderOf(id);
     if (!w || !wins.includes(w)) return;
     if (!stack.includes(w)) {
@@ -430,10 +433,66 @@
     new ResizeObserver(fit).observe(host);
   });
 
+  /* ---------- Timeline: the opening animation ---------- */
+  const LEN = 6, IN = .9, clock = $('#clock'), scrub = $('#scrub');
+  let time = LEN, playing = false, tick = 0;
+  const TRACKS = [ /* when each one enters, in seconds: drag the clips to change it */
+    { name: 'Text', at: 0, c: '#ffffff', of: o => !o.item && !o.own }, { name: 'Posters', at: .8 }, { name: 'Graphics', at: 1.4 }, { name: 'Brochures', at: 2 }, { name: 'Campaigns', at: 2.6 },
+    { name: 'Stickers', at: 3.4, c: '#FFE05C', of: o => o.item?.type === 'sticker' && !o.own }
+  ];
+  const spring = p => p <= 0 ? 0 : p >= 1 ? 1 : 1 + 2.3 * (p - 1) ** 3 + 1.3 * (p - 1) ** 2;
+  function pose(t) {
+    time = t;
+    TRACKS.forEach(tr => objs.filter(tr.of || (o => !o.own && o.name === tr.name)).forEach(o => {
+      const p = clamp((t - tr.at) / IN, 0, 1), k = spring(p), type = o.item ? o.item.type : 'text';
+      const go = { text: [(k - 1) * 70, 0, .85 + k * .15], folder: [(1 - k) * board.clientHeight * .5, (1 - k) * -28, p && .5 + k * .5], sticker: [(k - 1) * 120, (1 - k) * -200, k] }[type];
+      o.ar = go[1]; o.as = go[2];
+      for (const { style: s } of o.label ? [o.el, o.label] : [o.el]) { s.setProperty('--ay', go[0] + 'px'); s.setProperty('--ar', go[1] + 'deg'); s.setProperty('--as', go[2]); s.opacity = type === 'sticker' ? '' : clamp(p * 2.5, 0, 1); }
+      if (type === 'folder') o.state.cue = playing && t > tr.at + .5 && t < tr.at + 1.7;
+    }));
+    scrub.value = t; $('#head').style.setProperty('--t', t);
+    clock.textContent = `0:0${t.toFixed(1)}`; scrub.setAttribute('aria-valuetext', t.toFixed(1) + ' seconds');
+    Scene3D.kick();
+  }
+  const ICON = { false: 'M7 4.5v15L19.5 12z', true: 'M7 5h3v14H7zM14 5h3v14h-3z' };
+  function play(on) {
+    if (on === playing) return;
+    playing = on; cancelAnimationFrame(tick);
+    $('#play').setAttribute('aria-label', on ? 'Pause' : 'Play'); $('#play path').setAttribute('d', ICON[on]);
+    if (!on) { pose(time); return; }
+    if (time >= LEN) pose(0);
+    let last = performance.now();
+    const step = now => {
+      let t = time + Math.min(.1, (now - last) / 1000); last = now;
+      if (t >= LEN) { if ($('#loop').getAttribute('aria-pressed') === 'true') t = 0; else { pose(LEN); play(false); return; } }
+      pose(t); tick = requestAnimationFrame(step);
+    };
+    tick = requestAnimationFrame(step);
+  }
+  $('#play').addEventListener('click', () => play(!playing));
+  $('#rewind').addEventListener('click', () => { play(false); pose(0); });
+  $('#loop').addEventListener('click', e => { const b = e.currentTarget; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); });
+  scrub.addEventListener('input', () => { play(false); pose(+scrub.value); });
+  const settle = () => { play(false); pose(LEN); };
+  TRACKS.forEach(tr => {
+    const row = make('div'), clip = make('button', 'clip', { type: 'button', ariaLabel: tr.name + ' clip. Left and right arrows change when it enters.' }), first = tr.at;
+    const put = v => { tr.at = clamp(Math.round(v * 10) / 10, 0, LEN - IN); clip.style.setProperty('--at', tr.at); pose(time); };
+    const save = a => { const b = tr.at; if (a !== b) record(() => put(a), () => put(b)); };
+    tr.reset = () => put(first);
+    clip.style.setProperty('--c', tr.c || $('.f-' + tr.name.toLowerCase()).dataset.color); clip.style.setProperty('--at', tr.at);
+    drag(clip, e => {
+      const x = e.clientX, a = tr.at, w = $('#tracks').clientWidth, move = ev => put(a + (ev.clientX - x) / w * LEN);
+      move.end = () => save(a);
+      return move;
+    });
+    clip.addEventListener('keydown', e => { const d = ARROWS[e.key]; if (d && d[0]) { e.preventDefault(); const a = tr.at; put(a + d[0] * .1); save(a); } });
+    row.append(clip); $('#tracks').append(row); $('#names').append(make('span', '', { textContent: tr.name })); tr.clip = clip;
+  });
+
   /* ---------- Menus and shortcuts ---------- */
-  const start = () => { objs.filter(o => o.own).forEach(detach); objs.forEach(o => { place(o, { x: 0, y: 0, r: o.r0 || 0, s: 1 }); show(o, true); if (o.color) paintObj(o, o.el.dataset.color); }); paint.replaceChildren(); boardColor = '#1557ff'; board.style.removeProperty('--board'); past.length = future.length = 0; pick(null); view(1, 0, 0); };
+  const start = () => { settle(); TRACKS.forEach(t => t.reset()); objs.filter(o => o.own).forEach(detach); objs.forEach(o => { place(o, { x: 0, y: 0, r: o.r0 || 0, s: 1 }); show(o, true); if (o.color) paintObj(o, o.el.dataset.color); }); paint.replaceChildren(); boardColor = '#1557ff'; board.style.removeProperty('--board'); past.length = future.length = 0; pick(null); view(1, 0, 0); };
   const CMD = {
-    undo, redo, delete: removePicked, reset: start, closeall: () => [...stack].forEach(closeWin),
+    undo, redo, delete: removePicked, reset: start, play: () => { CMD.closeall(); play(!playing); }, timeline: () => { $('#timeline').hidden = !$('#timeline').hidden; }, closeall: () => [...stack].forEach(closeWin),
     zoomin: () => zoomBy(1.25), zoomout: () => zoomBy(.8), fit: () => view(1, 0, 0), grid: () => board.classList.toggle('grid-on')
   };
   const run = c => { const [a, b] = c.split(':'); b ? openWin(b, folderOf0(b)) : CMD[a](); };
@@ -464,7 +523,8 @@
     if (k === 'escape') { if (stack.length) closeWin(stack.at(-1)); else { use('move'); pick(null); } return; }
     if (stack.length && e.target.closest('.win')) return;
     const t = { v: 'move', h: 'hand', b: 'brush', t: 'text', s: 'sticker' }[k];
-    if (t) use(t);
+    if (k === ' ' && !e.target.closest('button')) { e.preventDefault(); play(!playing); }
+    else if (t) use(t);
     else if (k === 'delete' || k === 'backspace') removePicked();
     else if (k === '+' || k === '=') CMD.zoomin(); else if (k === '-') CMD.zoomout(); else if (k === '0') CMD.fit(); else if (k === 'g') CMD.grid();
   });

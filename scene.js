@@ -122,7 +122,7 @@ window.Scene3D = (() => {
       if (!o.g.visible) continue;
       const cx = b.left + b.width / 2 - box.left, cy = b.top + b.height / 2 - box.top, w = st.width();
       if (now < o.born) { moving = true; o.g.visible = false; continue; }
-      const want = st.open ? 1 : st.hot ? .7 : .2;
+      const want = st.open || st.cue ? 1 : st.hot ? .7 : .2;
       if (calm) o.open = want; else { o.vo += ((want - o.open) * 130 - o.vo * 15) * dt; o.open += o.vo * dt; }
       o.lift = to(o.lift, 0, k * .7); o.spin = to(o.spin, 0, k * .5);
       const mx = mouse && !calm ? Math.max(-1, Math.min(1, (mouse.x - box.left - cx) / 500)) : 0, my = mouse && !calm ? Math.max(-1, Math.min(1, (mouse.y - box.top - cy) / 500)) : 0;

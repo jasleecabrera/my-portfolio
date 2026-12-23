@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Your Name, UI/UX and Multimedia Designer</title>
-  <meta name="description" content="Posters, graphics, brochures and campaigns by a UI/UX and Multimedia Designer.">
+  <title>Your Name, Multimedia Designer</title>
+  <meta name="description" content="Posters, graphics, brochures and campaigns by a Multimedia Designer.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 8q0-4 4-4h7l3 4h10q4 0 4 4v12q0 4-4 4H6q-4 0-4-4z' fill='%23FFD400'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,9 +18,9 @@
 <body>
 <header class="menubar">
   <nav aria-label="Menu">
-    <div class="menu "><button type="button" aria-haspopup="menu" aria-expanded="false">File</button><div role="menu" hidden><button type="button" role="menuitem" data-cmd="open:posters"><span>Open Posters</span></button><button type="button" role="menuitem" data-cmd="open:graphics"><span>Open Graphics</span></button><button type="button" role="menuitem" data-cmd="open:brochures"><span>Open Brochures</span></button><button type="button" role="menuitem" data-cmd="open:campaigns"><span>Open Campaigns</span></button><hr><button type="button" role="menuitem" data-cmd="closeall"><span>Close all windows</span></button></div></div>
+    <div class="menu "><button type="button" aria-haspopup="menu" aria-expanded="false">File</button><div role="menu" hidden><button type="button" role="menuitem" data-cmd="open:posters"><span>Open Posters</span></button><button type="button" role="menuitem" data-cmd="open:graphics"><span>Open Graphics</span></button><button type="button" role="menuitem" data-cmd="open:brochures"><span>Open Brochures</span></button><button type="button" role="menuitem" data-cmd="open:campaigns"><span>Open Campaigns</span></button><hr><button type="button" role="menuitem" data-cmd="play"><span>Play the animation</span><kbd>Space</kbd></button><button type="button" role="menuitem" data-cmd="closeall"><span>Close all windows</span></button></div></div>
     <div class="menu "><button type="button" aria-haspopup="menu" aria-expanded="false">Edit</button><div role="menu" hidden><button type="button" role="menuitem" data-cmd="undo"><span>Undo</span><kbd>Ctrl Z</kbd></button><button type="button" role="menuitem" data-cmd="redo"><span>Redo</span><kbd>Ctrl Shift Z</kbd></button><hr><button type="button" role="menuitem" data-cmd="delete"><span>Delete selection</span><kbd>Del</kbd></button><button type="button" role="menuitem" data-cmd="reset"><span>Put everything back</span></button></div></div>
-    <div class="menu "><button type="button" aria-haspopup="menu" aria-expanded="false">View</button><div role="menu" hidden><button type="button" role="menuitem" data-cmd="zoomin"><span>Zoom in</span><kbd>+</kbd></button><button type="button" role="menuitem" data-cmd="zoomout"><span>Zoom out</span><kbd>−</kbd></button><button type="button" role="menuitem" data-cmd="fit"><span>Fit the artboard</span><kbd>0</kbd></button><hr><button type="button" role="menuitem" data-cmd="grid"><span>Show or hide the grid</span><kbd>G</kbd></button></div></div>
+    <div class="menu "><button type="button" aria-haspopup="menu" aria-expanded="false">View</button><div role="menu" hidden><button type="button" role="menuitem" data-cmd="zoomin"><span>Zoom in</span><kbd>+</kbd></button><button type="button" role="menuitem" data-cmd="zoomout"><span>Zoom out</span><kbd>−</kbd></button><button type="button" role="menuitem" data-cmd="fit"><span>Fit the artboard</span><kbd>0</kbd></button><hr><button type="button" role="menuitem" data-cmd="grid"><span>Show or hide the grid</span><kbd>G</kbd></button><button type="button" role="menuitem" data-cmd="timeline"><span>Show or hide the timeline</span></button></div></div>
   </nav>
   <!-- EDIT: your name in the file name -->
   <p class="file">Your Name, portfolio</p>
@@ -42,7 +42,7 @@
       <svg id="paint" aria-hidden="true"></svg>
       <!-- EDIT: your name -->
       <div class="obj name" data-layer="Name" data-color="#ffffff" tabindex="0"><h1 id="name">Your Name</h1></div>
-      <div class="obj role" data-layer="Role" data-color="#ffffff" tabindex="0"><p>UI/UX Designer and Multimedia Designer</p></div>
+      <div class="obj role" data-layer="Role" data-color="#ffffff" tabindex="0"><p>Multimedia Designer</p></div>
       <!-- EDIT: one-line intro -->
       <div class="obj line" data-layer="Intro" data-color="#ffffff" tabindex="0"><p>One line about you</p></div>
       <button class="obj folder f-posters" type="button" data-layer="Posters" data-open="posters" data-color="#ffd400" data-yaw="0.42" data-images="images/poster-2.svg images/poster-3.svg images/poster-5.svg"><span class="hit"></span><span class="tag"><b>Posters</b> <span>6</span></span></button>
@@ -55,6 +55,18 @@
     <div class="board over" id="over" aria-hidden="true"></div>
     <canvas class="ruler rx" id="rulerX" aria-hidden="true"></canvas><canvas class="ruler ry" id="rulerY" aria-hidden="true"></canvas>
   </div>
+
+  <section class="timeline" id="timeline" aria-label="Timeline">
+    <div class="transport">
+      <button type="button" id="rewind" aria-label="Go to the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5.500v13L9 12z"/></svg></button>
+      <button type="button" id="play" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15L19.500 12z"/></svg></button>
+      <button type="button" id="loop" aria-label="Loop" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3l3 3-3 3M20 6H8a4 4 0 0 0-4 4v1M7 21l-3-3 3-3M4 18h12a4 4 0 0 0 4-4v-1"/></svg></button>
+      <output id="clock">0:06.0</output>
+    </div>
+    <div class="scale"><input id="scrub" type="range" min="0" max="6" step=".01" value="6" aria-label="Time"></div>
+    <div class="names" id="names"></div>
+    <div class="tracks" id="tracks"><i id="head"></i></div>
+  </section>
 
   <aside class="panel" aria-label="Panels">
     <section id="props"></section>
@@ -169,7 +181,7 @@
       </dl>
     </div>
     <!-- EDIT: keep only what you actually do -->
-    <div class="skills"><div><h3>UI/UX</h3><ul><li>User research</li><li>Wireframes</li><li>Prototypes</li><li>Design systems</li></ul></div><div><h3>Multimedia</h3><ul><li>Posters</li><li>Graphics</li><li>Brochures</li><li>Campaigns</li></ul></div></div>
+    <div class="skills"><div><h3>What I make</h3><ul><li>Posters</li><li>Graphics</li><li>Brochures</li><li>Campaigns</li></ul></div><div><h3>Skills</h3><ul><li><span class="blank">Skill 1</span></li><li><span class="blank">Skill 2</span></li><li><span class="blank">Skill 3</span></li><li><span class="blank">Skill 4</span></li></ul></div></div>
     <!-- EDIT: copy a <li> to add a job, school or certificate -->
     <div class="exp"><h3>Experience</h3><ol>
       <li><span class="blank">Year</span><span class="blank">Role or course</span><span class="blank">Company or school</span></li>
