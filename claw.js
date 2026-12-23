@@ -45,7 +45,7 @@
   /* ---------- The word ----------
      Thick rounded letters in the same soft plastic as the balls. */
   const word = new T.Group(), letters = [], WORD_Z = -3.4; let wordY = 9; scene.add(word);
-  const pale = gloss('#DDE9FB', { envMapIntensity: .8, emissive: '#2F7FE0', emissiveIntensity: .13 }), deep = gloss('#0B1F9E', { envMapIntensity: .75, specularIntensity: .6 });
+  const pale = gloss('#DDE9FB', { envMapIntensity: .8, emissive: '#2F7FE0', emissiveIntensity: .13 }), deep = gloss('#0A2096', { envMapIntensity: .55, specularIntensity: .25, clearcoat: .06 });
   /* Even out the outline points so the rounded edges stay clean on tight curves */
   const even = path => { const out = []; path.getPoints(40).forEach(q => { if (!out.length || out[out.length - 1].distanceTo(q) > .006) out.push(q); }); while (out.length > 3 && out[0].distanceTo(out[out.length - 1]) < .006) out.pop(); return out; };
   LETTERS.glyphs.forEach((g, n) => {
@@ -53,7 +53,7 @@
     g.d.forEach(([k, ...a]) => k === 'M' ? p.moveTo(...a) : k === 'L' ? p.lineTo(...a) : p.bezierCurveTo(...a));
     const geo = new T.ExtrudeGeometry(p.toShapes().map(o => { const s = new T.Shape(even(o)); s.holes = o.holes.map(h => new T.Path(even(h))); return s; }), { depth: .15, bevelEnabled: true, bevelSize: .02, bevelOffset: -.016, bevelThickness: .035, bevelSegments: 8 });
     geo.computeBoundingBox(); const b = geo.boundingBox, cx = (b.min.x + b.max.x) / 2; geo.translate(-cx, -LETTERS.height / 2, -.075);
-    const m = add(word, geo, g.dark ? deep : pale, cx - LETTERS.width / 2, 0, n % 2 * .02);
+    const m = add(word, geo, g.dark ? deep : pale, cx - LETTERS.width / 2, 0, n % 2 * .004);
     letters.push({ m, w: (b.max.x - b.min.x) / 2, v: 0, s: 0, hot: false });
   });
 
@@ -274,7 +274,7 @@
     const was = half; half = VIEW / 2 * cam.aspect; unit = clamp(half / 5.2, .5, 1);
     /* As wide as the flat one in style.css (.home h1), seen from the camera */
     const deepView = VIEW * (DIST - WORD_Z) / DIST, wide = Math.min(W * .86, H * 1.46), top = W < H ? W < 600 ? .09 : .05 : .062;
-    word.scale.setScalar(wide / H * deepView / LETTERS.width); wordY = 5.65 + (.5 - top - wide * LETTERS.height / LETTERS.width / H / 2) * deepView; word.position.set(0, wordY, WORD_Z);
+    word.scale.setScalar(wide / H * deepView / LETTERS.width); wordY = 5.65 + (.5 - top - wide * LETTERS.height / LETTERS.width / H / 2) * deepView; word.position.set(0, wordY, WORD_Z); word.rotation.x = -.06; /* square to the camera, so every letter is level */
     claw.scale.setScalar(unit); deskG.scale.setScalar(clamp(half / 3.5, .62, 1)); posts.forEach(([k, m]) => { m.position.x = k * (m.position.z < 0 ? half * 1.08 : half * (half > 5 ? .9 : .97) - .2); m.visible = half > 5 || m.position.z > 0 && m.material === wall; });
     if (Math.abs(was - half) > .2 || !balls.length) { goal = clamp(goal, -reach(), reach()); pour(); quiet = 0; }
     wake();
@@ -343,8 +343,7 @@
     arms.forEach(a => { a.rotation.z = open * .34 - .06; });
     stick.rotation.y = mix(stick.rotation.y, lean * .5, .25); press = Math.max(0, press - dt * 2.5); knob.position.z = .7 - Math.sin(press * Math.PI) * .14;
     if (quiet < 50) step(dt);
-    letters.forEach((l, i) => { l.v += (-l.s * 90 - l.v * 7) * dt; l.s += l.v * dt; l.m.position.z = l.s * .14 + i % 2 * .02; l.m.position.y = l.s * .05; l.m.rotation.y = l.s * .5; });
-    word.rotation.set(-.06 - (calm ? 0 : mouse.y * .07), .14 + (calm ? 0 : mouse.x * .2), 0);
+    letters.forEach((l, i) => { l.v += (-l.s * 90 - l.v * 7) * dt; l.s += l.v * dt; l.m.position.z = l.s * .14 + i % 2 * .004; l.m.position.y = l.s * .05; l.m.rotation.y = l.s * .5; });
     show.t += ms > 200 ? .033 : ms / 1000; if (!calm && show.t >= show.due) { show.due = show.t + .04; draw(); } /* 25 times a second is plenty */
     cam.position.set(mix(cam.position.x, calm ? 0 : mouse.x * .7, .06), 7.3, DIST); cam.lookAt(0, 5.85, 0); cam.updateMatrixWorld();
     ren.render(scene, cam); pin(stickB, stick, .6); pin(grab, knob, 0); if (!go.hidden) { pin(go, box, 0); go.style.setProperty('--d', R * 2 * unit * H / VIEW + 'px'); }
