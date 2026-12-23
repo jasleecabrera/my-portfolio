@@ -33,7 +33,7 @@ main { overflow-x: clip; }
 .home { position: relative; height: 100svh; min-height: 540px; overflow: clip; color: var(--dark); touch-action: pan-y; user-select: none; -webkit-user-select: none; background: radial-gradient(ellipse 60% 55% at 50% 48%, #63C8F8, #2C9AE8 62%, #1E84DC); }
 
 #gl { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.home h1 { position: absolute; left: 0; right: 0; top: 5vh; } .home h1 img { display: block; width: min(88vw, 148vh); height: auto; margin: 0 auto; }
+.home h1 { position: absolute; left: 0; right: 0; top: 5vh; } .home.on h1 { clip-path: inset(50%); } /* the 3D one takes over */ .home h1 img { display: block; width: min(88vw, 148vh); height: auto; margin: 0 auto; }
 @media (max-aspect-ratio: 1/1) { .home h1 { top: 9vh; } }
 .sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 .hot { position: absolute; z-index: 3; width: 88px; height: 88px; margin: -44px; border-radius: 50%; } #go { width: var(--d); height: var(--d); margin: calc(var(--d) / -2); z-index: 2; } #stick { cursor: ew-resize; touch-action: none; } .home:not(.on) .hot { display: none; }

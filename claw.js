@@ -42,6 +42,21 @@
   const label = (x, s, px, cx, cy, color, max) => { x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `800 ${px}px ${FONT}`; const w = x.measureText(s).width; if (max && w > max) x.font = `800 ${px * max / w}px ${FONT}`; x.fillText(s, cx, cy); };
   const face = (to, w, h, map, x, y, z) => add(to, new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map, transparent: true }), x, y, z, false);
 
+  /* ---------- The word ----------
+     Thick rounded letters in the same soft plastic as the balls. */
+  const word = new T.Group(), letters = [], WORD_Z = -3.4; let wordY = 9; scene.add(word);
+  const pale = gloss('#DDE9FB', { envMapIntensity: .8, emissive: '#2F7FE0', emissiveIntensity: .13 }), deep = gloss('#0B1F9E', { envMapIntensity: .75, specularIntensity: .6 });
+  /* Even out the outline points so the rounded edges stay clean on tight curves */
+  const even = path => { const out = []; path.getPoints(40).forEach(q => { if (!out.length || out[out.length - 1].distanceTo(q) > .006) out.push(q); }); while (out.length > 3 && out[0].distanceTo(out[out.length - 1]) < .006) out.pop(); return out; };
+  LETTERS.glyphs.forEach((g, n) => {
+    const p = new T.ShapePath();
+    g.d.forEach(([k, ...a]) => k === 'M' ? p.moveTo(...a) : k === 'L' ? p.lineTo(...a) : p.bezierCurveTo(...a));
+    const geo = new T.ExtrudeGeometry(p.toShapes().map(o => { const s = new T.Shape(even(o)); s.holes = o.holes.map(h => new T.Path(even(h))); return s; }), { depth: .15, bevelEnabled: true, bevelSize: .02, bevelOffset: -.016, bevelThickness: .035, bevelSegments: 8 });
+    geo.computeBoundingBox(); const b = geo.boundingBox, cx = (b.min.x + b.max.x) / 2; geo.translate(-cx, -LETTERS.height / 2, -.075);
+    const m = add(word, geo, g.dark ? deep : pale, cx - LETTERS.width / 2, 0, n % 2 * .02);
+    letters.push({ m, w: (b.max.x - b.min.x) / 2, v: 0, s: 0, hot: false });
+  });
+
   /* ---------- The claw ---------- */
   const claw = new T.Group(), arms = []; scene.add(claw);
   const dark = gloss('#0C1650'), FLOOR = 2.7, LIP = 3.3;
@@ -257,6 +272,9 @@
     W = w; H = h; ren.setPixelRatio(Math.min(devicePixelRatio || 1, [1.75, 1.2, .8][level])); ren.setSize(W, H);
     cam.aspect = W / H; cam.updateProjectionMatrix();
     const was = half; half = VIEW / 2 * cam.aspect; unit = clamp(half / 5.2, .5, 1);
+    /* As wide as the flat one in style.css (.home h1), seen from the camera */
+    const deepView = VIEW * (DIST - WORD_Z) / DIST, wide = Math.min(W * .86, H * 1.46), top = W < H ? W < 600 ? .09 : .05 : .062;
+    word.scale.setScalar(wide / H * deepView / LETTERS.width); wordY = 5.65 + (.5 - top - wide * LETTERS.height / LETTERS.width / H / 2) * deepView; word.position.set(0, wordY, WORD_Z);
     claw.scale.setScalar(unit); deskG.scale.setScalar(clamp(half / 3.5, .62, 1)); posts.forEach(([k, m]) => { m.position.x = k * (m.position.z < 0 ? half * 1.08 : half * (half > 5 ? .9 : .97) - .2); m.visible = half > 5 || m.position.z > 0 && m.material === wall; });
     if (Math.abs(was - half) > .2 || !balls.length) { goal = clamp(goal, -reach(), reach()); pour(); quiet = 0; }
     wake();
@@ -288,7 +306,7 @@
     stickB.addEventListener('pointermove', move); ['pointerup', 'pointercancel'].forEach(t => stickB.addEventListener(t, up));
   });
 
-  /* The cursor nudges the balls, and a click on the case opens it */
+  /* The cursor nudges the balls and the letters, and a click on the case opens it */
   const ray = new T.Raycaster(), at = new T.Vector2(), mouse = { x: 0, y: 0 }, spot = new T.Vector3(); let lastX = 0, lastY = 0;
   const aim = e => { const r = home.getBoundingClientRect(); at.set((e.clientX - r.left) / W * 2 - 1, 1 - (e.clientY - r.top) / H * 2); ray.setFromCamera(at, cam); };
   const onCase = () => ray.intersectObject(held ? box : claw, true).length > 0;
@@ -297,6 +315,8 @@
     const d = ray.ray.direction, o = ray.ray.origin, k = (1 - o.z) / d.z; spot.copy(o).addScaledVector(d, k);
     const mx = clamp((spot.x - lastX) * 9, -7, 7), my = clamp((spot.y - lastY) * 9, -7, 7); lastX = spot.x; lastY = spot.y;
     if (spot.y < FLOOR + 3.6 && e.target === home) balls.forEach(b => { if (Math.hypot(b.x - spot.x, b.y + FLOOR - spot.y) < b.r + .35) { b.vx += mx * .5; b.vy += Math.abs(mx) * .25 + Math.max(0, my) * .5; b.vz -= .8; quiet = 0; } });
+    const k2 = (WORD_Z - o.z) / d.z, wx = o.x + d.x * k2, wy = o.y + d.y * k2, size = word.scale.x;
+    letters.forEach(l => { const near = e.target === home && Math.abs(l.m.position.x * size - wx) < l.w * size && Math.abs(wy - wordY) < .45 * size; if (near && !l.hot) l.v += 7; l.hot = near; });
     home.style.cursor = e.target === home && onCase() ? 'pointer' : ''; wake();
   });
   home.addEventListener('pointerleave', () => { mouse.x = mouse.y = 0; });
@@ -323,6 +343,8 @@
     arms.forEach(a => { a.rotation.z = open * .34 - .06; });
     stick.rotation.y = mix(stick.rotation.y, lean * .5, .25); press = Math.max(0, press - dt * 2.5); knob.position.z = .7 - Math.sin(press * Math.PI) * .14;
     if (quiet < 50) step(dt);
+    letters.forEach((l, i) => { l.v += (-l.s * 90 - l.v * 7) * dt; l.s += l.v * dt; l.m.position.z = l.s * .14 + i % 2 * .02; l.m.position.y = l.s * .05; l.m.rotation.y = l.s * .5; });
+    word.rotation.set(-.06 - (calm ? 0 : mouse.y * .07), .14 + (calm ? 0 : mouse.x * .2), 0);
     show.t += ms > 200 ? .033 : ms / 1000; if (!calm && show.t >= show.due) { show.due = show.t + .04; draw(); } /* 25 times a second is plenty */
     cam.position.set(mix(cam.position.x, calm ? 0 : mouse.x * .7, .06), 7.3, DIST); cam.lookAt(0, 5.85, 0); cam.updateMatrixWorld();
     ren.render(scene, cam); pin(stickB, stick, .6); pin(grab, knob, 0); if (!go.hidden) { pin(go, box, 0); go.style.setProperty('--d', R * 2 * unit * H / VIEW + 'px'); }
