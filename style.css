@@ -46,14 +46,14 @@ html.locked { overflow: hidden; }
 
 /* ===== Home: the claw machine ===== */
 .home { position: relative; height: 100svh; min-height: 540px; overflow: clip; color: var(--dark); touch-action: pan-y; user-select: none; -webkit-user-select: none; background: linear-gradient(#FFD9B0, #FFF0DE 55%, #FFC893); }
-.home::before { content: "portfolio"; position: absolute; left: 50%; top: -.16em; translate: -50% 0; font-weight: 900; font-stretch: 90%; font-size: 31vw; line-height: 1; letter-spacing: -.05em; color: #fff; opacity: .5; }
+.home::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 4% 52%, #FF8A4C 0, transparent 24%), radial-gradient(circle at 27% 14%, #FFD24A 0, transparent 22%), radial-gradient(circle at 66% 10%, #FF9FA6 0, transparent 26%), radial-gradient(circle at 90% 38%, #FFB34D 0, transparent 25%); opacity: .75; }
 .home::after { content: ""; position: absolute; right: 0; bottom: 0; width: 42%; height: 75%; background: radial-gradient(circle, var(--bright) 32%, transparent 35%) 0 0 / 11px 11px; opacity: .4; -webkit-mask: linear-gradient(to top left, #000, transparent 55%); mask: linear-gradient(to top left, #000, transparent 55%); pointer-events: none; }
 #gl { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .home h1 { position: relative; z-index: 1; text-align: center; padding-top: 6vh; } .home.on h1 { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 .sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 .hot { position: absolute; z-index: 3; width: 88px; height: 88px; margin: -44px; border-radius: 50%; } #go { width: var(--d); height: var(--d); margin: calc(var(--d) / -2); z-index: 2; } #stick { cursor: ew-resize; touch-action: none; } .home:not(.on) .hot { display: none; }
 #prizes { position: absolute; z-index: 2; left: 50%; bottom: 12%; translate: -50%; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; } .home.on #prizes { clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; } 
-#prizes a { font-weight: 650; padding: 8px 16px; background: #fff; border: 2px solid var(--dark); text-decoration: none; }
+#prizes a { font-weight: 650; padding: 8px 16px; background: rgba(255, 255, 255, .45); border: 1px solid rgba(255, 255, 255, .9); border-radius: 99px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); text-decoration: none; }
 
 /* ===== About, experience ===== */
 .about { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(36px, 6vw, 88px); align-items: center; padding-block: clamp(80px, 11vw, 160px) 72px; }

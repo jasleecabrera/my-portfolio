@@ -55,20 +55,23 @@
   const face = (to, w, h, map, x, y, z) => add(to, new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map, transparent: true }), x, y, z, false);
 
   /* ---------- The word ---------- */
-  /* Shiny, in the wordmark's colours. The flash is a band of light that sweeps across. */
+  /* Tinted glass, in the wordmark's colours. The flash is a band of light that sweeps across. */
   const fade = art(4, 256, x => { const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#FF8A3C'); g.addColorStop(1, '#FF3E22'); x.fillStyle = g; x.fillRect(0, 0, 4, 256); });
   fade.repeat.set(1, 1 / LETTERS.height);
   const flash = art(1024, 8, x => { x.fillStyle = '#000'; x.fillRect(0, 0, 1024, 8); const g = x.createLinearGradient(490, 0, 534, 0); g.addColorStop(0, '#000'); g.addColorStop(.35, '#fff'); g.addColorStop(.6, '#fff'); g.addColorStop(.62, '#000'); g.addColorStop(.72, '#999'); g.addColorStop(.8, '#000'); x.fillStyle = g; x.fillRect(490, 0, 44, 8); });
   flash.repeat.set(1 / 8, 1); flash.rotation = .06;
-  const shine = o => new T.MeshPhysicalMaterial({ roughness: .3, specularIntensity: .3, emissive: '#fff', emissiveMap: flash, emissiveIntensity: .75, envMapIntensity: .28, ...o });
-  const warmMat = [shine({ map: fade }), gloss('#FF5A2A', { roughness: .1, envMapIntensity: 1.7 })], darkMat = [shine({ color: '#1B1A1A' }), gloss('#161414', { roughness: .1, envMapIntensity: 2 })];
+  const tint = o => new T.MeshPhysicalMaterial({ transparent: true, roughness: .3, specularIntensity: .4, envMapIntensity: .35, ...o });
+  const front = { emissive: '#fff', emissiveMap: flash, emissiveIntensity: .75 }, edge = { roughness: .06, clearcoat: 1, clearcoatRoughness: .03, envMapIntensity: 1.9 };
+  const warmMat = [tint({ map: fade, opacity: .72, ...front }), tint({ color: '#FFE9DC', opacity: .62, ...edge })], darkMat = [tint({ color: '#1E1918', opacity: .7, ...front }), tint({ color: '#E9DEDA', opacity: .5, ...edge })];
+  const behind = m => { const b = m.clone(); b.side = T.BackSide; b.depthWrite = false; b.emissiveMap = null; b.emissive.set('#000'); b.opacity *= .6; return b; }, warmBack = warmMat.map(behind), darkBack = darkMat.map(behind);
   const word = new T.Group(), letters = []; scene.add(word);
   LETTERS.glyphs.forEach((g, n) => {
     const p = new T.ShapePath();
     g.d.forEach(([k, ...a]) => k === 'M' ? p.moveTo(...a) : k === 'L' ? p.lineTo(...a) : p.bezierCurveTo(...a));
     const geo = new T.ExtrudeGeometry(p.toShapes(), { depth: .13, bevelEnabled: true, bevelSize: .016, bevelOffset: -.016, bevelThickness: .026, bevelSegments: 5, curveSegments: 18 });
     geo.computeBoundingBox(); const b = geo.boundingBox, cx = (b.min.x + b.max.x) / 2; geo.translate(-cx, -LETTERS.height / 2, -.065);
-    const m = add(word, geo, g.dark ? darkMat : warmMat, cx - LETTERS.width / 2, 0, n % 2 * .012);
+    const m = add(word, geo, g.dark ? darkMat : warmMat, cx - LETTERS.width / 2, 0, n % 2 * .012, false); m.renderOrder = 2;
+    add(m, geo, g.dark ? darkBack : warmBack, 0, 0, 0, false).renderOrder = 1; /* the inside walls, seen through the glass */
     letters.push({ m, w: (b.max.x - b.min.x) / 2, v: 0, s: 0, hot: false });
   });
 
@@ -134,7 +137,11 @@
   const back = add(bin, new T.PlaneGeometry(60, 4), rough('#C44A0A', { bumpMap: surface('powder', 16, 1.2) }), 0, 1, -1.75, false); back.receiveShadow = true;
   add(bin, new T.BoxGeometry(60, .16, .16), gloss('#FFA562', { transparent: true, opacity: .8 }), 0, 2.86, 1.62); add(bin, new T.BoxGeometry(60, .16, .2), rough(C.main), 0, 3.02, -1.7);
   const deskG = new T.Group(); scene.add(deskG); deskG.position.set(0, 2, 3); deskG.rotation.x = -.5;
-  add(deskG, slab(5.4, 1.7, .7, .32, .1), rough(C.main)); add(deskG, slab(5.1, 1.4, .06, .24, .03), rough('#FF8A3D'), 0, 0, .44);
+  /* Frosted glass: the balls behind it show through, blurred */
+  const frost = new T.MeshPhysicalMaterial({ color: '#FFF1E4', transmission: 1, thickness: .5, ior: 1.25, roughness: .42, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: .8 });
+  const frostLite = gloss('#FFD9BD', { transparent: true, opacity: .62 }); ren.transmissionResolutionScale = .6;
+  const pad = add(deskG, slab(5.4, 1.7, .7, .32, .1), frost);
+  add(deskG, slab(5.46, 1.76, .05, .35, .03, .07), gloss('#fff', { transparent: true, opacity: .75 }), 0, 0, .42);
   add(deskG, slab(2.1, 1, .08, .12), dark, 0, 0, .52);
   const screen = art(560, 260, () => {}); face(deskG, 1.98, .9, screen, 0, 0, .62);
   const say = (a, b) => { screen.paint(x => { x.fillStyle = '#1C0A02'; x.fillRect(0, 0, 560, 260); label(x, a, 54, 280, 82, '#FFB066', 520); label(x, b, 66, 280, 162, '#fff', 520); for (let i = 0; i < 10; i++) { x.fillStyle = i % 3 ? C.main : C.yellow; x.fillRect(82 + i * 40, 212, 28, 16); } }); wake(); };
@@ -198,13 +205,13 @@
   }
 
   /* ---------- Layout ---------- */
-  /* Slower devices get fewer pixels, then no shadows */
+  /* Slower devices get fewer pixels, plainer glass, then no shadows */
   let level = 0, frames = 0, spent = 0;
   function pace(ms) {
     if (ms > 400) return;
     frames++; spent += ms;
     if (frames < 24) return;
-    if (spent / frames > 30 && level < 2) { level++; if (level === 2) sun.castShadow = false; size(); }
+    if (spent / frames > 30 && level < 2) { level++; pad.material = frostLite; if (level === 2) sun.castShadow = false; size(); }
     frames = spent = 0;
   }
   let W = 1, H = 1, unit = 1, wordY = 9.2;
