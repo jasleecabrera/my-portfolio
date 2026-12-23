@@ -23,20 +23,7 @@
 
   /* ---------- Helpers ---------- */
   const gloss = (color, o) => new T.MeshPhysicalMaterial({ color, roughness: .22, clearcoat: 1, clearcoatRoughness: .06, ...o });
-  /* Surface textures, drawn here: orange peel, powder coat and brushed metal */
-  function surface(kind, u, v = u) {
-    const n = 512, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = n; let s = 11; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
-    x.fillStyle = '#999'; x.fillRect(0, 0, n, n);
-    if (kind === 'brushed') for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(${r() > .5 ? '255,255,255' : '0,0,0'},${r() * .16})`; x.fillRect(0, r() * n, n, 1 + r() * 1.6); }
-    else for (let i = 0, k = kind === 'peel' ? 1500 : 7000; i < k; i++) {
-      const a = r() * n, b = r() * n, q = kind === 'peel' ? 5 + r() * 8 : 1.5 + r() * 2.5, dark = kind === 'peel' || r() > .5;
-      for (const [dx, dy] of [[0, 0], [a < 20 ? n : a > n - 20 ? -n : 0, b < 20 ? n : b > n - 20 ? -n : 0]]) { const g = x.createRadialGradient(a + dx, b + dy, 0, a + dx, b + dy, q); g.addColorStop(0, dark ? 'rgba(20,20,20,.75)' : 'rgba(255,255,255,.6)'); g.addColorStop(1, 'rgba(120,120,120,0)'); x.fillStyle = g; x.fillRect(a + dx - q, b + dy - q, q * 2, q * 2); }
-    }
-    const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(u, v); t.anisotropy = 8; return t;
-  }
-  const coat = surface('powder', .55), skin = surface('powder', 1.6), brush = surface('brushed', 1, 1);
-  const rough = (color, o) => gloss(color, { roughness: .5, clearcoat: .22, clearcoatRoughness: .4, bumpMap: coat, bumpScale: 2.2, ...o });
-  const chrome = new T.MeshStandardMaterial({ color: '#D9D2CC', metalness: 1, roughness: .34, bumpMap: brush, bumpScale: 1.4 }), steel = new T.MeshStandardMaterial({ color: '#5A4A42', metalness: 1, roughness: .45, bumpMap: brush, bumpScale: 1.4 });
+  const chrome = new T.MeshStandardMaterial({ color: '#D9D2CC', metalness: 1, roughness: .15 }), steel = new T.MeshStandardMaterial({ color: '#5A4A42', metalness: 1, roughness: .25 });
   const add = (to, geo, mat, x = 0, y = 0, z = 0, cast = true) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = cast; to.add(m); return m; };
   function round(w, h, r, path = new T.Shape()) {
     const x = -w / 2, y = -h / 2;
@@ -77,10 +64,10 @@
 
   /* ---------- The claw ---------- */
   const claw = new T.Group(), arms = []; scene.add(claw);
-  const dark = rough('#2A1810');
+  const dark = gloss('#2A1810');
   add(claw, new T.CylinderGeometry(.24, .24, 18, 20), dark, 0, 11.1, 0);
   for (let i = 0; i < 34; i++) add(claw, new T.TorusGeometry(.25, .065, 8, 22), steel, 0, 2.55 + i * .26, 0).rotation.x = Math.PI / 2;
-  add(claw, new T.CylinderGeometry(.62, .92, .4, 40), chrome, 0, 2.2, 0); add(claw, new T.CylinderGeometry(1.02, 1.02, .95, 48), rough(C.main, { bumpMap: surface('powder', 5, 1) }), 0, 1.55, 0);
+  add(claw, new T.CylinderGeometry(.62, .92, .4, 40), chrome, 0, 2.2, 0); add(claw, new T.CylinderGeometry(1.02, 1.02, .95, 48), gloss(C.main), 0, 1.55, 0);
   for (const y of [1.05, 2.03]) add(claw, new T.TorusGeometry(1.02, .08, 12, 48), chrome, 0, y, 0).rotation.x = Math.PI / 2;
   add(claw, new T.CylinderGeometry(.86, .5, .5, 40), chrome, 0, .78, 0); add(claw, new T.CylinderGeometry(.26, .26, .9, 24), steel, 0, .2, 0); add(claw, new T.SphereGeometry(.4, 28, 20), chrome, 0, -.12, 0);
   add(claw, slab(1.3, .56, .1, .1), dark, 0, 1.55, 1.02);
@@ -97,10 +84,10 @@
   const glass = new T.MeshPhysicalMaterial({ color: '#FFE9D6', transparent: true, opacity: .2, roughness: .04, clearcoat: 1, depthWrite: false, side: T.DoubleSide });
   const split = Math.PI * .6, ry = R * Math.cos(split), rr = R * Math.sin(split);
   add(box, new T.SphereGeometry(R, 56, 36, 0, Math.PI * 2, 0, split), glass, 0, 0, 0, false).renderOrder = 5;
-  add(box, new T.SphereGeometry(R, 56, 28, 0, Math.PI * 2, split, Math.PI - split), rough(C.main, { bumpMap: surface('peel', 7, 5), bumpScale: 3, side: T.DoubleSide }));
-  add(box, new T.CylinderGeometry(rr, rr, .06, 48), rough(C.deep), 0, ry, 0);
-  add(box, new T.TorusGeometry(rr + .02, .1, 14, 72), rough(C.cream), 0, ry, 0).rotation.x = Math.PI / 2;
-  add(box, slab(2.3, .62, .16, .2), rough(C.dark), 0, ry, rr + .08);
+  add(box, new T.SphereGeometry(R, 56, 28, 0, Math.PI * 2, split, Math.PI - split), gloss(C.main, { transparent: true, opacity: .68, side: T.DoubleSide }));
+  add(box, new T.CylinderGeometry(rr, rr, .06, 48), gloss(C.deep), 0, ry, 0);
+  add(box, new T.TorusGeometry(rr + .02, .1, 14, 72), gloss(C.cream), 0, ry, 0).rotation.x = Math.PI / 2;
+  add(box, slab(2.3, .62, .16, .2), gloss(C.dark), 0, ry, rr + .08);
   const plate = art(640, 150, () => {}); face(box, 2.2, .52, plate, 0, ry, rr + .22);
   const inside = new T.Group(); inside.position.y = .3; box.add(inside); let held = false;
 
@@ -134,8 +121,8 @@
   const bin = new T.Group(); scene.add(bin);
   const pane = new T.MeshPhysicalMaterial({ color: '#FFB27A', transparent: true, opacity: .14, roughness: .05, clearcoat: 1, depthWrite: false });
   add(bin, new T.PlaneGeometry(60, 3), pane, 0, 1.3, 1.62, false).renderOrder = 6;
-  const back = add(bin, new T.PlaneGeometry(60, 4), rough('#C44A0A', { bumpMap: surface('powder', 16, 1.2) }), 0, 1, -1.75, false); back.receiveShadow = true;
-  add(bin, new T.BoxGeometry(60, .16, .16), gloss('#FFA562', { transparent: true, opacity: .8 }), 0, 2.86, 1.62); add(bin, new T.BoxGeometry(60, .16, .2), rough(C.main), 0, 3.02, -1.7);
+  const back = add(bin, new T.PlaneGeometry(60, 4), gloss('#EE6C1E', { envMapIntensity: .4 }), 0, 1, -1.75, false); back.receiveShadow = true;
+  add(bin, new T.BoxGeometry(60, .16, .16), gloss('#FFA562', { transparent: true, opacity: .8 }), 0, 2.86, 1.62); add(bin, new T.BoxGeometry(60, .16, .2), gloss(C.main), 0, 3.02, -1.7);
   const deskG = new T.Group(); scene.add(deskG); deskG.position.set(0, 2, 3); deskG.rotation.x = -.5;
   /* Frosted glass: the balls behind it show through, blurred */
   const frost = new T.MeshPhysicalMaterial({ color: '#FFF1E4', transmission: 1, thickness: .5, ior: 1.25, roughness: .42, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: .8 });
@@ -153,7 +140,7 @@
 
   /* ---------- The balls ---------- */
   /* Reaction emojis. The face is projected on the front and the back of the ball. */
-  const faces = Emoji.KINDS.map(kind => rough('#fff', { bumpMap: skin, bumpScale: 1.8, roughness: .4, clearcoat: .45, map: art(512, 512, x => {
+  const faces = Emoji.KINDS.map(kind => gloss('#fff', { roughness: .25, map: art(512, 512, x => {
     const [a, b] = Emoji.COLORS[kind], g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(.08, a); g.addColorStop(.92, b); x.fillStyle = g; x.fillRect(0, 0, 512, 512);
     x.save(); x.translate(256, 256); x.scale(262, 262); Emoji.FACES[kind](x); x.restore();
   }) }));
