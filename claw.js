@@ -57,21 +57,53 @@
     letters.push({ m, w: (b.max.x - b.min.x) / 2, v: 0, s: 0, hot: false });
   });
 
-  /* ---------- The claw ---------- */
-  const claw = new T.Group(), arms = []; scene.add(claw);
+  /* ---------- The claw ----------
+     claw: everything that travels. head: the part that turns. Each arm has a shoulder, an elbow and a piston. */
+  const claw = new T.Group(), head = new T.Group(), arms = []; scene.add(claw); claw.add(head);
   const dark = gloss('#0C1650'), FLOOR = 2.7, LIP = 3.3;
-  const black = gloss('#191D2B', { roughness: .45 }), cord = gloss('#FF9DB0'), white = gloss('#F7FAFF'), red = gloss('#F23B2B');
-  add(claw, new T.CylinderGeometry(.1, .1, 18, 16), cord, 0, 11.4, 0);
-  for (const [r, h, y] of [[.3, .3, 2.5], [.52, .34, 2.2], [.42, .22, 1.94], [.56, .62, 1.52], [.4, .2, 1.12]]) add(claw, new T.CylinderGeometry(r, r, h, 36), black, 0, y, 0);
-  for (const y of [2.2, 1.52]) add(claw, new T.TorusGeometry(y > 2 ? .52 : .56, .035, 8, 40), steel, 0, y, 0).rotation.x = Math.PI / 2;
-  add(claw, new T.CylinderGeometry(.13, .13, 1, 20), chrome, 0, .6, 0); add(claw, new T.CylinderGeometry(.36, .36, .3, 32), black, 0, .1, 0); add(claw, new T.SphereGeometry(.17, 20, 16), chrome, 0, -.12, 0);
+  const white = gloss('#F4F8FF'), blue = gloss('#1F55E6'), navy = gloss('#101F6B'), yellow = gloss(C.yellow), coral = gloss('#FF5A48', { roughness: .62 }), pink = gloss('#FF9DB0');
+  const glow = new T.MeshStandardMaterial({ color: '#0B1A50', emissive: '#7CD0FF', emissiveIntensity: 1, roughness: .4 });
+  const lathe = pts => new T.LatheGeometry(pts.map(p => new T.Vector2(...p)).reverse(), 56), disc = (r, h) => new T.CylinderGeometry(r, r, h, 36);
+  /* A tapering finger along a curve, w0 wide at the start and w1 at the end */
+  const limb = (pts, w0, w1, d, from = 0, to = 1) => {
+    const c = new T.CatmullRomCurve3(pts.map(p => new T.Vector3(p[0], p[1], 0))), a = [], b = [], N = 26;
+    for (let i = 0; i <= N; i++) { const t = mix(from, to, i / N), p = c.getPoint(t), q = c.getTangent(t), w = mix(w0, w1, i / N); a.push(new T.Vector2(p.x - q.y * w, p.y + q.x * w)); b.unshift(new T.Vector2(p.x + q.y * w, p.y - q.x * w)); }
+    const g = new T.ExtrudeGeometry(new T.Shape([...a, ...b]), { depth: d, bevelEnabled: true, bevelSize: .045, bevelThickness: .045, bevelSegments: 5 }); g.translate(0, 0, -d / 2); return g;
+  };
+  /* The cable: a steel line inside a coil that stretches as the claw goes down */
+  const COIL = 6, cable = new T.Group(); cable.position.y = 2.62; claw.add(cable);
+  add(cable, new T.CylinderGeometry(.05, .05, COIL, 12), steel, 0, COIL / 2, 0);
+  add(cable, new T.TubeGeometry(new T.CatmullRomCurve3(Array.from({ length: 325 }, (_, i) => new T.Vector3(Math.cos(i * Math.PI / 6) * .19, i / 324 * COIL, Math.sin(i * Math.PI / 6) * .19))), 700, .055, 8), pink);
+  /* The motor */
+  add(claw, lathe([[0, 2.72], [.2, 2.72], [.25, 2.67], [.25, 2.45], [.3, 2.4], [.42, 2.37], [.52, 2.28], [.56, 2.12]]), white);
+  add(claw, lathe([[.56, 2.14], [.68, 2.1], [.76, 2], [.79, 1.86], [.79, 1.16], [.76, 1.04], [.66, .95], [.5, .92]]), blue);
+  add(claw, new T.TorusGeometry(.775, .055, 12, 56), yellow, 0, 2, 0).rotation.x = Math.PI / 2;
+  const ring = add(claw, new T.TorusGeometry(.7, .06, 12, 56), glow, 0, .98, 0, false); ring.rotation.x = Math.PI / 2;
+  add(claw, disc(.42, .12), white, 0, 1.54, .74).rotation.x = Math.PI / 2; add(claw, disc(.34, .14), dark, 0, 1.54, .745).rotation.x = Math.PI / 2;
+  const cog = add(claw, (() => { const s = new T.Shape(); for (let i = 0; i < 32; i++) { const a = i / 32 * Math.PI * 2, r = i % 4 < 2 ? .27 : .2; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } const h = new T.Path(); h.moveTo(.08, 0); for (let i = 1; i < 20; i++) h.lineTo(Math.cos(i / 20 * 6.283) * .08, Math.sin(i / 20 * 6.283) * .08); s.holes.push(h); return new T.ExtrudeGeometry(s, { depth: .04, bevelEnabled: true, bevelSize: .015, bevelThickness: .015, bevelSegments: 2 }); })(), yellow, 0, 1.54, .83, false);
+  /* The turning head */
+  add(head, disc(.17, .7), chrome, 0, .68, 0);
+  add(head, lathe([[0, .46], [.42, .46], [.54, .4], [.58, .28], [.58, -.08], [.5, -.24], [.3, -.34], [0, -.36]]), navy); add(head, new T.TorusGeometry(.575, .035, 10, 48), yellow, 0, .16, 0).rotation.x = Math.PI / 2;
+  add(head, new T.SphereGeometry(.2, 22, 16), chrome, 0, -.36, 0);
   for (const turn of [0, Math.PI, Math.PI / 2]) {
-    const holder = new T.Group(), arm = new T.Group(), k = turn === Math.PI / 2 ? .5 : 1; holder.rotation.y = turn; holder.position.y = .05;
-    add(arm, slab(.5, .22, .2, .07, .02), black, .55, .02, 0); add(arm, new T.CylinderGeometry(.13, .13, .34, 20), steel, .78, .02, 0).rotation.x = Math.PI / 2;
-    add(arm, tube([[.75, .02, 0], [1.5 * k + .1, -.18, 0], [2.35 * k, -1.05, 0], [2.6 * k, -2, 0], [2.42 * k, -2.7, 0]], .075), white);
-    add(arm, tube([[2.6 * k, -2.15, 0], [2.53 * k, -2.5, 0], [2.3 * k, -2.98, 0]], .125), red); add(arm, new T.SphereGeometry(.125, 16, 12), red, 2.3 * k, -2.98, 0);
-    add(holder, tube([[.38, 1.05, 0], [.62, .6, 0], [.78, .05, 0]], .05), white);
-    holder.add(arm); claw.add(holder); arms.push(arm);
+    const holder = new T.Group(), arm = new T.Group(), fore = new T.Group(), piston = new T.Group(); holder.rotation.y = turn; holder.position.y = .05; head.add(holder); holder.add(arm, piston);
+    add(holder, slab(.42, .3, .3, .08, .03), navy, .62, 0, 0);
+    arm.position.x = .8; fore.position.set(1.34, -.3, 0); arm.add(fore);
+    const up = [[0, 0], [.72, -.02], [1.34, -.3]], low = [[0, 0], [.44, -.75], [.5, -1.6], [.1, -2.62]];
+    add(arm, limb(up, .17, .15, .2), white); add(arm, limb(up, .05, .045, .28, .24, .74), blue);
+    add(fore, limb(low, .17, .1, .2, 0, .8), white); add(fore, limb(low, .05, .035, .28, .2, .58), blue);
+    add(fore, limb(low, .135, .1, .27, .68, 1), coral); add(fore, disc(.143, .35), coral, .1, -2.62, 0).rotation.x = Math.PI / 2; for (const y of [.74, .81, .88, .95]) { const c = new T.CatmullRomCurve3(low.map(p => new T.Vector3(...p, 0))).getPoint(y); add(fore, disc(.055, .44), coral, c.x - .1, c.y - .01, 0).rotation.x = Math.PI / 2; }
+    for (const [to, r] of [[arm, .23], [fore, .25]]) { add(to, disc(r, .42), blue).rotation.x = Math.PI / 2; add(to, disc(r * .52, .52), yellow).rotation.x = Math.PI / 2; }
+    add(piston, new T.CylinderGeometry(.095, .095, .5, 18), blue, 0, .27, 0); add(piston, disc(.115, .07), yellow, 0, .52, 0); const rod = add(piston, new T.CylinderGeometry(.05, .05, 1, 14), chrome, 0, 0, 0); piston.position.set(.5, .72, 0); add(holder, new T.SphereGeometry(.13, 16, 12), navy, .5, .72, 0);
+    arms.push({ arm, fore, piston, rod });
+  }
+  /* grip 0: closed on a ball, 1: wide open */
+  function pose(grip) {
+    arms.forEach(({ arm, fore, piston, rod }) => {
+      const a = grip * .3 - .02; arm.rotation.z = a; fore.rotation.z = grip * .2;
+      const bx = .8 + Math.cos(a) * .8 - Math.sin(a) * .1 - .5, by = Math.sin(a) * .8 + Math.cos(a) * .1 - .72, len = Math.hypot(bx, by);
+      piston.rotation.z = Math.atan2(-bx, by); rod.scale.y = Math.max(.1, len - .4); rod.position.y = .4 + rod.scale.y / 2;
+    });
   }
 
   /* ---------- The capsule: a round prize, clear on top ---------- */
@@ -282,7 +314,7 @@
   const reach = () => Math.max(.3, half - 2.6 * unit), rest = () => 6 + 3.05 * unit;
 
   /* ---------- Playing ---------- */
-  let goal = 0, lean = 0, x = 0, vx = 0, swing = .1, vs = 0, lift = .1, open = 1, press = 0, now = -1, clock = 0, tail = Promise.resolve();
+  let goal = 0, lean = 0, x = 0, vx = 0, swing = .1, vs = 0, lift = .1, open = 1, twist = 0, was = .1, press = 0, now = -1, clock = 0, tail = Promise.resolve();
   const info = $('#prize'), go = $('#go'), grab = $('#grab'), stickB = $('#stick');
   let tween = null;
   const run = (ms, fn) => new Promise(ok => { tween = { ms: calm ? 1 : ms, t: 0, fn, ok }; wake(); });
@@ -291,8 +323,8 @@
     if (busy) return;
     busy = true; now = i ?? (now + 1) % prizes.length; press = 1; const p = prizes[now], deep = rest() + 3.2;
     grab.disabled = true; go.hidden = true; info.textContent = 'Picking…'; say('PICKING', '. . .', 'spin');
-    const from = lift; await run(1050, t => { lift = mix(from, 1, ease(t)); }); held = true; fill(p.name, p.images);
-    if (!open) await run(260, t => { open = t; }); await run(300, t => { open = 1 - t; });
+    const from = lift; await run(1150, t => { lift = mix(from, 1, ease(t)); twist = ease(t) * Math.PI * 2; if (!held) open = 1 + Math.sin(t * Math.PI) * .25; }); twist = 0; held = true; fill(p.name, p.images);
+    if (!open) await run(260, t => { open = t; }); await run(420, t => { open = 1 - (1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2); }); /* snaps shut and settles */ open = 0;
     await run(1250, t => { lift = 1 - ease(t); vs += (t > .5 ? 1 : 0) * .002; });
     say('TAP THE BALL', p.name.toUpperCase(), 'win'); info.textContent = 'You got: ' + p.name; go.setAttribute('aria-label', 'See the ' + p.name.toLowerCase()); go.href = p.link.getAttribute('href'); go.hidden = false;
     busy = false; grab.disabled = false;
@@ -339,8 +371,10 @@
     const ax = (goal - x) * 26 - vx * 8; vx += ax * dt; x += vx * dt;
     vs += ((-swing + .09 - vx * .035) * 24 - vs * 2.4) * dt; swing += vs * dt;
     claw.position.set(x, rest() - lift * (rest() - 2.5 * unit), 0);
-    claw.rotation.z = calm ? 0 : swing * .25 - .02; box.rotation.z = -.09 - swing * .5 + (calm ? 0 : Math.sin(clock * 1.1) * .018); box.rotation.y = (calm ? 0 : mouse.x * .3) - .12; box.visible = held && lift < .985;
-    arms.forEach(a => { a.rotation.z = open * .34 - .06; });
+    claw.rotation.z = calm ? 0 : swing * .25 - .02; box.rotation.z = -.09 - swing * .5 + (calm ? 0 : Math.sin(clock * 1.1) * .018); box.rotation.y = (calm ? 0 : mouse.x * .3) - .12 + twist; box.visible = held && lift < .985;
+    head.rotation.y = twist; pose(open + (calm || busy || held ? 0 : Math.sin(clock * 1.7) * .06)); cable.scale.y = Math.max(.2, (16 - claw.position.y) / unit - 2.62) / COIL;
+    cog.rotation.z += (lift - was) * 14 + (calm ? 0 : dt * .5); was = lift;
+    glow.emissive.set(show.mode === 'spin' ? '#FFC93C' : show.mode === 'win' ? '#7DF07A' : '#7CD0FF'); glow.emissiveIntensity = calm ? 1 : .85 + Math.sin(clock * (show.mode === 'spin' ? 14 : 3)) * .3;
     stick.rotation.y = mix(stick.rotation.y, lean * .5, .25); press = Math.max(0, press - dt * 2.5); knob.position.z = .7 - Math.sin(press * Math.PI) * .14;
     if (quiet < 50) step(dt);
     letters.forEach((l, i) => { l.v += (-l.s * 90 - l.v * 7) * dt; l.s += l.v * dt; l.m.position.z = l.s * .14 + i % 2 * .004; l.m.position.y = l.s * .05; l.m.rotation.y = l.s * .5; });
