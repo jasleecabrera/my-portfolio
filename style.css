@@ -38,12 +38,6 @@ html.locked { overflow: hidden; }
 #enter:hover span { transform: scale(1.12); background: var(--yellow); color: var(--dark); }
 @keyframes slide { to { transform: translateX(-25%); } } @keyframes spin { to { transform: rotate(1turn); } }
 
-/* ===== Section links on the side ===== */
-.dots { position: fixed; z-index: 20; left: 22px; top: 50%; translate: 0 -50%; display: grid; gap: 4px; mix-blend-mode: difference; color: #fff; }
-.dots a { display: flex; align-items: center; gap: 10px; height: 26px; font-size: .8125rem; font-weight: 600; text-decoration: none; color: transparent; }
-.dots a::before { content: ""; width: 14px; height: 2px; background: #fff; opacity: .55; transition: width .3s; }
-.dots a:is(:hover, :focus-visible, .on) { color: #fff; } .dots a.on::before { width: 34px; opacity: 1; }
-
 /* ===== Home: the claw machine ===== */
 .home { position: relative; height: 100svh; min-height: 540px; overflow: clip; color: var(--dark); touch-action: pan-y; user-select: none; -webkit-user-select: none; background: linear-gradient(#FFD9B0, #FFF0DE 55%, #FFC893); }
 .home::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 4% 52%, #FF8A4C 0, transparent 24%), radial-gradient(circle at 27% 14%, #FFD24A 0, transparent 22%), radial-gradient(circle at 66% 10%, #FF9FA6 0, transparent 26%), radial-gradient(circle at 90% 38%, #FFB34D 0, transparent 25%); opacity: .75; }
@@ -118,7 +112,6 @@ footer { background: var(--dark); color: var(--peach); text-align: center; paddi
 dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 20px; background: #1E0D04; color: #fff; } dialog[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 16px; } dialog img { width: 100%; height: 100%; object-fit: contain; } dialog div { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } dialog p { margin-right: auto; font-weight: 600; } html:has(dialog[open]) { overflow: hidden; } dialog :focus-visible, .approach :focus-visible, .work :focus-visible, .case :focus-visible, .gate :focus-visible { outline-color: var(--yellow); }
 .lost { min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 18px; background: var(--dark); color: #fff; padding: 20px; } .lost h1 { font-size: clamp(4rem, 14vw, 10rem); }
 
-@media (max-width: 1320px) { .dots { display: none; } }
 @media (max-width: 820px) {
   .about, .approach .wrap, .top { grid-template-columns: minmax(0, 1fr); }
   .photo { max-width: 420px; margin-inline: auto; } .photo span { left: -8px; }

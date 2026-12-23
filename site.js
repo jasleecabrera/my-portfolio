@@ -9,16 +9,11 @@
     const enter = () => {
       if (!main.inert) return;
       try { sessionStorage.setItem('in', 1); } catch {}
-      main.inert = false; document.documentElement.classList.remove('locked'); gate.classList.add('gone'); setTimeout(() => gate.remove(), 900);
+      main.inert = false; window.Claw?.wake(); document.documentElement.classList.remove('locked'); gate.classList.add('gone'); setTimeout(() => gate.remove(), 900);
     };
     $('#enter').addEventListener('click', enter);
     addEventListener('keydown', e => { if (e.key === 'Escape') enter(); });
   } else gate.remove();
-
-  /* Marks the current section on the side */
-  const links = $$('.dots a'), spots = links.map(a => $(a.getAttribute('href')));
-  const mark = () => { let n = 0; spots.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .5) n = i; }); links.forEach((a, i) => a.classList.toggle('on', i === n)); };
-  addEventListener('scroll', mark, { passive: true }); mark();
 
   /* Image viewer */
   const viewer = $('#viewer'), img = $('#viewImg');

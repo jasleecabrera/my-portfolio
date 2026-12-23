@@ -175,7 +175,7 @@
   function step(dt, turn = true) {
     const px = claw.position.x, py = claw.position.y + box.position.y, low = busy && py < 4.6; let top = 0;
     for (const b of balls) {
-      b.vy -= 20 * dt; b.vx *= .992; b.vz *= .992; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
+      b.ox = b.x; b.oy = b.y; b.oz = b.z; b.vy -= 20 * dt; b.vx *= .992; b.vz *= .992; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
       if (low) { /* the case pushes the balls aside */
         const dx = b.x - px, dy = b.y - py, d = Math.hypot(dx / 1.5, dy), R = 1.5 + b.r;
         if (d < R && d > .01) { const f = (R - d) * 9; b.vx += dx / d * f * dt * 9; b.vy += Math.max(0, dy) / d * f * dt * 6; }
@@ -196,12 +196,12 @@
       if (a.z < a.r - 1.6) { a.z = a.r - 1.6; a.vz = Math.abs(a.vz) * .3; } if (a.z > 1.5 - a.r) { a.z = 1.5 - a.r; a.vz = -Math.abs(a.vz) * .3; }
     }
     for (const b of balls) {
-      const s = Math.hypot(b.vx, b.vz); top = Math.max(top, s, Math.abs(b.vy) - .6);
+      const s = Math.hypot(b.vx, b.vz); top = Math.max(top, Math.hypot(b.x - b.ox, b.y - b.oy, b.z - b.oz) / dt);
       if (turn && s > .15) { axis.set(b.vz / s, 0, -b.vx / s); b.m.rotateOnWorldAxis(axis, s / b.r * dt); }
       else if (turn) b.m.quaternion.slerp(b.q, .06); /* settle face up */
       b.m.position.set(b.x, b.y, b.z);
     }
-    quiet = top < .12 && !low ? quiet + 1 : 0;
+    quiet = top < .6 && !low ? quiet + 1 : 0;
   }
 
   /* ---------- Layout ---------- */
@@ -279,7 +279,7 @@
   const pin = (el, obj, z) => { spot.set(0, 0, z); obj.localToWorld(spot).project(cam); el.style.left = (spot.x + 1) / 2 * W + 'px'; el.style.top = (1 - spot.y) / 2 * H + 'px'; };
   function frame(t) {
     if (!seen || document.hidden) { playing = false; return; }
-    const ms = t - last || 16, dt = Math.min(.033, ms / 1000); last = t; clock += dt; pace(ms);
+    const ms = Math.max(1, t - last), /* a first frame can be stamped before wake() */ dt = Math.min(.033, ms / 1000); last = t; clock += dt; pace(ms);
     if (tween) { const w = tween; w.t = Math.min(1, w.t + Math.min(ms, 150) / w.ms); w.fn(w.t); if (w.t === 1) { tween = null; w.ok(); } }
     if (lean && !busy) goal = clamp(goal + lean * dt * 6, -reach(), reach());
     const ax = (goal - x) * 26 - vx * 8; vx += ax * dt; x += vx * dt;
@@ -295,7 +295,7 @@
     cam.position.set(mix(cam.position.x, calm ? 0 : mouse.x * .7, .06), 7.3, DIST); cam.lookAt(0, 5.85, 0); cam.updateMatrixWorld();
     ren.render(scene, cam); pin(stickB, stick, .6); pin(grab, knob, 0); if (!go.hidden) { pin(go, box, 0); go.style.setProperty('--d', R * 2 * unit * H / VIEW + 'px'); }
     const still = calm && !tween && quiet >= 50 && Math.abs(vx) < .01 && Math.abs(vs) < .01 && !lean;
-    if (still) playing = false; else requestAnimationFrame(frame);
+    if (still || home.closest('main').inert) playing = false; /* one frame at a time behind the entrance */ else requestAnimationFrame(frame);
   }
   function wake() { if (playing || !seen) return; playing = true; last = performance.now(); requestAnimationFrame(frame); }
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(home);
@@ -305,5 +305,5 @@
   home.prepend(canvas); home.classList.add('on'); size(); new ResizeObserver(size).observe(home);
   const begin = () => { say('PRESS THE', 'YELLOW BUTTON'); };
   begin(); document.fonts.ready.then(() => { if (now < 0) begin(); });
-  window.Claw = { pick: pickNext };
+  window.Claw = { pick: pickNext, wake };
 })();
