@@ -244,6 +244,49 @@
     }
     scene.add(g); return g;
   }
+  /* ---------- The cat ----------
+     Lives in the pile, watches the cursor and the claw, ducks when the claw comes near, and meows when tapped. */
+  const cat = new T.Group(), catHead = new T.Group(), catTail = new T.Group(), catPaw = new T.Group(), lids = []; let catSize = 1, duck = 0, hop = 0, hopV = 0, wave = 0, meow; scene.add(cat);
+  {
+    const fur = gloss('#F4F8FF'), patch = gloss('#7DB4F5'), ink = gloss('#0C1650', { roughness: .25, clearcoat: 1 }), pink = gloss('#FF8FA8');
+    const ball = (to, m, r, x, y, z, sx = 1, sy = 1, sz = 1) => { const b = add(to, new T.SphereGeometry(r, 36, 26), m, x, y, z); b.scale.set(sx, sy, sz); return b; };
+    ball(cat, fur, 1.08, 0, 1.05, 0, 1, 1.1, .92); add(cat, new T.TorusGeometry(.66, .11, 14, 44), P.coral, 0, 1.98, .08).rotation.x = Math.PI / 2; ball(cat, P.yellow, .17, 0, 1.84, .8);
+    catHead.position.set(0, 2.72, .1); cat.add(catHead); ball(catHead, fur, 1, 0, 0, 0, 1.16, .92, .94);
+    for (const k of [-1, 1]) {
+      const ear = new T.Group(); ear.position.set(k * .68, .66, 0); ear.rotation.z = -k * .3; catHead.add(ear);
+      const tri = (w, h) => { const t = new T.Shape(); t.moveTo(-w, 0); t.quadraticCurveTo(-w * .5, h * .75, -w * .12, h); t.quadraticCurveTo(0, h * 1.08, w * .12, h); t.quadraticCurveTo(w * .5, h * .75, w, 0); return t; };
+      const solid = (w, h, d, b) => { const g = new T.ExtrudeGeometry(tri(w, h), { depth: d, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 5, curveSegments: 14 }); g.translate(0, 0, -d / 2); return g; };
+      add(ear, solid(.36, .62, .16, .09), k < 0 ? patch : fur); add(ear, solid(.2, .38, .06, .03), pink, 0, .06, .17);
+      const eye = new T.Group(); eye.position.set(k * .43, .1, .82); eye.rotation.y = k * .38; catHead.add(eye); lids.push(eye);
+      ball(eye, ink, .2, 0, 0, 0, 1, 1.18, .5); ball(eye, P.white, .065, .06, .09, .09); ball(eye, P.white, .032, -.06, -.07, .1);
+      ball(catHead, fur, .25, k * .17, -.26, .84, 1, .8, .7); ball(catHead, pink, .15, k * .74, -.2, .66, 1, .6, .35).rotation.y = k * .7;
+      for (const y of [-.16, -.3]) add(catHead, tube([[k * .5, y, .82], [k * .95, y + .03, .74], [k * 1.4, y + (y > -.2 ? .1 : -.06), .5]], .018), patch, 0, 0, 0, false);
+      const paw = k > 0 ? catPaw : new T.Group(); paw.position.set(k * .62, 1.35, .62); cat.add(paw); /* the right one waves */
+      add(paw, tube([[0, 0, 0], [k * .06, .18, .3], [k * .02, .3, .5]], .23), fur); ball(paw, fur, .29, 0, .34, .56, 1, .9, .95); for (const x of [-.1, .1]) add(paw, tube([[x, .46, .79], [x, .34, .85], [x, .24, .83]], .02), patch, 0, 0, 0, false);
+    }
+    ball(catHead, pink, .1, 0, -.12, 1.0, 1.25, .8, .7); add(catHead, tube([[-.2, -.32, 1.02], [-.1, -.4, 1.03], [0, -.3, 1.05], [.1, -.4, 1.03], [.2, -.32, 1.02]], .024), ink, 0, 0, 0, false);
+    for (const x of [-.24, 0, .24]) add(catHead, tube([[x, .87 - Math.abs(x) * .25, .3], [x * .9, .74 - Math.abs(x) * .2, .57], [x * .75, .52, .78]], .055), patch); /* stripes */
+    catTail.position.set(.75, .5, -.5); cat.add(catTail); add(catTail, tube([[0, 0, 0], [.75, .25, 0], [1.05, 1.05, 0], [.85, 1.75, 0]], .17), fur); add(catTail, tube([[.98, 1.4, 0], [.87, 1.72, 0], [.98, 2.1, 0], [1.2, 2.25, 0]], .18), patch); ball(catTail, patch, .18, 1.2, 2.25, 0);
+  }
+  /* Balls rest against the cat instead of sinking into it */
+  function shove(b) {
+    for (const [cy, cr] of [[1.05, 1.12], [2.72, 1.12]]) { const dx = b.x - cat.position.x, dy = b.y + FLOOR - cat.position.y - cy * catSize, dz = b.z - cat.position.z, r = b.r + cr * catSize, d = Math.hypot(dx, dy, dz); if (d < r && d > .01) { const o = r - d; b.x += dx / d * o; b.y += dy / d * o; b.z += dz / d * o; const v = (b.vx * dx + b.vy * dy + b.vz * dz) / d; if (v < 0) { b.vx -= dx / d * v; b.vy -= dy / d * v; b.vz -= dz / d * v; } } }
+  }
+  function live(dt) {
+    const near = busy && Math.abs(claw.position.x - cat.position.x) < 2.4 * unit + 1.3 * catSize || held && Math.abs(claw.position.x - cat.position.x) < 1.5 * unit + .4 * catSize;
+    const d = duck; duck = calm ? +near : mix(duck, +near, Math.min(1, dt * 7)); hopV += (-hop * 130 - hopV * 9) * dt; hop += hopV * dt; if (Math.abs(duck - d) > .004) quiet = 0;
+    cat.position.y = FLOOR - duck * 2.1 * catSize + Math.max(0, hop) * catSize; cat.scale.set(catSize * (1 - hop * .12), catSize * (1 + hop * .16), catSize * (1 - hop * .12));
+    wave = Math.max(0, wave - dt); catPaw.rotation.x = -Math.min(1, wave * 3) * 1.1; catPaw.rotation.z = wave ? Math.sin(wave * 13) * .3 * Math.min(1, wave * 3) : 0;
+    if (calm) return;
+    const look = busy ? claw.position.x : mouse.x * half, up = busy ? (claw.position.y - 6) * .1 : mouse.y * .3;
+    catHead.rotation.y = mix(catHead.rotation.y, clamp((look - cat.position.x) * .16, -.75, .75), .1); catHead.rotation.x = mix(catHead.rotation.x, -clamp(up, -.25, .35), .1); catHead.rotation.z = Math.sin(clock * .9) * .05;
+    catTail.rotation.z = Math.sin(clock * 1.6) * .16; const b = clock % 3.7; lids.forEach(e => { e.scale.y = b < .16 ? Math.max(.08, Math.abs(b - .08) / .08) : 1; });
+  }
+  function pet() {
+    hopV = 11; wave = 1.6; quiet = 0; if (busy) return;
+    const back = [show.a, show.b]; if (show.a !== 'MEOW!') pet.back = back; say('MEOW!', 'HI THERE'); clearTimeout(meow); meow = setTimeout(() => { if (!busy && show.a === 'MEOW!') say(...pet.back); }, 1900);
+  }
+
   let seed = 7, unit = 1; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   function pour() {
     balls.forEach(b => scene.remove(b.m)); seed = 7;
@@ -276,6 +319,7 @@
         const v = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny + (b.vz - a.vz) * nz;
         if (v < 0) { const p = -v * .6; a.vx -= nx * p; a.vy -= ny * p; a.vz -= nz * p; b.vx += nx * p; b.vy += ny * p; b.vz += nz * p; }
       }
+      shove(a);
       if (a.y < a.r) { a.y = a.r; if (a.vy < 0) a.vy *= -.25; a.vx *= .96; a.vz *= .96; }
       if (a.x < a.r - half) { a.x = a.r - half; a.vx = Math.abs(a.vx) * .4; } if (a.x > half - a.r) { a.x = half - a.r; a.vx = -Math.abs(a.vx) * .4; }
       if (a.z < a.r - 2.9) { a.z = a.r - 2.9; a.vz = Math.abs(a.vz) * .3; } if (a.z > 2.1 - a.r) { a.z = 2.1 - a.r; a.vz = -Math.abs(a.vz) * .3; }
@@ -309,6 +353,7 @@
     const deepView = VIEW * (DIST - WORD_Z) / DIST, wide = Math.min(W * .86, H * 1.46), top = W < H ? W < 600 ? .09 : .05 : .062;
     word.scale.setScalar(wide / H * deepView / LETTERS.width); wordY = 5.65 + (.5 - top - wide * LETTERS.height / LETTERS.width / H / 2) * deepView; word.position.set(0, wordY, WORD_Z); word.rotation.x = -.06; /* square to the camera, so every letter is level */
     claw.scale.setScalar(unit); deskG.scale.setScalar(clamp(half / 3.5, .62, 1)); posts.forEach(([k, m]) => { m.position.x = k * (m.position.z < 0 ? half * 1.08 : half * (half > 5 ? .9 : .97) - .2); m.visible = half > 5 || m.position.z > 0 && m.material === wall; });
+    catSize = mix(.7, 1.06, clamp((unit - .5) * 2, 0, 1)); cat.position.set(half * .62, FLOOR, .75); cat.scale.setScalar(catSize); cat.rotation.y = -.16;
     if (Math.abs(was - half) > .2 || !balls.length) { goal = clamp(goal, -reach(), reach()); pour(); quiet = 0; }
     wake();
   }
@@ -331,7 +376,7 @@
     await run(480, t => { grow = mix(.12, SMALL, Math.min(1, t * 1.6)); open = 1 - (1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2); }); open = 0;
     await run(1050, t => { lift = 1 - ease(t); vs += (t > .5 ? 1 : 0) * .002; });
     const grown = run(520, t => { grow = mix(SMALL, 1, 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2); }); /* and grows to show what is inside */
-    say('TAP THE BALL', p.name.toUpperCase(), 'win'); info.textContent = 'You got: ' + p.name; go.setAttribute('aria-label', 'See the ' + p.name.toLowerCase()); go.href = p.link.getAttribute('href'); await grown; go.hidden = false;
+    say('TAP THE BALL', p.name.toUpperCase(), 'win'); info.textContent = 'You got: ' + p.name; go.setAttribute('aria-label', 'See the ' + p.name.toLowerCase()); go.href = p.link.getAttribute('href'); hopV = 9; await grown; go.hidden = false;
     busy = false; grab.disabled = false;
   }
   grab.addEventListener('click', () => pickNext());
@@ -347,6 +392,7 @@
   const ray = new T.Raycaster(), at = new T.Vector2(), mouse = { x: 0, y: 0 }, spot = new T.Vector3(); let lastX = 0, lastY = 0;
   const aim = e => { const r = home.getBoundingClientRect(); at.set((e.clientX - r.left) / W * 2 - 1, 1 - (e.clientY - r.top) / H * 2); ray.setFromCamera(at, cam); };
   const onCase = () => ray.intersectObject(held ? box : claw, true).length > 0;
+  const onCat = () => { const c = ray.intersectObject(cat, true)[0]; if (!c) return false; const b = ray.intersectObjects(balls.map(b => b.m))[0]; return !b || c.distance < b.distance; };
   home.addEventListener('pointermove', e => {
     aim(e); if (e.pointerType !== 'touch') { mouse.x = at.x; mouse.y = at.y; }
     const d = ray.ray.direction, o = ray.ray.origin, k = (1 - o.z) / d.z; spot.copy(o).addScaledVector(d, k);
@@ -354,13 +400,14 @@
     if (spot.y < FLOOR + 3.6 && e.target === home) balls.forEach(b => { if (Math.hypot(b.x - spot.x, b.y + FLOOR - spot.y) < b.r + .35) { b.vx += mx * .5; b.vy += Math.abs(mx) * .25 + Math.max(0, my) * .5; b.vz -= .8; quiet = 0; } });
     const k2 = (WORD_Z - o.z) / d.z, wx = o.x + d.x * k2, wy = o.y + d.y * k2, size = word.scale.x;
     letters.forEach(l => { const near = e.target === home && Math.abs(l.m.position.x * size - wx) < l.w * size && Math.abs(wy - wordY) < .45 * size; if (near && !l.hot) l.v += 7; l.hot = near; });
-    home.style.cursor = e.target === home && onCase() ? 'pointer' : ''; wake();
+    home.style.cursor = e.target === home && (onCase() || onCat()) ? 'pointer' : ''; wake();
   });
   home.addEventListener('pointerleave', () => { mouse.x = mouse.y = 0; });
   home.addEventListener('click', e => {
     if (e.target !== home) return;
     aim(e);
     if (onCase()) { if (held && !busy) go.click(); else pickNext(); return; }
+    if (onCat()) { pet(); return; }
     const hit = ray.intersectObjects(balls.map(b => b.m))[0], b = hit && balls.find(b => { for (let o = hit.object; o; o = o.parent) if (o === b.m) return true; });
     if (b) { b.vy += 9; b.vx += (rnd() - .5) * 5; quiet = 0; }
   });
@@ -381,7 +428,7 @@
     cog.rotation.z += (lift - was) * 14 + (calm ? 0 : dt * .5); was = lift;
     glow.emissive.set(show.mode === 'spin' ? '#FFC93C' : show.mode === 'win' ? '#7DF07A' : '#7CD0FF'); glow.emissiveIntensity = calm ? 1 : .85 + Math.sin(clock * (show.mode === 'spin' ? 14 : 3)) * .3;
     stick.rotation.y = mix(stick.rotation.y, lean * .5, .25); press = Math.max(0, press - dt * 2.5); knob.position.z = .7 - Math.sin(press * Math.PI) * .14;
-    if (quiet < 50) step(dt);
+    live(dt); if (quiet < 50) step(dt);
     letters.forEach((l, i) => { l.v += (-l.s * 90 - l.v * 7) * dt; l.s += l.v * dt; l.m.position.z = l.s * .14 + i % 2 * .004; l.m.position.y = l.s * .05; l.m.rotation.y = l.s * .5; });
     show.t += ms > 200 ? .033 : ms / 1000; if (!calm && show.t >= show.due) { show.due = show.t + .04; draw(); } /* 25 times a second is plenty */
     cam.position.set(mix(cam.position.x, calm ? 0 : mouse.x * .7, .06), 7.3, DIST); cam.lookAt(0, 5.85, 0); cam.updateMatrixWorld();
