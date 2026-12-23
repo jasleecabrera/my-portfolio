@@ -322,11 +322,11 @@
   let seed = 7, unit = 1; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   function pour() {
     balls.forEach(b => scene.remove(b.m)); seed = 7;
-    const size = mix(.62, 1, unit), n = Math.round(clamp(half * 4.6 / size, 17, 60));
+    const size = mix(.62, 1, unit), n = Math.round(half < 7.6 ? clamp(half * 3 / size, 12, 24) : clamp(half * 5.2 / size, 30, 66));
     balls = Array.from({ length: n }, (_, i) => {
       const r = (.8 + rnd() * .22) * size, m = prize(i); m.scale.setScalar(r);
       m.rotation.set((rnd() - .5) * .5, (rnd() - .5) * .7, (rnd() - .5) * .7);
-      return { m, r, q: m.quaternion.clone(), x: (rnd() * 2 - 1) * (half - r), y: 1 + rnd() * 5, z: (rnd() - .5) * 2, vx: 0, vy: 0, vz: 0 };
+      return { m, r, q: m.quaternion.clone(), x: mix(chute.position.x + 1.5 * unit + r, half - r, rnd()), y: 1 + rnd() * 5, z: (rnd() - .5) * 2, vx: 0, vy: 0, vz: 0 };
     });
     for (let i = 0; i < 260; i++) step(1 / 60, false);
   }
@@ -375,28 +375,29 @@
     if (spent / frames > 30 && level < 2) { level++; if (level === 2) sun.castShadow = false; size(); }
     frames = spent = 0;
   }
-  let W = 1, H = 1, sink = 0;
+  let W = 1, H = 1, sink = 0, park = 0, hang = 99;
   function size() {
     const w = home.clientWidth, h = home.clientHeight; if (!w || !h) return;
     W = w; H = h; ren.setPixelRatio(Math.min(devicePixelRatio || 1, [1.75, 1.2, .8][level])); ren.setSize(W, H);
     cam.aspect = W / H; cam.updateProjectionMatrix();
     const was = half; half = VIEW / 2 * cam.aspect; unit = clamp(half / 5.2, .5, 1);
-    const below = half < 7.6; if (below) unit = Math.min(unit, .64); /* narrow screens: the prize box goes under the console */
+    const below = half < 7.6; unit = below ? Math.min(unit, .64) : clamp(half / 12, .8, 1); /* narrow screens: the prize box goes under the console */
     const ds = below ? clamp(half / 3.5, .62, .85) : 1, bk = below ? unit * 1.15 : .95, by = below ? 1.75 - .8 * ds - (BIN.h / 2 + .22) * bk : 1.86;
-    sink = below ? .6 - (by - (BIN.h / 2 + .5) * bk) : 0; bin.scale.setScalar(bk); bin.position.set(below ? 0 : -clamp((2.9 + .8875 * half) / 2, 4.6, 6.4), by, 2.7); carve();
-    chute.scale.setScalar(unit); chute.position.set(bin.position.x * 1.06, FLOOR, .55); if (below || half + chute.position.x < 3.45) chute.position.x = 1.35 * unit - half + (below ? .14 : 0); if (below) chute.position.y += .5;
+    sink = below ? .6 - (by - (BIN.h / 2 + .5) * bk) : 0; bin.scale.setScalar(bk); bin.position.set(below ? 0 : -Math.max(4.6, half - 1.95 * unit - 1.25), by, 2.7); carve();
+    chute.scale.setScalar(unit); chute.position.set((below ? 1.35 : 1.95) * unit - half + .14, FLOOR + (below ? .5 : 0), .55); /* in the left corner, so all the balls are on one side */
+    park = below ? -reach() : -half + 3.55 * unit; /* the claw waits over the chute, clear of the word */
     /* As wide as the flat one in style.css (.home h1), seen from the camera */
-    const deepView = VIEW * (DIST - WORD_Z) / DIST, wide = Math.min(W * .86, H * 1.46), top = W < H ? W < 600 ? .06 : .05 : .062;
-    word.scale.setScalar(wide / H * deepView / LETTERS.width); wordY = 5.65 - sink + (.5 - top - wide * LETTERS.height / LETTERS.width / H / 2) * deepView; word.position.set(0, wordY, WORD_Z); word.rotation.x = -.06; /* square to the camera, so every letter is level */
+    const deepView = VIEW * (DIST - WORD_Z) / DIST, free = below ? 0 : (park + 3.95 * unit + half) / VIEW * H, wide = Math.min(below ? W * .86 : W - free - W * .035, H * 1.46), top = W < H ? W < 600 ? .06 : .05 : .062;
+    word.scale.setScalar(wide / H * deepView / LETTERS.width); wordY = 5.65 - sink + (.5 - top - wide * LETTERS.height / LETTERS.width / H / 2) * deepView; word.position.set(below ? 0 : Math.max(0, free + wide / 2 - W / 2) / H * deepView, wordY, WORD_Z); hang = below ? 11.85 - sink - (top + wide * LETTERS.height / LETTERS.width / H) * VIEW - 2.95 * unit : 99; word.rotation.x = -.06; /* square to the camera, so every letter is level */
     claw.scale.setScalar(unit); deskG.scale.setScalar(ds); posts.forEach(([k, m]) => { m.position.x = k * (m.position.z < 0 ? half * 1.08 : half * (half > 5 ? .9 : .97) - .2); m.visible = half > 5 || m.position.z > 0 && m.material === wall; });
     catSize = mix(.7, 1.06, clamp((unit - .5) * 2, 0, 1)); cat.position.set(Math.min(half * .62, half - 1.62 * catSize), FLOOR, .75); cat.scale.setScalar(catSize); cat.rotation.y = -.16;
-    if (Math.abs(was - half) > .2 || !balls.length) { goal = clamp(goal, -reach(), reach()); pour(); quiet = 0; }
+    if (Math.abs(was - half) > .2 || !balls.length) { if (!balls.length || goal === parked) x = goal = park; parked = park; goal = clamp(goal, -reach(), reach()); pour(); quiet = 0; }
     wake();
   }
-  const reach = () => Math.max(.3, half - 2.6 * unit), rest = () => Math.min(6 + 3.05 * unit, 11.77 - sink - 2.72 * unit);
+  const reach = () => Math.max(.3, half - 2.6 * unit), rest = () => Math.min(hang, 6 + 3.05 * unit, 11.77 - sink - 2.72 * unit);
 
   /* ---------- Playing ---------- */
-  let goal = 0, lean = 0, x = 0, vx = 0, swing = .1, vs = 0, lift = .1, open = 1, inBin = false, fall = { x: 0, y: 0, z: 0, roll: 0, k: 0 }, was = .1, press = 0, grow = SMALL, now = -1, clock = 0, tail = Promise.resolve();
+  let parked = 0, goal = 0, lean = 0, x = 0, vx = 0, swing = .1, vs = 0, lift = .1, open = 1, inBin = false, fall = { x: 0, y: 0, z: 0, roll: 0, k: 0 }, was = .1, press = 0, grow = SMALL, now = -1, clock = 0, tail = Promise.resolve();
   const info = $('#prize'), go = $('#go'), grab = $('#grab'), stickB = $('#stick');
   let tween = null;
   const run = (ms, fn) => new Promise(ok => { tween = { ms: calm ? 1 : ms, t: 0, fn, ok }; wake(); });
@@ -424,8 +425,9 @@
     busy = true; now = i ?? (now + 1) % prizes.length; press = 1; const p = prizes[now];
     grab.disabled = true; go.hidden = true; info.textContent = 'Picking…'; say('PICKING', '. . .', 'spin');
     if (inBin) { await run(240, t => { fall.k = 1 - t; }); inBin = false; } /* the last prize has been taken */
-    const slide = async (to, ms) => { const a = goal; if (Math.abs(to - a) > .02) await run(ms, t => { goal = mix(a, to, ease(t)); }); }, home = goal;
-    await slide(clamp(goal, Math.min(chute.position.x + 4.5 * unit, reach()), reach()), 350);
+    const slide = async (to, ms) => { const a = goal; if (Math.abs(to - a) > .02) await run(ms, t => { goal = mix(a, to, ease(t)); }); };
+    const lo = Math.min(chute.position.x + 4.2 * unit, reach()), hi = Math.max(lo, Math.min(reach(), cat.position.x - 2.4 * catSize)), at = goal > park + .5 ? clamp(goal, lo, reach()) : mix(lo, hi, [.5, .85, .2, .65][now % 4]);
+    await slide(at, 350 + Math.abs(goal - at) * 80);
     await run(1050, t => { lift = ease(t); });
     lid.constant = 1e4; fill(p.name, p.images); held = true;
     await run(420, t => { grow = SMALL * mix(.4, 1, Math.min(1, t * 1.6)); open = 1 - (1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2); }); open = 0;
@@ -436,7 +438,7 @@
     fall = { x: box.position.x, y: box.position.y, z: 0, roll: box.rotation.z, vx: vx * .5, vy: 0, vz: 0, spin: 0, out: false, k: 1 };
     const landed = new Promise(ok => { fall.ok = ok; }); run(260, t => { open = .35 + ease(t) * .65; }); await landed;
     say('TAP THE BALL', p.name.toUpperCase(), 'win'); info.textContent = 'You got: ' + p.name; go.setAttribute('aria-label', 'See the ' + p.name.toLowerCase()); go.href = p.link.getAttribute('href'); go.hidden = false; hopV = 9;
-    await slide(home, 700 + Math.abs(goal - home) * 80);
+    await slide(park, 700 + Math.abs(goal - park) * 80);
     busy = false; grab.disabled = false;
   }
   grab.addEventListener('click', () => pickNext());
