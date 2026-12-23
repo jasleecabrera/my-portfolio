@@ -66,7 +66,7 @@
   LETTERS.glyphs.forEach((g, n) => {
     const p = new T.ShapePath();
     g.d.forEach(([k, ...a]) => k === 'M' ? p.moveTo(...a) : k === 'L' ? p.lineTo(...a) : p.bezierCurveTo(...a));
-    const geo = new T.ExtrudeGeometry(p.toShapes(), { depth: .13, bevelEnabled: true, bevelSize: .016, bevelOffset: -.016, bevelThickness: .026, bevelSegments: 6, curveSegments: 6 });
+    const geo = new T.ExtrudeGeometry(p.toShapes(), { depth: .13, bevelEnabled: true, bevelSize: .016, bevelOffset: -.016, bevelThickness: .026, bevelSegments: 5, curveSegments: 18 });
     geo.computeBoundingBox(); const b = geo.boundingBox, cx = (b.min.x + b.max.x) / 2; geo.translate(-cx, -LETTERS.height / 2, -.065);
     const m = add(word, geo, g.dark ? darkMat : warmMat, cx - LETTERS.width / 2, 0, n % 2 * .012);
     letters.push({ m, w: (b.max.x - b.min.x) / 2, v: 0, s: 0, hot: false });
