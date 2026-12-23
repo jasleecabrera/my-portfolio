@@ -114,8 +114,8 @@
   add(box, new T.SphereGeometry(R, 56, 28, 0, Math.PI * 2, split, Math.PI - split), gloss(C.main, { side: T.DoubleSide }));
   add(box, new T.CylinderGeometry(rr, rr, .06, 48), gloss('#14309C'), 0, ry, 0);
   add(box, new T.TorusGeometry(rr + .02, .1, 14, 72), gloss('#F7FAFF'), 0, ry, 0).rotation.x = Math.PI / 2;
-  add(box, slab(2.3, .62, .16, .2), gloss(C.dark), 0, ry, rr + .08);
-  const plate = art(640, 150, () => {}); face(box, 2.2, .52, plate, 0, ry, rr + .22);
+
+
   const inside = new T.Group(); inside.position.y = .3; box.add(inside); let held = false;
 
   const loader = new Map();
@@ -129,10 +129,13 @@
   const note = art(256, 256, x => { x.fillStyle = C.yellow; x.fillRect(0, 0, 256, 256); x.strokeStyle = C.dark; x.lineWidth = 9; x.lineCap = 'round'; x.beginPath(); x.arc(128, 92, 44, 2.4, 7.02); x.moveTo(108, 146); x.lineTo(148, 146); x.moveTo(114, 164); x.lineTo(142, 164); x.stroke(); label(x, 'Idea', 54, 128, 212, C.dark); });
   const type = art(256, 256, x => { x.fillStyle = C.dark; x.fillRect(0, 0, 256, 256); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'italic 600 150px "Playfair Display", Georgia, serif'; x.fillText('Aa', 124, 124); });
   let version = 0;
+  /* While the ball comes into the prize box, the part still above the opening is cut away so it never shows through the glass. */
+  const lid = { normal: new T.Vector3(0, -1, 0), constant: 1e4 }; ren.localClippingEnabled = true;
+  const trim = () => box.traverse(o => { if (o.isMesh && !o.userData.own) { o.userData.own = true; o.material = o.material.clone(); o.material.clippingPlanes = [lid]; } });
   async function fill(name, images) {
     const mine = ++version, pics = (await Promise.all(images.slice(0, 3).map(picture))).filter(Boolean);
     if (mine !== version) return;
-    plate.paint(x => label(x, name.toUpperCase(), 88, 320, 80, '#fff', 600));
+
     inside.clear();
     const n = pics.length;
     pics.forEach((p, i) => {
@@ -141,7 +144,7 @@
       card(w, h, p.map, a * (n < 3 ? 1.25 : .95), .05 - Math.abs(a) * .12 + (i % 2) * .16, -.35 + i * .2, -a * .13);
     });
     card(.52, .52, note, 1.15, -.5, .62, .14); card(.54, .54, type, -1.15, -.5, .62, -.14);
-    wake();
+    trim(); wake();
   }
 
   /* ---------- The cabinet: a solid front, glass walls, and the console on it ---------- */
@@ -150,15 +153,16 @@
   /* The prize box: a white hole in the front with a clear flap. The chute above it, among the balls, leads there. */
   const BIN = { w: 2.5, h: 1.95 }, bin = new T.Group(), flap = new T.Group(), chute = new T.Group(); scene.add(bin, chute); let shake = 0, shakeV = 0;
   {
+    const arrow = x => { x.strokeStyle = C.yellow; x.lineWidth = 26; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(50, 50); x.lineTo(110, 106); x.lineTo(170, 50); x.stroke(); };
     const pearl = gloss('#F4F8FF', { emissive: '#BFD9FF', emissiveIntensity: .2 }), edge = gloss('#1F7DFA', { envMapIntensity: .6 });
     add(bin, slab(BIN.w + .24, BIN.h + .24, 1.75, .4, .001, .12), pearl, 0, 0, -.9); add(bin, slab(BIN.w + .2, BIN.h + .2, .1, .4, .001), gloss('#5FA8F5'), 0, 0, -1.8);
-    bin.tag = face(bin, 1.7, 1.28, art(400, 300, x => { label(x, 'PRIZE', 96, 200, 90, '#fff', 380); x.strokeStyle = C.yellow; x.lineWidth = 22; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(140, 180); x.lineTo(200, 236); x.lineTo(260, 180); x.stroke(); }), 0, -.28, -1.72);
+    bin.tag = face(bin, 1.1, .8, art(220, 160, arrow), 0, -.28, -1.72);
     add(bin, slab(BIN.w + .44, BIN.h + .44, .16, .46, .05, .2), edge, 0, 0, .06); 
     for (const a of [-1, 1]) for (const b of [-1, 1]) add(bin, new T.SphereGeometry(.05, 14, 10), chrome, a * (BIN.w / 2 + .06), b * (BIN.h / 2 + .06), .2);
     flap.position.set(0, BIN.h / 2 - .04, -.04); bin.add(flap); add(flap, slab(BIN.w - .1, BIN.h - .1, .03, .26, .01), new T.MeshPhysicalMaterial({ color: '#CFEBFF', transparent: true, opacity: .07, roughness: .5, specularIntensity: .3, depthWrite: false }), 0, -BIN.h / 2 + .04, 0, false).renderOrder = 6;
     const pipe = add(chute, slab(2.5, 2.4, 2, .4, .02, .16), gloss('#2F86F6', { envMapIntensity: .7 }), 0, 1, 0); pipe.rotation.x = -Math.PI / 2;
     const rim = add(chute, slab(2.66, 2.56, .16, .46, .06, .28), gloss('#F4F8FF'), 0, 2.05, 0); rim.rotation.x = -Math.PI / 2; add(chute, new T.BoxGeometry(2.1, .1, 2), dark, 0, 1.2, 0);
-    face(chute, 1.7, .85, art(400, 200, x => { label(x, 'DROP', 92, 200, 74, '#fff', 360); x.strokeStyle = C.yellow; x.lineWidth = 20; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(150, 138); x.lineTo(200, 178); x.lineTo(250, 138); x.stroke(); }), 0, 1.15, 1.24);
+    face(chute, 1, .73, art(220, 160, arrow), 0, 1.3, 1.24);
   }
   function carve() { /* cut the hole for the prize box where the layout puts it */
     const k = bin.scale.x, w = BIN.w * k / 2, h = BIN.h * k / 2, r = .32 * k, X = bin.position.x, Y = bin.position.y - front.position.y, s = new T.Shape(), p = new T.Path();
@@ -267,25 +271,33 @@
      Lives in the pile, watches the cursor and the claw, ducks when the claw comes near, and meows when tapped. */
   const cat = new T.Group(), catHead = new T.Group(), catTail = new T.Group(), catPaw = new T.Group(), lids = []; let catSize = 1, duck = 0, hop = 0, hopV = 0, wave = 0, meow; scene.add(cat);
   {
-    const fur = gloss('#F4F8FF'), patch = gloss('#7DB4F5'), ink = gloss('#0C1650', { roughness: .25, clearcoat: 1 }), pink = gloss('#FF8FA8');
+    /* A calico: white with orange and black patches, painted around the head and body. Such cats, a coin and a raised paw mean good luck. */
+    const O = '#F7963A', K = '#2C2A3D', coat = blobs => gloss('#fff', { map: art(1024, 512, x => {
+      x.fillStyle = '#FBFAF7'; x.fillRect(0, 0, 1024, 512);
+      for (const [c, u, v, ru, rv, turn] of blobs) for (const lap of [-1024, 0, 1024]) { x.fillStyle = c; x.beginPath(); for (let i = 0; i <= 60; i++) { const a = i / 60 * Math.PI * 2, q = 1 + .09 * Math.sin(a * 3 + turn) + .06 * Math.sin(a * 5 + turn * 2); x.lineTo(u * 1024 + lap + Math.cos(a) * ru * 1024 * q, v * 512 + Math.sin(a) * rv * 512 * q); } x.fill(); }
+    }) });
+    const fur = gloss('#FBFAF7'), orange = gloss(O), black = gloss(K), ink = gloss('#15132A', { roughness: .22, clearcoat: 1 }), pink = gloss('#FF8FA8'), gold = gloss('#FFC22E', { roughness: .32, clearcoat: .8 }), line = gloss('#B9B4C4'), red = gloss('#E93A32');
+    const headCoat = coat([[K, .1, .17, .1, .19, 1], [O, .37, .3, .085, .25, 2], [O, .66, .5, .13, .3, 0], [K, .84, .45, .09, .22, 3]]), bodyCoat = coat([[O, .1, .42, .07, .2, 1], [K, .43, .42, .075, .24, 2], [K, .7, .4, .12, .3, 0]]);
     const ball = (to, m, r, x, y, z, sx = 1, sy = 1, sz = 1) => { const b = add(to, new T.SphereGeometry(r, 36, 26), m, x, y, z); b.scale.set(sx, sy, sz); return b; };
-    ball(cat, fur, 1.08, 0, 1.05, 0, 1, 1.1, .92); add(cat, new T.TorusGeometry(.66, .11, 14, 44), P.coral, 0, 1.98, .08).rotation.x = Math.PI / 2; ball(cat, P.yellow, .17, 0, 1.84, .8);
-    catHead.position.set(0, 2.72, .1); cat.add(catHead); ball(catHead, fur, 1, 0, 0, 0, 1.16, .92, .94);
+    ball(cat, bodyCoat, 1.08, 0, 1.05, 0, 1, 1.1, .92); add(cat, new T.TorusGeometry(.66, .11, 14, 44), red, 0, 1.98, .08).rotation.x = Math.PI / 2; ball(cat, gold, .19, 0, 1.82, .82);
+    catHead.position.set(0, 2.72, .1); cat.add(catHead); ball(catHead, headCoat, 1, 0, 0, 0, 1.16, .92, .94);
     for (const k of [-1, 1]) {
       const ear = new T.Group(); ear.position.set(k * .68, .66, 0); ear.rotation.z = -k * .3; catHead.add(ear);
       const tri = (w, h) => { const t = new T.Shape(); t.moveTo(-w, 0); t.quadraticCurveTo(-w * .5, h * .75, -w * .12, h); t.quadraticCurveTo(0, h * 1.08, w * .12, h); t.quadraticCurveTo(w * .5, h * .75, w, 0); return t; };
       const solid = (w, h, d, b) => { const g = new T.ExtrudeGeometry(tri(w, h), { depth: d, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 5, curveSegments: 14 }); g.translate(0, 0, -d / 2); return g; };
-      add(ear, solid(.36, .62, .16, .09), k < 0 ? patch : fur); add(ear, solid(.2, .38, .06, .03), pink, 0, .06, .17);
+      add(ear, solid(.36, .62, .16, .09), k < 0 ? black : orange); add(ear, solid(.2, .38, .06, .03), pink, 0, .06, .17);
       const eye = new T.Group(); eye.position.set(k * .43, .1, .82); eye.rotation.y = k * .38; catHead.add(eye); lids.push(eye);
       ball(eye, ink, .2, 0, 0, 0, 1, 1.18, .5); ball(eye, P.white, .065, .06, .09, .09); ball(eye, P.white, .032, -.06, -.07, .1);
       ball(catHead, fur, .25, k * .17, -.26, .84, 1, .8, .7); ball(catHead, pink, .15, k * .74, -.2, .66, 1, .6, .35).rotation.y = k * .7;
-      for (const y of [-.16, -.3]) add(catHead, tube([[k * .5, y, .82], [k * .95, y + .03, .74], [k * 1.4, y + (y > -.2 ? .1 : -.06), .5]], .018), patch, 0, 0, 0, false);
-      const paw = k > 0 ? catPaw : new T.Group(); paw.position.set(k * .62, 1.35, .62); cat.add(paw); /* the right one waves */
-      add(paw, tube([[0, 0, 0], [k * .06, .18, .3], [k * .02, .3, .5]], .23), fur); ball(paw, fur, .29, 0, .34, .56, 1, .9, .95); for (const x of [-.1, .1]) add(paw, tube([[x, .46, .79], [x, .34, .85], [x, .24, .83]], .02), patch, 0, 0, 0, false);
+      for (const y of [-.16, -.3]) add(catHead, tube([[k * .5, y, .82], [k * .95, y + .03, .74], [k * 1.4, y + (y > -.2 ? .1 : -.06), .5]], .016), line, 0, 0, 0, false);
+      const paw = k > 0 ? catPaw : new T.Group(); cat.add(paw);
+      if (k > 0) { /* the lucky one, raised beside the cheek */
+        paw.position.set(.86, 1.45, .55); add(paw, tube([[0, 0, 0], [.24, .3, .16], [.3, .8, .2]], .21), fur); ball(paw, fur, .3, .3, 1, .26, 1, 1.05, .9); ball(paw, pink, .13, .3, .96, .5, 1.1, .8, .4); for (const [x, y] of [[-.13, 1.13], [0, 1.2], [.13, 1.13]]) ball(paw, pink, .055, .3 + x, y, .47, 1, 1, .5);
+      } else { paw.position.set(-.66, 1.3, .6); add(paw, tube([[0, 0, 0], [.1, .08, .34], [.3, .06, .56]], .22), orange); ball(paw, fur, .27, .36, .06, .6, 1, .9, .9); for (const x of [-.09, .09]) add(paw, tube([[.36 + x, .16, .82], [.36 + x, .06, .86], [.36 + x, -.04, .83]], .018), line, 0, 0, 0, false); }
     }
     ball(catHead, pink, .1, 0, -.12, 1.0, 1.25, .8, .7); add(catHead, tube([[-.2, -.32, 1.02], [-.1, -.4, 1.03], [0, -.3, 1.05], [.1, -.4, 1.03], [.2, -.32, 1.02]], .024), ink, 0, 0, 0, false);
-    for (const x of [-.24, 0, .24]) add(catHead, tube([[x, .87 - Math.abs(x) * .25, .3], [x * .9, .74 - Math.abs(x) * .2, .57], [x * .75, .52, .78]], .055), patch); /* stripes */
-    catTail.position.set(.75, .5, -.5); cat.add(catTail); add(catTail, tube([[0, 0, 0], [.75, .25, 0], [1.05, 1.05, 0], [.85, 1.75, 0]], .17), fur); add(catTail, tube([[.98, 1.4, 0], [.87, 1.72, 0], [.98, 2.1, 0], [1.2, 2.25, 0]], .18), patch); ball(catTail, patch, .18, 1.2, 2.25, 0);
+    { /* the gold coin */ const coin = new T.Group(); coin.position.set(.12, 1.16, 1.06); coin.rotation.set(-.12, 0, -.12); cat.add(coin); const o = add(coin, new T.CylinderGeometry(.42, .42, .1, 44), gold); o.rotation.x = Math.PI / 2; o.scale.z = 1.3; const e = add(coin, new T.TorusGeometry(.35, .025, 10, 44), gloss('#E09A12'), 0, 0, .055); e.scale.y = 1.32; const st = new T.Shape(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + Math.PI / 2, d = i % 2 ? .09 : .2; st[i ? 'lineTo' : 'moveTo'](Math.cos(a) * d, Math.sin(a) * d); } add(coin, new T.ExtrudeGeometry(st, { depth: .03, bevelEnabled: true, bevelSize: .015, bevelThickness: .015, bevelSegments: 2 }), gloss('#E09A12'), 0, 0, .04); }
+    catTail.position.set(.75, .5, -.5); cat.add(catTail); add(catTail, tube([[0, 0, 0], [.75, .25, 0], [1.05, 1.05, 0], [.85, 1.75, 0]], .17), black); add(catTail, tube([[.98, 1.4, 0], [.87, 1.72, 0], [.98, 2.1, 0], [1.2, 2.25, 0]], .18), orange); ball(catTail, orange, .18, 1.2, 2.25, 0);
   }
   /* Balls rest against the cat instead of sinking into it */
   function shove(b) {
@@ -296,7 +308,7 @@
     const near = busy && Math.abs(claw.position.x - cat.position.x) < 2.4 * unit + 1.3 * catSize ;
     const d = duck; duck = calm ? +near : mix(duck, +near, Math.min(1, dt * 7)); hopV += (-hop * 130 - hopV * 9) * dt; hop += hopV * dt; if (Math.abs(duck - d) > .004) quiet = 0;
     cat.position.y = FLOOR - duck * 2.1 * catSize + Math.max(0, hop) * catSize; cat.scale.set(catSize * (1 - hop * .12), catSize * (1 + hop * .16), catSize * (1 - hop * .12));
-    wave = Math.max(0, wave - dt); catPaw.rotation.x = -Math.min(1, wave * 3) * 1.1; catPaw.rotation.z = wave ? Math.sin(wave * 13) * .3 * Math.min(1, wave * 3) : 0;
+    wave = Math.max(0, wave - dt); catPaw.rotation.x = calm ? 0 : wave ? Math.sin(wave * 14) * .32 : .12 + Math.sin(clock * 2.6) * .16; /* beckoning */
     if (calm) return;
     const look = busy ? claw.position.x : mouse.x * half, up = busy ? (claw.position.y - 6) * .1 : mouse.y * .3;
     catHead.rotation.y = mix(catHead.rotation.y, clamp((look - cat.position.x) * .16, -.75, .75), .1); catHead.rotation.x = mix(catHead.rotation.x, -clamp(up, -.25, .35), .1); catHead.rotation.z = Math.sin(clock * .9) * .05;
@@ -377,7 +389,7 @@
     const deepView = VIEW * (DIST - WORD_Z) / DIST, wide = Math.min(W * .86, H * 1.46), top = W < H ? W < 600 ? .06 : .05 : .062;
     word.scale.setScalar(wide / H * deepView / LETTERS.width); wordY = 5.65 - sink + (.5 - top - wide * LETTERS.height / LETTERS.width / H / 2) * deepView; word.position.set(0, wordY, WORD_Z); word.rotation.x = -.06; /* square to the camera, so every letter is level */
     claw.scale.setScalar(unit); deskG.scale.setScalar(ds); posts.forEach(([k, m]) => { m.position.x = k * (m.position.z < 0 ? half * 1.08 : half * (half > 5 ? .9 : .97) - .2); m.visible = half > 5 || m.position.z > 0 && m.material === wall; });
-    catSize = mix(.7, 1.06, clamp((unit - .5) * 2, 0, 1)); cat.position.set(half * .62, FLOOR, .75); cat.scale.setScalar(catSize); cat.rotation.y = -.16;
+    catSize = mix(.7, 1.06, clamp((unit - .5) * 2, 0, 1)); cat.position.set(Math.min(half * .62, half - 1.62 * catSize), FLOOR, .75); cat.scale.setScalar(catSize); cat.rotation.y = -.16;
     if (Math.abs(was - half) > .2 || !balls.length) { goal = clamp(goal, -reach(), reach()); pour(); quiet = 0; }
     wake();
   }
@@ -389,6 +401,24 @@
   let tween = null;
   const run = (ms, fn) => new Promise(ok => { tween = { ms: calm ? 1 : ms, t: 0, fn, ok }; wake(); });
   const ease = t => t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+  function tumble(dt) {
+    if (!fall.ok) return;
+    const f = fall, k = bin.scale.x, r = R * SMALL * unit, floor = bin.position.y - BIN.h / 2 * k + r + .01, X = bin.position.x * (bin.position.x ? 1.035 : 1), Z = 2.7 - .72 * k;
+    if (calm) { Object.assign(f, { x: X, y: floor, z: Z, roll: 0 }); f.ok(); f.ok = null; return; }
+    for (let n = 0; n < 8; n++) {
+      const h = dt / 8; f.vy -= 20 * h; f.y += f.vy * h;
+      if (!f.out) { /* inside the machine */
+        f.x += (chute.position.x - f.x) * Math.min(1, h * 7); f.z += (chute.position.z - f.z) * Math.min(1, h * 7); f.roll += (0 - f.roll) * h * 3;
+        if (f.y < FLOOR + .2 * unit) { f.out = true; f.x = X - .3 * k; f.y = bin.position.y + BIN.h / 2 * k + r; f.z = Z - .42 * k; f.vy = -2.2; f.vx = .9 * k; f.vz = 0; f.roll = .5; f.spin = -1; f.age = 0; lid.constant = bin.position.y + BIN.h / 2 * k; }
+      } else { /* rolls out to the front, bounces softly, and rocks upright like a tumbler */
+        f.age += h; f.vx += ((X - f.x) * 26 - f.vx * 5) * h; f.vz += ((Z - f.z) * 26 - f.vz * 7) * h; f.x += f.vx * h; f.z += f.vz * h;
+        f.spin += (-f.roll * 34 - f.spin * 3.4) * h; f.roll += f.spin * h;
+        if (f.y < floor) { f.y = floor; if (f.vy < -2) shakeV = Math.min(7, -f.vy * 1.3); f.vy = f.vy < -.9 ? -f.vy * .36 : 0; }
+      }
+    }
+    if (f.out && f.age > .85) f.ok(); /* safe to call again: a promise settles once */
+    if (f.age > 3) f.ok = null;
+  }
   async function pickNext(i) {
     if (busy) return;
     busy = true; now = i ?? (now + 1) % prizes.length; press = 1; const p = prizes[now];
@@ -397,15 +427,14 @@
     const slide = async (to, ms) => { const a = goal; if (Math.abs(to - a) > .02) await run(ms, t => { goal = mix(a, to, ease(t)); }); }, home = goal;
     await slide(clamp(goal, Math.min(chute.position.x + 4.5 * unit, reach()), reach()), 350);
     await run(1050, t => { lift = ease(t); });
-    fill(p.name, p.images); held = true;
+    lid.constant = 1e4; fill(p.name, p.images); held = true;
     await run(420, t => { grow = SMALL * mix(.4, 1, Math.min(1, t * 1.6)); open = 1 - (1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2); }); open = 0;
     await run(1050, t => { lift = 1 - ease(t); });
-    await slide(chute.position.x, 700 + Math.abs(goal - chute.position.x) * 90); await run(380, () => {});
-    /* let go: down the chute, then out into the prize box */
-    const r = R * SMALL * unit, y0 = claw.position.y - 2.55 * unit, y1 = FLOOR + .3 * unit, x0 = x; held = false; inBin = true; scene.add(box);
-    await run(430, t => { open = Math.min(1, t * 2.2); fall = { x: mix(x0, chute.position.x, t), y: mix(y0, y1, t * t), z: mix(0, .55, t), roll: t * .5, k: 1 }; }); open = 1;
-    const by = bin.position.y - BIN.h / 2 * bin.scale.x + r + .01, bz = 2.7 - .72 * bin.scale.x, bx = bin.position.x * 1.035, top = BIN.h * bin.scale.x;
-    let hit = false; await run(900, t => { const h = t < .36 ? 1 - (t / .36) ** 2 : t < .72 ? .26 * (1 - ((t - .54) / .18) ** 2) : .06 * (1 - ((t - .86) / .14) ** 2); if (t > .34 && !hit) { hit = true; shakeV = 9; } fall = { x: bx - .34 * bin.scale.x * (1 - ease(t)), y: by + Math.max(0, h) * top, z: bz, roll: .55 * (1 - ease(t)), k: 1 }; });
+    await slide(chute.position.x, 700 + Math.abs(goal - chute.position.x) * 90); await run(300, () => {}); for (let n = 0; n < 14 && !calm && Math.abs(x - goal) + Math.abs(vx) * .1 > .12; n++) await run(50, () => {});
+    /* let go: from here gravity takes over (see tumble) until the ball rests in the prize box */
+    await run(200, t => { open = t * .35; }); scene.attach(box); held = false; inBin = true;
+    fall = { x: box.position.x, y: box.position.y, z: 0, roll: box.rotation.z, vx: vx * .5, vy: 0, vz: 0, spin: 0, out: false, k: 1 };
+    const landed = new Promise(ok => { fall.ok = ok; }); run(260, t => { open = .35 + ease(t) * .65; }); await landed;
     say('TAP THE BALL', p.name.toUpperCase(), 'win'); info.textContent = 'You got: ' + p.name; go.setAttribute('aria-label', 'See the ' + p.name.toLowerCase()); go.href = p.link.getAttribute('href'); go.hidden = false; hopV = 9;
     await slide(home, 700 + Math.abs(goal - home) * 80);
     busy = false; grab.disabled = false;
@@ -455,9 +484,9 @@
     const ax = (goal - x) * 26 - vx * 8; vx += ax * dt; x += vx * dt;
     vs += ((-swing + .09 - vx * .035) * 24 - vs * 2.4) * dt; swing += vs * dt;
     claw.position.set(x, rest() - lift * (rest() - FLOOR - 3.7 * unit), 0);
-    claw.rotation.z = calm ? 0 : swing * .25 - .02; box.visible = held || inBin && fall.k > .01; bin.tag.visible = !inBin; box.rotation.y = (calm ? 0 : mouse.x * .3) - (inBin ? 0 : .12);
+    claw.rotation.z = calm ? 0 : swing * .25 - .02; box.visible = held || inBin && fall.k > .01; bin.tag.visible = !inBin; box.rotation.y = (calm ? 0 : mouse.x * .3) - .12;
     if (held) { if (box.parent !== claw) claw.add(box); box.position.set(0, -2.55, 0); box.rotation.z = -.09 - swing * .5; box.scale.setScalar(grow); }
-    else if (inBin) { box.position.set(fall.x, fall.y, fall.z); box.rotation.z = fall.roll; box.scale.setScalar(Math.max(.001, SMALL * unit * fall.k)); }
+    else if (inBin) { tumble(Math.min(.1, ms / 1000)); /* keeps its speed on slow computers */ box.position.set(fall.x, fall.y, fall.z); box.rotation.z = fall.roll; box.scale.setScalar(Math.max(.001, SMALL * unit * fall.k)); }
     shakeV += (-shake * 60 - shakeV * 4) * dt; shake += shakeV * dt; flap.rotation.x = -Math.max(0, shake) * .5;
     pose(mix(-1, 1, open) + (calm || busy ? 0 : Math.sin(clock * 1.7) * .06)); cable.scale.y = Math.max(.2, (16 - claw.position.y) / unit - 2.62) / COIL;
     cog.rotation.z += (lift - was) * 14 + (calm ? 0 : dt * .5); was = lift;
