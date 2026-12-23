@@ -5,88 +5,138 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Your Name, Multimedia Designer</title>
   <meta name="description" content="Portfolio of Your Name, a multimedia designer making posters, graphics, brochures and campaigns.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231557FF'/%3E%3Ccircle cx='16' cy='16' r='7' fill='white'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231557FF'/%3E%3Cpath d='M8 20C12 6 16 28 24 11' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap">
   <link rel="stylesheet" href="style.css">
   <script src="site.js" defer></script>
 </head>
 <body>
-<header class="top">
-  <!-- EDIT: your name -->
-  <a class="brand" href="#home">Your Name</a>
-  <nav aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
-</header>
+<!-- ========== ENTRANCE (shown once per visit) ========== -->
+<div class="gate" id="gate" hidden>
+  <div class="wall" aria-hidden="true"><div><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-wide.svg" width="1600" height="900" alt=""><img src="images/empty-portrait.svg" width="900" height="1200" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-wide.svg" width="1600" height="900" alt=""><img src="images/empty-portrait.svg" width="900" height="1200" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-wide.svg" width="1600" height="900" alt=""><img src="images/empty-portrait.svg" width="900" height="1200" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-wide.svg" width="1600" height="900" alt=""><img src="images/empty-portrait.svg" width="900" height="1200" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""></div><div><img src="images/empty-wide.svg" width="1600" height="900" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-portrait.svg" width="900" height="1200" alt=""><img src="images/empty-wide.svg" width="1600" height="900" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-portrait.svg" width="900" height="1200" alt=""><img src="images/empty-wide.svg" width="1600" height="900" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-portrait.svg" width="900" height="1200" alt=""><img src="images/empty-wide.svg" width="1600" height="900" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-portrait.svg" width="900" height="1200" alt=""></div><div><img src="images/empty-portrait.svg" width="900" height="1200" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-wide.svg" width="1600" height="900" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-portrait.svg" width="900" height="1200" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-wide.svg" width="1600" height="900" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-portrait.svg" width="900" height="1200" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-wide.svg" width="1600" height="900" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-portrait.svg" width="900" height="1200" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-wide.svg" width="1600" height="900" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""></div><div><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-portrait.svg" width="900" height="1200" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-wide.svg" width="1600" height="900" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-portrait.svg" width="900" height="1200" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-wide.svg" width="1600" height="900" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-portrait.svg" width="900" height="1200" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-wide.svg" width="1600" height="900" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-portrait.svg" width="900" height="1200" alt=""><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-wide.svg" width="1600" height="900" alt=""></div></div>
+  <div class="gate-in">
+    <p class="word">portfolio</p>
+    <p class="by"><i>by</i> Your Name</p>
+    <p class="job">Multimedia Designer</p>
+    <button type="button" id="enter" aria-label="Enter the portfolio"><svg viewBox="0 0 200 200" aria-hidden="true"><path id="ring" d="M100 22a78 78 0 1 1-.1 0" fill="none"/><text><textPath href="#ring" textLength="482">COME ON IN ✦ COME ON IN ✦ COME ON IN ✦ </textPath></text></svg><span>Enter</span></button>
+  </div>
+</div>
+
+<nav class="dots" aria-label="Sections"><a href="#home">Home</a><a href="#about">About</a><a href="#approach">Approach</a><a href="#work">Work</a><a href="#campaigns">Case studies</a><a href="#contact">Contact</a></nav>
 
 <main>
-  <!-- ========== INTRO ========== -->
-  <section class="hero" id="home">
-    <div>
-      <!-- EDIT: your name, title and intro -->
-      <h1>Your Name</h1>
-      <p class="role">Multimedia Designer</p>
-      <p class="lead">I design posters, graphics, brochures and campaigns that are clear, colorful and easy to remember.</p>
-      <p class="actions"><a class="btn" href="#work">See my work</a><a class="btn line" href="#contact">Contact me</a></p>
+  <!-- ========== HOME: a small design canvas, drag on it to draw ========== -->
+  <section class="home" id="home">
+    <svg class="ink" id="ink" aria-hidden="true"></svg>
+    <svg class="curve" viewBox="0 0 220 110" aria-hidden="true"><path class="arm" d="M100 84L150 34M12 92L32 58M196 6L208 28"/><path d="M12 92C40 0 88 4 125 58S196 90 208 28"/><circle cx="12" cy="92" r="5"/><circle cx="125" cy="58" r="5"/><circle cx="208" cy="28" r="5"/></svg>
+    <div class="frame" aria-hidden="true"><b>You</b><i>240 × 160</i></div>
+    <div class="title">
+      <!-- EDIT: your name -->
+      <h1><span class="word">portfolio</span><span class="by"><i>by</i> Your Name</span></h1>
+      <p class="job">Multimedia Designer</p>
     </div>
-    <!-- EDIT: your four best works -->
-    <div class="shots" aria-hidden="true"><img src="images/empty-portrait.svg" alt=""><img src="images/empty-square.svg" alt=""><img src="images/empty-square.svg" alt=""><img src="images/empty-portrait.svg" alt=""></div>
-  </section>
-
-  <!-- ========== WORK ==========
-       EDIT: put your files in the images folder, then change data-files, src, width, height, alt and the title.
-       Copy an <li> to add one. List several files in data-files, with spaces, for brochures and campaigns. -->
-  <section id="work">
-    <div class="head"><h2>Work</h2>
-      <div class="filter" role="group" aria-label="Show"><button type="button" data-show="all" aria-pressed="true">All</button><button type="button" data-show="posters" aria-pressed="false">Posters</button><button type="button" data-show="graphics" aria-pressed="false">Graphics</button><button type="button" data-show="brochures" aria-pressed="false">Brochures</button><button type="button" data-show="campaigns" aria-pressed="false">Campaigns</button></div>
+    <a class="note" href="#about"><b class="face">Y</b><span><b>Your Name</b> now<br>Scroll down to see my work</span></a>
+    <div class="kit" role="toolbar" aria-label="Draw on the page">
+      <button type="button" data-kit="box" aria-pressed="true" aria-label="Frame"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1.500"/></svg></button>
+      <button type="button" data-kit="pen" aria-pressed="false" aria-label="Pen"><svg viewBox="0 0 24 24"><path d="M4 20c1-4 2-5 4-7L17 4l3 3-9 9c-2 2-3 3-7 4z"/></svg></button>
+      <button type="button" data-kit="clear" aria-label="Clear drawings"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.500h4V7M7 7l1 12.500h8L17 7"/></svg></button>
     </div>
-    <ul class="works" id="works">
-      <li data-kind="posters"><button type="button" data-files="images/empty-portrait.svg"><img src="images/empty-portrait.svg" width="900" height="1200" alt="Empty picture" loading="lazy"><span><b>Poster title</b>Poster</span></button></li>
-      <li data-kind="graphics"><button type="button" data-files="images/empty-wide.svg"><img src="images/empty-wide.svg" width="1600" height="900" alt="Empty picture" loading="lazy"><span><b>Graphic title</b>Graphic</span></button></li>
-      <li data-kind="brochures"><button type="button" data-files="images/empty-page.svg images/empty-page.svg images/empty-page.svg images/empty-page.svg"><img src="images/empty-page.svg" width="900" height="1270" alt="Empty picture" loading="lazy"><span><b>Brochure title</b>Brochure, 4 images</span></button></li>
-      <li data-kind="graphics"><button type="button" data-files="images/empty-square.svg"><img src="images/empty-square.svg" width="1080" height="1080" alt="Empty picture" loading="lazy"><span><b>Graphic title</b>Graphic</span></button></li>
-      <li data-kind="posters"><button type="button" data-files="images/empty-portrait.svg"><img src="images/empty-portrait.svg" width="900" height="1200" alt="Empty picture" loading="lazy"><span><b>Poster title</b>Poster</span></button></li>
-      <li data-kind="campaigns"><button type="button" data-files="images/empty-billboard.svg images/empty-portrait.svg images/empty-square.svg images/empty-story.svg"><img src="images/empty-billboard.svg" width="1800" height="600" alt="Empty picture" loading="lazy"><span><b>Campaign title</b>Campaign, 4 images</span></button></li>
-      <li data-kind="posters"><button type="button" data-files="images/empty-portrait.svg"><img src="images/empty-portrait.svg" width="900" height="1200" alt="Empty picture" loading="lazy"><span><b>Poster title</b>Poster</span></button></li>
-      <li data-kind="graphics"><button type="button" data-files="images/empty-tall.svg"><img src="images/empty-tall.svg" width="1080" height="1350" alt="Empty picture" loading="lazy"><span><b>Graphic title</b>Graphic</span></button></li>
-      <li data-kind="campaigns"><button type="button" data-files="images/empty-billboard.svg images/empty-portrait.svg images/empty-square.svg images/empty-story.svg"><img src="images/empty-billboard.svg" width="1800" height="600" alt="Empty picture" loading="lazy"><span><b>Campaign title</b>Campaign, 4 images</span></button></li>
-      <li data-kind="brochures"><button type="button" data-files="images/empty-page.svg images/empty-page.svg images/empty-page.svg images/empty-page.svg"><img src="images/empty-page.svg" width="900" height="1270" alt="Empty picture" loading="lazy"><span><b>Brochure title</b>Brochure, 4 images</span></button></li>
-      <li data-kind="graphics"><button type="button" data-files="images/empty-square.svg"><img src="images/empty-square.svg" width="1080" height="1080" alt="Empty picture" loading="lazy"><span><b>Graphic title</b>Graphic</span></button></li>
-      <li data-kind="posters"><button type="button" data-files="images/empty-portrait.svg"><img src="images/empty-portrait.svg" width="900" height="1200" alt="Empty picture" loading="lazy"><span><b>Poster title</b>Poster</span></button></li>
-    </ul>
   </section>
 
   <!-- ========== ABOUT ========== -->
-  <section id="about" class="about">
-    <!-- EDIT: your photo -->
-    <img class="photo" src="images/empty-tall.svg" width="1080" height="1350" alt="Empty photo">
+  <section class="wrap about" id="about">
     <div>
-      <h2>About me</h2>
-      <!-- EDIT: your bio -->
-      <p>I'm a multimedia designer based in the Philippines. I turn ideas into visuals people notice, from a single social media post to a full campaign.</p>
-      <p>I like bold color, simple shapes and layouts that are easy to read. I work closely with clients so every design says what it needs to say.</p>
-      <!-- EDIT: keep only what you actually do and use -->
-      <dl>
-        <div><dt>Skills</dt><dd>Graphic design, layout, typography, branding, social media design</dd></div>
-        <div><dt>Tools</dt><dd>Photoshop, Illustrator, InDesign, Canva</dd></div>
-        <div><dt>Available for</dt><dd>Freelance projects and full-time work</dd></div>
-      </dl>
+      <!-- EDIT: your greeting, bio, skills and tools -->
+      <h2>Hi, I'm Your Name. <em>One line about what you design.</em></h2>
+      <p class="lead">Two or three sentences about you: where you're from, what you make, and what you want people to feel when they see it.</p>
+      <dl><div><dt>Design</dt><dd>Posters, graphics, brochures, campaigns</dd></div><div><dt>Skills</dt><dd>Skill 1, Skill 2, Skill 3, Skill 4</dd></div><div><dt>Tools</dt><dd>Tool 1, Tool 2, Tool 3, Tool 4</dd></div></dl>
+    </div>
+    <!-- EDIT: your photo -->
+    <div class="photo"><img src="images/empty-tall.svg" width="1080" height="1350" alt="Empty photo"><span>hello</span></div>
+  </section>
+
+  <section class="wrap past" id="experience">
+    <h2>Experience</h2>
+    <!-- EDIT: copy an <li> to add a job -->
+    <ol>
+      <li><span class="when">Month to month, year</span><div><h3>Job title</h3><p>Company name</p></div><p>What you made there and what came out of it.</p></li>
+      <li><span class="when">Month to month, year</span><div><h3>Job title</h3><p>Company name</p></div><p>What you made there and what came out of it.</p></li>
+      <li><span class="when">Month to month, year</span><div><h3>Job title</h3><p>Company name</p></div><p>What you made there and what came out of it.</p></li>
+    </ol>
+    <h2>Education</h2>
+    <div class="schools"><div><h3>Course or degree</h3><p>School name</p><small>Year finished</small></div><div><h3>Certificate or training</h3><p>Who gave it</p><small>Year finished</small></div></div>
+  </section>
+
+  <!-- ========== APPROACH ========== -->
+  <section class="approach" id="approach">
+    <div class="wrap">
+      <div>
+        <h2>What you believe about <em>design.</em></h2>
+        <p class="lead">One or two sentences on how you work with clients and ideas.</p>
+        <ul><li>First thing you care about</li><li>Second thing you care about</li><li>Third thing you care about</li></ul>
+        <p class="big">One last line people will <em>remember.</em></p>
+      </div>
+      <div class="pile" aria-hidden="true"><img src="images/empty-wide.svg" width="1600" height="900" alt=""><img src="images/empty-wide.svg" width="1600" height="900" alt=""><img src="images/empty-wide.svg" width="1600" height="900" alt=""></div>
     </div>
   </section>
 
+  <div class="bands" aria-hidden="true"><div class="band"><div><span>Posters</span><span>Graphics</span><span>Brochures</span><span>Campaigns</span><span>Layouts</span><span>Posters</span><span>Graphics</span><span>Brochures</span><span>Campaigns</span><span>Layouts</span><span>Posters</span><span>Graphics</span><span>Brochures</span><span>Campaigns</span><span>Layouts</span></div><div aria-hidden="true"><span>Posters</span><span>Graphics</span><span>Brochures</span><span>Campaigns</span><span>Layouts</span><span>Posters</span><span>Graphics</span><span>Brochures</span><span>Campaigns</span><span>Layouts</span><span>Posters</span><span>Graphics</span><span>Brochures</span><span>Campaigns</span><span>Layouts</span></div></div><div class="band two"><div><span>Tool 1</span><span>Tool 2</span><span>Tool 3</span><span>Social posts</span><span>Print</span><span>Tool 1</span><span>Tool 2</span><span>Tool 3</span><span>Social posts</span><span>Print</span><span>Tool 1</span><span>Tool 2</span><span>Tool 3</span><span>Social posts</span><span>Print</span></div><div aria-hidden="true"><span>Tool 1</span><span>Tool 2</span><span>Tool 3</span><span>Social posts</span><span>Print</span><span>Tool 1</span><span>Tool 2</span><span>Tool 3</span><span>Social posts</span><span>Print</span><span>Tool 1</span><span>Tool 2</span><span>Tool 3</span><span>Social posts</span><span>Print</span></div></div></div>
+
+  <!-- ========== WORK ========== -->
+  <section class="work" id="work">
+    <h2>The <em>work</em></h2>
+    <p class="lead">One sentence that introduces your projects.</p>
+    <ul>
+    <li><a href="#campaigns"><span class="sleeve"><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-portrait.svg" width="900" height="1200" alt=""><span class="front"><img src="images/empty-square.svg" width="1080" height="1080" alt=""><b>Campaigns</b></span></span><span class="txt"><small>Client name, year</small><span>One line about this campaign.</span><span class="pill">See the campaign</span></span></a></li>
+    <li><a href="#brochures"><span class="sleeve"><img src="images/empty-page.svg" width="900" height="1270" alt=""><img src="images/empty-page.svg" width="900" height="1270" alt=""><span class="front"><img src="images/empty-page.svg" width="900" height="1270" alt=""><b>Brochures</b></span></span><span class="txt"><small>Client name, year</small><span>One line about this brochure.</span><span class="pill">See the brochure</span></span></a></li>
+    <li><a href="#posters"><span class="sleeve"><img src="images/empty-portrait.svg" width="900" height="1200" alt=""><img src="images/empty-portrait.svg" width="900" height="1200" alt=""><span class="front"><img src="images/empty-portrait.svg" width="900" height="1200" alt=""><b>Posters</b></span></span><span class="txt"><small>6 posters, year</small><span>One line about your posters.</span><span class="pill">See the posters</span></span></a></li>
+    <li><a href="#graphics"><span class="sleeve"><img src="images/empty-square.svg" width="1080" height="1080" alt=""><img src="images/empty-tall.svg" width="1080" height="1350" alt=""><span class="front"><img src="images/empty-square.svg" width="1080" height="1080" alt=""><b>Graphics</b></span></span><span class="txt"><small>6 graphics, year</small><span>One line about your graphics.</span><span class="pill">See the graphics</span></span></a></li>
+    </ul>
+  </section>
+
+  <!-- ========== CASE STUDIES ========== -->
+  <section class="cases">
+    <h2>A closer look at <em class="chip">each one</em></h2>
+
+    <article class="case blue" id="campaigns">
+      <div class="top"><div><p class="tags"><span>Your part</span><span>Client name</span><span>Year</span></p><h3>Campaign title, <em>one short line.</em></h3></div><p class="lead">Two sentences about the campaign, who it was for and where it ran.</p></div>
+      <div class="formats"><button class="shot " type="button" data-title="Campaign billboard"><img src="images/empty-billboard.svg" width="1800" height="600" alt="Campaign billboard" loading=lazy></button><button class="shot " type="button" data-title="Campaign poster"><img src="images/empty-portrait.svg" width="900" height="1200" alt="Campaign poster" loading=lazy></button><button class="shot " type="button" data-title="Campaign post"><img src="images/empty-square.svg" width="1080" height="1080" alt="Campaign post" loading=lazy></button><button class="shot " type="button" data-title="Campaign story"><img src="images/empty-story.svg" width="1080" height="1920" alt="Campaign story" loading=lazy></button></div>
+      <ol class="steps"><li><h4>The need</h4><p>What the client was missing or wanted to fix.</p></li><li><h4>The approach</h4><p>What you decided to do, and why.</p></li><li><h4>The result</h4><p>What changed after it went out.</p></li></ol>
+      <!-- EDIT: real numbers only, or delete this list -->
+      <dl class="stats"><div><dd>00</dd><dt>Main number</dt></div><div><dd>00</dd><dt>Number 2</dt></div><div><dd>00</dd><dt>Number 3</dt></div><div><dd>00</dd><dt>Number 4</dt></div></dl>
+    </article>
+
+    <article class="case yellow" id="brochures">
+      <div class="top"><div><p class="tags"><span>Your part</span><span>Client name</span><span>Year</span></p><h3>Brochure title, <em>one short line.</em></h3></div><p class="lead">Two sentences about the brochure and what it had to explain.</p></div>
+      <div class="pages"><button class="shot " type="button" data-title="Brochure page 1"><img src="images/empty-page.svg" width="900" height="1270" alt="Brochure page 1" loading=lazy></button><button class="shot " type="button" data-title="Brochure page 2"><img src="images/empty-page.svg" width="900" height="1270" alt="Brochure page 2" loading=lazy></button><button class="shot " type="button" data-title="Brochure page 3"><img src="images/empty-page.svg" width="900" height="1270" alt="Brochure page 3" loading=lazy></button><button class="shot " type="button" data-title="Brochure page 4"><img src="images/empty-page.svg" width="900" height="1270" alt="Brochure page 4" loading=lazy></button></div>
+      <ol class="steps"><li><h4>The need</h4><p>What the client was missing or wanted to fix.</p></li><li><h4>The approach</h4><p>What you decided to do, and why.</p></li><li><h4>The result</h4><p>What changed after it went out.</p></li></ol>
+    </article>
+
+    <article class="case dark">
+      <div class="top"><div><h3>Posters and graphics, <em>all in one place.</em></h3></div><p class="lead">Tap any one to see it full size.</p></div>
+      <h4 id="posters">Posters</h4>
+      <div class="row" tabindex="0" role="group" aria-label="Posters, scroll sideways"><button class="shot " type="button" data-title="Poster title"><img src="images/empty-portrait.svg" width="900" height="1200" alt="Poster title" loading=lazy></button><button class="shot " type="button" data-title="Poster title"><img src="images/empty-portrait.svg" width="900" height="1200" alt="Poster title" loading=lazy></button><button class="shot " type="button" data-title="Poster title"><img src="images/empty-portrait.svg" width="900" height="1200" alt="Poster title" loading=lazy></button><button class="shot " type="button" data-title="Poster title"><img src="images/empty-portrait.svg" width="900" height="1200" alt="Poster title" loading=lazy></button><button class="shot " type="button" data-title="Poster title"><img src="images/empty-portrait.svg" width="900" height="1200" alt="Poster title" loading=lazy></button><button class="shot " type="button" data-title="Poster title"><img src="images/empty-portrait.svg" width="900" height="1200" alt="Poster title" loading=lazy></button></div>
+      <h4 id="graphics">Graphics</h4>
+      <div class="row" tabindex="0" role="group" aria-label="Graphics, scroll sideways"><button class="shot " type="button" data-title="Graphic title"><img src="images/empty-square.svg" width="1080" height="1080" alt="Graphic title" loading=lazy></button><button class="shot " type="button" data-title="Graphic title"><img src="images/empty-wide.svg" width="1600" height="900" alt="Graphic title" loading=lazy></button><button class="shot " type="button" data-title="Graphic title"><img src="images/empty-tall.svg" width="1080" height="1350" alt="Graphic title" loading=lazy></button><button class="shot " type="button" data-title="Graphic title"><img src="images/empty-square.svg" width="1080" height="1080" alt="Graphic title" loading=lazy></button><button class="shot " type="button" data-title="Graphic title"><img src="images/empty-wide.svg" width="1600" height="900" alt="Graphic title" loading=lazy></button><button class="shot " type="button" data-title="Graphic title"><img src="images/empty-square.svg" width="1080" height="1080" alt="Graphic title" loading=lazy></button></div>
+    </article>
+  </section>
+
   <!-- ========== CONTACT ========== -->
-  <section id="contact" class="contact">
-    <h2>Let's work together</h2>
-    <p>Have a project or a job opening? Send me a message.</p>
-    <!-- EDIT: turn these into links, for example <a href="mailto:me@gmail.com">me@gmail.com</a> -->
-    <ul><li><b>Email</b>yourname@example.com</li><li><b>LinkedIn</b>Your LinkedIn</li><li><b>Behance</b>Your Behance</li></ul>
+  <section class="contact" id="contact">
+    <!-- EDIT: a wide photo of you or your best work -->
+    <img src="images/empty-wide.svg" width="1600" height="900" alt="" class="back" loading=lazy>
+    <div>
+      <h2>Let's make your next <em class="chip">idea</em></h2>
+      <p class="lead">One sentence inviting people to message you.</p>
+      <!-- EDIT: turn these into links, for example <a class="pill" href="mailto:me@gmail.com">Email me</a> -->
+      <p class="links"><span class="pill solid">Your email</span><span class="pill">Your LinkedIn</span><span class="pill">Your Behance</span></p>
+    </div>
   </section>
 </main>
 <footer>© <span id="year">2026</span> Your Name</footer>
 
-<dialog id="viewer" aria-label="Image viewer">
-  <img id="viewImg" alt="">
-  <div class="bar"><p id="viewCap" aria-live="polite"></p><button class="btn line" type="button" data-step="-1">Previous</button><button class="btn line" type="button" data-step="1">Next</button><button class="btn" type="button" id="viewClose">Close</button></div>
-</dialog>
+<dialog id="viewer" aria-label="Image viewer"><img id="viewImg" alt=""><div><p id="viewCap" aria-live="polite"></p><button class="pill" type="button" data-step="-1">Previous</button><button class="pill" type="button" data-step="1">Next</button><button class="pill solid" type="button" id="viewClose">Close</button></div></dialog>
 </body>
 </html>
