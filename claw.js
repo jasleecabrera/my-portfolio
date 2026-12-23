@@ -1,12 +1,12 @@
 /* The 3D claw machine on the home page.
-   Move the joystick (or use the arrow keys), press the orange button, and the claw
+   Move the joystick (or use the arrow keys), press the yellow button, and the claw
    brings up one part of the portfolio. The list of prizes is in index.html (#prizes). */
 (() => {
   const $ = s => document.querySelector(s), home = $('#home');
   if (!home || !window.THREE) return;
   const T = THREE, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k;
-  const C = { dark: '#2B1206', main: '#FF6A13', deep: '#A83200', peach: '#FFD2AE', yellow: '#FFC928', cream: '#FFF6EA' };
+  const C = { dark: '#101F6B', main: '#1C46CF', yellow: '#FFC93C' };
   const prizes = [...document.querySelectorAll('#prizes li')].map(li => ({ name: li.dataset.name, link: li.querySelector('a'), images: li.dataset.images.split(' ') }));
   const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); canvas.id = 'gl';
   let ren;
@@ -22,8 +22,9 @@
   scene.add(sun, sun.target);
 
   /* ---------- Helpers ---------- */
-  const gloss = (color, o) => new T.MeshPhysicalMaterial({ color, roughness: .22, clearcoat: 1, clearcoatRoughness: .06, ...o });
-  const chrome = new T.MeshStandardMaterial({ color: '#D9D2CC', metalness: 1, roughness: .15 }), steel = new T.MeshStandardMaterial({ color: '#5A4A42', metalness: 1, roughness: .25 });
+  /* Soft satin plastic: broad, gentle highlights */
+  const gloss = (color, o) => new T.MeshPhysicalMaterial({ color, roughness: .5, clearcoat: .3, clearcoatRoughness: .42, ...o });
+  const chrome = new T.MeshStandardMaterial({ color: '#CBD5EA', metalness: 1, roughness: .28 }), steel = new T.MeshStandardMaterial({ color: '#4B5878', metalness: 1, roughness: .35 });
   const add = (to, geo, mat, x = 0, y = 0, z = 0, cast = true) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = cast; to.add(m); return m; };
   function round(w, h, r, path = new T.Shape()) {
     const x = -w / 2, y = -h / 2;
@@ -41,31 +42,10 @@
   const label = (x, s, px, cx, cy, color, max) => { x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `800 ${px}px ${FONT}`; const w = x.measureText(s).width; if (max && w > max) x.font = `800 ${px * max / w}px ${FONT}`; x.fillText(s, cx, cy); };
   const face = (to, w, h, map, x, y, z) => add(to, new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map, transparent: true }), x, y, z, false);
 
-  /* ---------- The word ---------- */
-  /* Tinted glass, in the wordmark's colours. The flash is a band of light that sweeps across. */
-  const fade = art(4, 256, x => { const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#FF8A3C'); g.addColorStop(1, '#FF3E22'); x.fillStyle = g; x.fillRect(0, 0, 4, 256); });
-  fade.repeat.set(1, 1 / LETTERS.height);
-  const flash = art(1024, 8, x => { x.fillStyle = '#000'; x.fillRect(0, 0, 1024, 8); const g = x.createLinearGradient(490, 0, 534, 0); g.addColorStop(0, '#000'); g.addColorStop(.35, '#fff'); g.addColorStop(.6, '#fff'); g.addColorStop(.62, '#000'); g.addColorStop(.72, '#999'); g.addColorStop(.8, '#000'); x.fillStyle = g; x.fillRect(490, 0, 44, 8); });
-  flash.repeat.set(1 / 8, 1); flash.rotation = .06;
-  const tint = o => new T.MeshPhysicalMaterial({ transparent: true, roughness: .3, specularIntensity: .4, envMapIntensity: .35, ...o });
-  const front = { emissive: '#fff', emissiveMap: flash, emissiveIntensity: .75 }, edge = { roughness: .06, clearcoat: 1, clearcoatRoughness: .03, envMapIntensity: 1.9 };
-  const warmMat = [tint({ map: fade, opacity: .72, ...front }), tint({ color: '#FFE9DC', opacity: .62, ...edge })], darkMat = [tint({ color: '#1E1918', opacity: .7, ...front }), tint({ color: '#E9DEDA', opacity: .5, ...edge })];
-  const behind = m => { const b = m.clone(); b.side = T.BackSide; b.depthWrite = false; b.emissiveMap = null; b.emissive.set('#000'); b.opacity *= .6; return b; }, warmBack = warmMat.map(behind), darkBack = darkMat.map(behind);
-  const word = new T.Group(), letters = []; scene.add(word);
-  LETTERS.glyphs.forEach((g, n) => {
-    const p = new T.ShapePath();
-    g.d.forEach(([k, ...a]) => k === 'M' ? p.moveTo(...a) : k === 'L' ? p.lineTo(...a) : p.bezierCurveTo(...a));
-    const geo = new T.ExtrudeGeometry(p.toShapes(), { depth: .13, bevelEnabled: true, bevelSize: .016, bevelOffset: -.016, bevelThickness: .026, bevelSegments: 5, curveSegments: 18 });
-    geo.computeBoundingBox(); const b = geo.boundingBox, cx = (b.min.x + b.max.x) / 2; geo.translate(-cx, -LETTERS.height / 2, -.065);
-    const m = add(word, geo, g.dark ? darkMat : warmMat, cx - LETTERS.width / 2, 0, n % 2 * .012, false); m.renderOrder = 2;
-    add(m, geo, g.dark ? darkBack : warmBack, 0, 0, 0, false).renderOrder = 1; /* the inside walls, seen through the glass */
-    letters.push({ m, w: (b.max.x - b.min.x) / 2, v: 0, s: 0, hot: false });
-  });
-
   /* ---------- The claw ---------- */
   const claw = new T.Group(), arms = []; scene.add(claw);
-  const dark = gloss('#2A1810'), FLOOR = 2.7, LIP = 3.3;
-  const black = gloss('#1B1512', { roughness: .32, clearcoat: .6 }), cord = gloss('#FF7D8A'), white = gloss('#FFF8F1'), red = gloss('#F0331F');
+  const dark = gloss('#0C1650'), FLOOR = 2.7, LIP = 3.3;
+  const black = gloss('#191D2B', { roughness: .45 }), cord = gloss('#FF9DB0'), white = gloss('#F7FAFF'), red = gloss('#F23B2B');
   add(claw, new T.CylinderGeometry(.1, .1, 18, 16), cord, 0, 11.4, 0);
   for (const [r, h, y] of [[.3, .3, 2.5], [.52, .34, 2.2], [.42, .22, 1.94], [.56, .62, 1.52], [.4, .2, 1.12]]) add(claw, new T.CylinderGeometry(r, r, h, 36), black, 0, y, 0);
   for (const y of [2.2, 1.52]) add(claw, new T.TorusGeometry(y > 2 ? .52 : .56, .035, 8, 40), steel, 0, y, 0).rotation.x = Math.PI / 2;
@@ -81,12 +61,12 @@
 
   /* ---------- The capsule: a round prize, clear on top ---------- */
   const box = new T.Group(), R = 2.1; box.position.y = -2.85; claw.add(box);
-  const glass = new T.MeshPhysicalMaterial({ color: '#FFE9D6', transparent: true, opacity: .2, roughness: .04, clearcoat: 1, depthWrite: false, side: T.DoubleSide });
+  const glass = new T.MeshPhysicalMaterial({ color: '#E3F3FF', transparent: true, opacity: .2, roughness: .04, clearcoat: 1, depthWrite: false, side: T.DoubleSide });
   const split = Math.PI * .6, ry = R * Math.cos(split), rr = R * Math.sin(split);
   add(box, new T.SphereGeometry(R, 56, 36, 0, Math.PI * 2, 0, split), glass, 0, 0, 0, false).renderOrder = 5;
-  add(box, new T.SphereGeometry(R, 56, 28, 0, Math.PI * 2, split, Math.PI - split), gloss(C.main, { transparent: true, opacity: .68, side: T.DoubleSide }));
-  add(box, new T.CylinderGeometry(rr, rr, .06, 48), gloss(C.deep), 0, ry, 0);
-  add(box, new T.TorusGeometry(rr + .02, .1, 14, 72), gloss(C.cream), 0, ry, 0).rotation.x = Math.PI / 2;
+  add(box, new T.SphereGeometry(R, 56, 28, 0, Math.PI * 2, split, Math.PI - split), gloss(C.main, { side: T.DoubleSide }));
+  add(box, new T.CylinderGeometry(rr, rr, .06, 48), gloss('#14309C'), 0, ry, 0);
+  add(box, new T.TorusGeometry(rr + .02, .1, 14, 72), gloss('#F7FAFF'), 0, ry, 0).rotation.x = Math.PI / 2;
   add(box, slab(2.3, .62, .16, .2), gloss(C.dark), 0, ry, rr + .08);
   const plate = art(640, 150, () => {}); face(box, 2.2, .52, plate, 0, ry, rr + .22);
   const inside = new T.Group(); inside.position.y = .3; box.add(inside); let held = false;
@@ -119,49 +99,71 @@
 
   /* ---------- The cabinet: a solid front, glass walls, and the console on it ---------- */
   const cab = new T.Group(); scene.add(cab);
-  add(cab, new T.BoxGeometry(60, 6, .5), gloss(C.main, { roughness: .3 }), 0, LIP - 3.1, 2.45);
-  add(cab, slab(60, .34, .62, .16, .05), gloss('#FF8A45'), 0, LIP - .1, 2.45);
-  add(cab, new T.BoxGeometry(60, .3, 6), gloss('#E8590C'), 0, FLOOR - .15, -.6); add(cab, slab(60, .5, .2, .1, .04), gloss('#FF9A5C'), 0, FLOOR + .2, -3.2);
-  const wall = new T.MeshPhysicalMaterial({ color: '#fff', transparent: true, opacity: .3, roughness: .04, clearcoat: 1, depthWrite: false }), posts = [];
+  add(cab, new T.BoxGeometry(60, 6, .5), gloss('#063FBE', { envMapIntensity: .55 }), 0, LIP - 3.1, 2.45);
+  add(cab, slab(60, .34, .62, .16, .05), gloss('#0F5BE0', { envMapIntensity: .7 }), 0, LIP - .1, 2.45);
+  add(cab, new T.BoxGeometry(60, .3, 6), gloss('#1B49C9'), 0, FLOOR - .15, -.6); add(cab, slab(60, .5, .2, .1, .04), gloss('#4C9BF0'), 0, FLOOR + .2, -3.2);
+  const wall = new T.MeshPhysicalMaterial({ color: '#D8F1FF', transparent: true, opacity: .3, roughness: .04, clearcoat: 1, depthWrite: false }), posts = [];
   for (const side of [-1, 1]) for (const z of [2.3, -3.3]) posts.push([side, add(cab, slab(z > 0 ? .3 : .2, 30, .3, .1, .04), wall, 0, 15 + LIP, z, false)]);
   const glare = new T.MeshBasicMaterial({ transparent: true, opacity: .5, depthWrite: false, map: art(256, 512, x => { for (const [a, w, o] of [[30, 58, .55], [104, 16, .8], [140, 90, .3]]) { const g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.4, `rgba(255,255,255,${o})`); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(a + 26, 0); x.lineTo(a + w + 26, 0); x.lineTo(a + w - 26, 512); x.lineTo(a - 26, 512); x.fill(); } }) });
   for (const side of [-1, 1]) { const g = add(cab, new T.PlaneGeometry(1.5, 5.5), glare, 0, 6.2, 2.3, false); g.renderOrder = 7; posts.push([side * .87, g]); }
   const deskG = new T.Group(); scene.add(deskG); deskG.position.set(0, 1.98, 3); deskG.rotation.x = -.42;
-  add(deskG, slab(5.6, 1.75, .7, .3, .1), gloss('#E8590C', { roughness: .28 })); add(deskG, slab(5.3, 1.45, .06, .22, .03), gloss('#FF8A45', { roughness: .3 }), 0, 0, .44);
+  add(deskG, slab(5.6, 1.75, .7, .3, .1), gloss('#0E62EA', { envMapIntensity: .7 })); add(deskG, slab(5.3, 1.45, .06, .22, .03), gloss('#1F7DFA', { envMapIntensity: .6 }), 0, 0, .44);
   for (const a of [-1, 1]) for (const b of [-1, 1]) add(deskG, new T.SphereGeometry(.075, 16, 12), chrome, a * 2.48, b * .55, .5);
   add(deskG, slab(2.1, 1, .08, .12), dark, 0, 0, .52);
   const screen = art(560, 260, () => {}); face(deskG, 1.98, .9, screen, 0, 0, .62);
-  const say = (a, b) => { screen.paint(x => { x.fillStyle = '#1C0A02'; x.fillRect(0, 0, 560, 260); label(x, a, 54, 280, 82, '#FFB066', 520); label(x, b, 66, 280, 162, '#fff', 520); for (let i = 0; i < 10; i++) { x.fillStyle = i % 3 ? C.main : C.yellow; x.fillRect(82 + i * 40, 212, 28, 16); } }); wake(); };
+  const say = (a, b) => { screen.paint(x => { x.fillStyle = '#081048'; x.fillRect(0, 0, 560, 260); label(x, a, 54, 280, 82, '#7CC8FF', 520); label(x, b, 66, 280, 162, '#fff', 520); for (let i = 0; i < 10; i++) { x.fillStyle = i % 3 ? '#3A78F5' : C.yellow; x.fillRect(82 + i * 40, 212, 28, 16); } }); wake(); };
   const stick = new T.Group(); stick.position.set(-1.8, 0, .5); deskG.add(stick);
   add(deskG, new T.CylinderGeometry(.5, .56, .16, 36), chrome, -1.8, 0, .52).rotation.x = Math.PI / 2;
-  add(stick, new T.CylinderGeometry(.1, .1, .8, 16), steel, 0, 0, .4).rotation.x = Math.PI / 2; add(stick, new T.SphereGeometry(.38, 32, 24), gloss('#4DB848'), 0, 0, 1);
+  add(stick, new T.CylinderGeometry(.1, .1, .8, 16), steel, 0, 0, .4).rotation.x = Math.PI / 2; add(stick, new T.SphereGeometry(.38, 32, 24), gloss('#58C24E'), 0, 0, 1);
   add(deskG, new T.CylinderGeometry(.56, .6, .16, 40), chrome, 1.8, 0, .52).rotation.x = Math.PI / 2;
   const knob = add(deskG, new T.CylinderGeometry(.42, .44, .26, 40), gloss(C.yellow), 1.8, 0, .7); knob.rotation.x = Math.PI / 2;
 
-  /* ---------- The balls ---------- */
-  /* Reactions. Most come in a capsule, half clear and half coloured; the rest are loose balls.
-     The face is projected on the front and the back of its ball. */
-  const faces = Emoji.KINDS.map(kind => gloss('#fff', { roughness: .22, map: art(512, 512, x => {
-    const [a, b] = Emoji.COLORS[kind], g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(.08, a); g.addColorStop(.92, b); x.fillStyle = g; x.fillRect(0, 0, 512, 512);
-    x.save(); x.translate(256, 256); x.scale(262, 262); Emoji.FACES[kind](x); x.restore();
-  }) }));
-  const ORDER = [3, 1, 0, 4, 2, 3, 1, 5, 0, 6, 4, 1, 2, 0];
-  const ballGeo = new T.SphereGeometry(1, 40, 28), bp = ballGeo.attributes.position, bu = ballGeo.attributes.uv; let balls = [], half = 8, quiet = 0, busy = false;
-  for (let i = 0; i < bp.count; i++) bu.setXY(i, (bp.getZ(i) < 0 ? -1 : 1) * bp.getX(i) * .5 + .5, bp.getY(i) * .5 + .5);
+  /* ---------- The balls: things from multimedia and UI/UX design ----------
+     Most come in a capsule, half clear and half blue. The rest are loose balls.
+     To add a thing: write a function here that fills group g, about 1 unit wide, facing the front. */
+  const P = { white: gloss('#F7FAFF'), navy: gloss('#14257F'), blue: gloss('#2458E6'), sky: gloss('#4FB9F7'), ice: gloss('#BFE4FF'), yellow: gloss('#FFC93C'), coral: gloss('#FF6B57'), green: gloss('#5CCB55'), pink: gloss('#FF9DB5') };
+  const cut = (pts, d = .16, hole) => { const s = new T.Shape(); pts.forEach(([a, b], i) => i ? s.lineTo(a, b) : s.moveTo(a, b)); if (hole) { const h = new T.Path(), [a, b, r] = hole; for (let i = 0; i <= 20; i++) h[i ? 'lineTo' : 'moveTo'](a + Math.cos(-i * .314159) * r, b + Math.sin(-i * .314159) * r); s.holes.push(h); } const g = new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: .03, bevelThickness: .03, bevelSegments: 3 }); g.translate(0, 0, -d / 2); return g; };
+  const rod = (r, h) => new T.CylinderGeometry(r, r, h, 24), pic = (g, w, h, z, pw, ph, draw, x = 0, y = 0) => face(g, w, h, art(pw, ph, draw), x, y, z), flat = (x, c, a, b, w, h) => { x.fillStyle = c; x.fillRect(a, b, w, h); };
+  const THINGS = [
+    g => { add(g, cut([[-.36, .6], [-.36, -.42], [-.11, -.2], [.05, -.58], [.25, -.49], [.09, -.12], [.42, -.12]], .2), P.white); }, /* cursor */
+    g => { add(g, slab(1.05, .8, .2, .2), P.coral); add(g, cut([[-.15, .22], [-.15, -.22], [.24, 0]], .1), P.white, 0, 0, .17); }, /* play */
+    g => { add(g, slab(1.05, .62, .16, .06), P.navy, 0, -.16, 0); const t = new T.Group(); t.position.set(-.5, .2, 0); t.rotation.z = .3; g.add(t); add(t, slab(1.05, .17, .16, .03), P.navy, .52, .07, 0); for (let i = 0; i < 4; i++) { add(t, cut([[0, 0], [.12, 0], [.2, .15], [.08, .15]], .02), P.white, .08 + i * .25, 0, .12); add(g, cut([[0, 0], [.12, 0], [.04, .13], [-.08, .13]], .02), P.white, -.38 + i * .25, .0, .12); } }, /* clapperboard */
+    g => { add(g, slab(1, .95, .16, .2), P.sky); for (const [x, y] of [[-.24, -.22], [.2, -.12]]) { add(g, new T.SphereGeometry(.13, 20, 14), P.white, x, y, .16); add(g, rod(.035, .5), P.white, x + .1, y + .26, .16); } add(g, cut([[-.17, .24], [.33, .34], [.33, .2], [-.17, .1]], .06), P.white, 0, .04, .16); }, /* music */
+    g => { add(g, cut([[0, -.62], [.3, 0], [.2, .4], [-.2, .4], [-.3, 0]], .16, [0, .04, .08]), P.white); add(g, slab(.56, .2, .24, .05), P.blue, 0, .52, 0); add(g, slab(.03, .4, .02, .01, .005), P.navy, 0, -.26, .13); }, /* pen nib */
+    g => { add(g, slab(.95, .95, .2, .2), P.yellow); pic(g, .8, .8, .15, 256, 256, x => { x.fillStyle = '#14257F'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `800 170px ${FONT}`; x.fillText('Aa', 128, 136); }); }, /* type */
+    g => { add(g, slab(1.25, .64, .22, .31), P.green); add(g, rod(.24, .16), P.white, .29, 0, .18).rotation.x = Math.PI / 2; }, /* toggle switch */
+    g => { ['navy', 'blue', 'sky', 'white'].forEach((c, i) => { const m = add(g, slab(.82, .82, .07, .1, .02), P[c], 0, -.36 + i * .24, 0); m.rotation.set(-1.05, 0, .785, 'XYZ'); }); }, /* layers */
+    g => { add(g, tube([[-.55, -.35, 0], [-.4, .3, 0], [0, .42, 0], [.4, .3, 0], [.55, -.35, 0]], .045), P.white); add(g, rod(.02, 1.2), P.ice, 0, .42, 0).rotation.z = Math.PI / 2; for (const [x, y] of [[-.55, -.35], [.55, -.35], [0, .42]]) add(g, slab(.2, .2, .16, .03, .015), P.blue, x, y, 0); for (const x of [-.6, .6]) add(g, new T.SphereGeometry(.09, 18, 14), P.coral, x, .42, 0); }, /* bezier curve */
+    g => { add(g, slab(1.15, .9, .12, .1), P.white); pic(g, 1, .76, .11, 300, 228, x => { flat(x, '#8FD3FF', 0, 0, 300, 228); x.fillStyle = '#FFC93C'; x.beginPath(); x.arc(220, 62, 28, 0, 7); x.fill(); x.fillStyle = '#2458E6'; x.beginPath(); x.moveTo(0, 228); x.lineTo(100, 90); x.lineTo(200, 228); x.fill(); x.fillStyle = '#14257F'; x.beginPath(); x.moveTo(120, 228); x.lineTo(205, 130); x.lineTo(300, 228); x.fill(); }); }, /* picture */
+    g => { add(g, slab(.68, 1.22, .14, .12), P.navy); pic(g, .6, 1.12, .12, 240, 448, x => { flat(x, '#F7FAFF', 0, 0, 240, 448); flat(x, '#2458E6', 0, 0, 240, 70); flat(x, '#BFE4FF', 20, 92, 200, 130); for (const y of [246, 272]) flat(x, '#C9D4EE', 20, y, y === 246 ? 200 : 130, 14); flat(x, '#DCE6FA', 20, 310, 92, 60); flat(x, '#DCE6FA', 128, 310, 92, 60); flat(x, '#FF6B57', 50, 392, 140, 36); }); }, /* app wireframe */
+    g => { [['navy', .5], ['sky', .17], ['yellow', -.17], ['coral', -.5]].forEach(([c, a], i) => { const h = new T.Group(); h.position.set(0, -.5, i * .06 - .1); h.rotation.z = a; g.add(h); add(h, slab(.36, 1.05, .04, .06, .015), P.white, 0, .5, 0); add(h, slab(.28, .66, .02, .03, .01), P[c], 0, .64, .035); }); }, /* colour swatches */
+    g => { add(g, slab(1.15, .76, .3, .14), P.blue); add(g, slab(.4, .16, .24, .05), P.navy, 0, .46, 0); add(g, rod(.29, .2), P.white, 0, -.02, .24).rotation.x = Math.PI / 2; add(g, rod(.21, .06), P.navy, 0, -.02, .35).rotation.x = Math.PI / 2; add(g, new T.SphereGeometry(.07, 14, 10), P.white, -.07, .06, .37); add(g, new T.SphereGeometry(.06, 14, 10), P.yellow, .42, .23, .19); }, /* camera */
+    g => { const p = new T.Group(); p.rotation.z = -.7; g.add(p); add(p, rod(.16, .8), P.yellow, 0, .1, 0); add(p, new T.CylinderGeometry(.16, .05, .24, 24), P.white, 0, -.42, 0); add(p, new T.CylinderGeometry(.05, .005, .1, 16), P.navy, 0, -.59, 0); add(p, rod(.165, .08), P.ice, 0, .53, 0); add(p, rod(.15, .16), P.pink, 0, .64, 0); }, /* pencil */
+    g => { add(g, new T.TorusGeometry(.34, .075, 14, 40), P.white, -.1, .13, 0); add(g, rod(.31, .03), P.ice, -.1, .13, 0).rotation.x = Math.PI / 2; const h = add(g, rod(.085, .5), P.coral, .34, -.35, 0); h.rotation.z = .74; }, /* search */
+    g => { add(g, slab(1.15, .72, .18, .2), P.white, 0, .08, 0); add(g, cut([[-.3, -.2], [-.05, -.2], [-.32, -.5]], .1), P.white); for (const x of [-.28, 0, .28]) add(g, new T.SphereGeometry(.08, 16, 12), P.blue, x, .08, .12); } /* comment */
+  ];
+  const things = THINGS.map(make => { const g = new T.Group(); make(g); g.traverse(m => { m.castShadow = false; }); return g; });
+  const stripes = (list, extra) => gloss('#fff', { map: art(1024, 512, x => { const w = 1024 / list.length; list.forEach((c, i) => flat(x, c, i * w, 0, w + 1, 512)); extra?.(x); }) });
+  const loose = [
+    stripes(['#2458E6', '#F7FAFF', '#4FB9F7', '#F7FAFF', '#14257F', '#F7FAFF']), P.navy,
+    stripes(['#FF6B57', '#FF9A3C', '#FFC93C', '#5CCB55', '#2BC4B6', '#4FB9F7', '#2458E6', '#6B4BE0', '#C04BD0', '#FF5C93']), /* colour wheel */
+    stripes(['#2458E6'], x => { x.strokeStyle = '#BFE4FF'; x.lineWidth = 7; for (let i = 0; i <= 12; i++) { x.beginPath(); x.moveTo(i * 85.3, 0); x.lineTo(i * 85.3, 512); x.stroke(); } for (let i = 1; i < 7; i++) { x.beginPath(); x.moveTo(0, i * 73); x.lineTo(1024, i * 73); x.stroke(); } }), P.sky /* the fourth is a 3D wireframe */
+  ];
+  const ballGeo = new T.SphereGeometry(1, 40, 28); let balls = [], half = 8, quiet = 0, busy = false;
   const topGeo = new T.SphereGeometry(1, 44, 20, 0, Math.PI * 2, 0, Math.PI / 2), lowGeo = new T.SphereGeometry(1, 44, 20, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), ringGeo = new T.TorusGeometry(1, .03, 10, 56);
-  const shells = ['#FF6A13', '#FFC928', '#FF7F8C', '#2F86FF', '#4DB848', '#FFF1E0'].map(c => gloss(c, { side: T.DoubleSide }));
-  const clear = new T.MeshPhysicalMaterial({ color: '#fff', transparent: true, opacity: .13, roughness: .04, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.2, depthWrite: false });
+  const shells = ['#2458E6', '#4FB9F7', '#14257F', '#8FD0FF', '#3B7BFF', '#5CCB55'].map(c => gloss(c, { side: T.DoubleSide }));
+  const clear = new T.MeshPhysicalMaterial({ color: '#fff', transparent: true, opacity: .13, roughness: .22, clearcoat: 1, clearcoatRoughness: .2, envMapIntensity: 1.2, depthWrite: false });
   clear.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `
     float rim = pow(1. - saturate(dot(normalize(normal), normalize(vViewPosition))), 2.4);
     vec3 glint = max(outgoingLight - totalDiffuse, vec3(0.)); outgoingLight += vec3(.5) * rim;
     diffuseColor.a = saturate(diffuseColor.a + rim * .5 + dot(glint, vec3(.35)));
     #include <opaque_fragment>`); };
-  function reaction(i) {
-    const g = new T.Group(), face = faces[ORDER[i % ORDER.length]];
-    if (i % 4 === 3) add(g, ballGeo, face);
+  function prize(i) {
+    const g = new T.Group();
+    if (i % 5 === 3) add(g, ballGeo, loose[(i - 3) / 5 % loose.length]);
     else {
-      add(g, ballGeo, face, 0, 0, .06).scale.setScalar(.7);
-      const shell = new T.Group(); shell.rotation.set(.55 + rnd() * .5, 0, (rnd() - .5) * 2.2); g.add(shell);
+      const t = things[(i * 7) % things.length].clone(); t.scale.setScalar(.95); g.add(t);
+      const shell = new T.Group(); shell.rotation.set(.6 + rnd() * .45, 0, (rnd() - .5) * 2.2); g.add(shell);
       const c = shells[(i * 5 + (i >> 2)) % 6]; add(shell, lowGeo, c); add(shell, ringGeo, c).rotation.x = Math.PI / 2; add(shell, topGeo, clear, 0, 0, 0, false).renderOrder = 4;
     }
     scene.add(g); return g;
@@ -171,7 +173,7 @@
     balls.forEach(b => scene.remove(b.m)); seed = 7;
     const size = mix(.62, 1, unit), n = Math.round(clamp(half * 4.6 / size, 17, 60));
     balls = Array.from({ length: n }, (_, i) => {
-      const r = (.8 + rnd() * .22) * size, m = reaction(i); m.scale.setScalar(r);
+      const r = (.8 + rnd() * .22) * size, m = prize(i); m.scale.setScalar(r);
       m.rotation.set((rnd() - .5) * .5, (rnd() - .5) * .7, (rnd() - .5) * .7);
       return { m, r, q: m.quaternion.clone(), x: (rnd() * 2 - 1) * (half - r), y: 1 + rnd() * 5, z: (rnd() - .5) * 2, vx: 0, vy: 0, vz: 0 };
     });
@@ -204,7 +206,7 @@
     for (const b of balls) {
       const s = Math.hypot(b.vx, b.vz); top = Math.max(top, Math.hypot(b.x - b.ox, b.y - b.oy, b.z - b.oz) / dt);
       if (turn && s > .15) { axis.set(b.vz / s, 0, -b.vx / s); b.m.rotateOnWorldAxis(axis, s / b.r * dt); }
-      else if (turn) b.m.quaternion.slerp(b.q, .06); /* settle face up */
+      else if (turn) b.m.quaternion.slerp(b.q, .06); /* settle facing front */
       b.m.position.set(b.x, b.y + FLOOR, b.z);
     }
     quiet = top < .6 && !low ? quiet + 1 : 0;
@@ -220,14 +222,13 @@
     if (spent / frames > 30 && level < 2) { level++; if (level === 2) sun.castShadow = false; size(); }
     frames = spent = 0;
   }
-  let W = 1, H = 1, wordY = 9.2;
+  let W = 1, H = 1;
   function size() {
     const w = home.clientWidth, h = home.clientHeight; if (!w || !h) return;
     W = w; H = h; ren.setPixelRatio(Math.min(devicePixelRatio || 1, [1.75, 1.2, .8][level])); ren.setSize(W, H);
     cam.aspect = W / H; cam.updateProjectionMatrix();
     const was = half; half = VIEW / 2 * cam.aspect; unit = clamp(half / 5.2, .5, 1);
-    claw.scale.setScalar(unit); deskG.scale.setScalar(clamp(half / 3.5, .62, 1)); deskG.position.x = half > 6 ? 3.5 - half * .87 : 0; posts.forEach(([k, m]) => { m.position.x = k * (half * .9 - .2); });
-    const wide = Math.min(half * 2 * .98, 17.5) / LETTERS.width; word.scale.setScalar(wide); wordY = half < 5 ? 9.9 : 8.9; word.position.set(0, wordY, -3.2);
+    claw.scale.setScalar(unit); deskG.scale.setScalar(clamp(half / 3.5, .62, 1)); deskG.position.x = half > 6 ? 3.5 - half * .87 : 0; posts.forEach(([k, m]) => { m.position.x = k * (half * .9 - .2); m.visible = half > 5 || m.position.z > 0 && m.material === wall; });
     if (Math.abs(was - half) > .2 || !balls.length) { goal = clamp(goal, -reach(), reach()); pour(); quiet = 0; }
     wake();
   }
@@ -258,7 +259,7 @@
     stickB.addEventListener('pointermove', move); ['pointerup', 'pointercancel'].forEach(t => stickB.addEventListener(t, up));
   });
 
-  /* The cursor nudges balls and letters, and a click on the case opens it */
+  /* The cursor nudges the balls, and a click on the case opens it */
   const ray = new T.Raycaster(), at = new T.Vector2(), mouse = { x: 0, y: 0 }, spot = new T.Vector3(); let lastX = 0, lastY = 0;
   const aim = e => { const r = home.getBoundingClientRect(); at.set((e.clientX - r.left) / W * 2 - 1, 1 - (e.clientY - r.top) / H * 2); ray.setFromCamera(at, cam); };
   const onCase = () => ray.intersectObject(held ? box : claw, true).length > 0;
@@ -267,8 +268,6 @@
     const d = ray.ray.direction, o = ray.ray.origin, k = (1 - o.z) / d.z; spot.copy(o).addScaledVector(d, k);
     const mx = clamp((spot.x - lastX) * 9, -7, 7), my = clamp((spot.y - lastY) * 9, -7, 7); lastX = spot.x; lastY = spot.y;
     if (spot.y < FLOOR + 3.6 && e.target === home) balls.forEach(b => { if (Math.hypot(b.x - spot.x, b.y + FLOOR - spot.y) < b.r + .35) { b.vx += mx * .5; b.vy += Math.abs(mx) * .25 + Math.max(0, my) * .5; b.vz -= .8; quiet = 0; } });
-    const k2 = (-3.2 - o.z) / d.z, wx = o.x + d.x * k2, wy = o.y + d.y * k2, s = word.scale.x;
-    letters.forEach(l => { const near = e.target === home && Math.abs(l.m.position.x * s - wx) < l.w * s && Math.abs(wy - wordY) < .45 * s; if (near && !l.hot) l.v += 7; l.hot = near; });
     home.style.cursor = e.target === home && onCase() ? 'pointer' : ''; wake();
   });
   home.addEventListener('pointerleave', () => { mouse.x = mouse.y = 0; });
@@ -294,9 +293,6 @@
     claw.rotation.z = calm ? 0 : swing * .25 - .02; box.rotation.z = -.09 - swing * .5 + (calm ? 0 : Math.sin(clock * 1.1) * .018); box.rotation.y = (calm ? 0 : mouse.x * .3) - .12; box.visible = held && lift < .985;
     arms.forEach(a => { a.rotation.z = open * .34 - .06; });
     stick.rotation.y = mix(stick.rotation.y, lean * .5, .25); press = Math.max(0, press - dt * 2.5); knob.position.z = .7 - Math.sin(press * Math.PI) * .14;
-    letters.forEach((l, i) => { l.v += (-l.s * 90 - l.v * 7) * dt; l.s += l.v * dt; l.m.position.z = l.s * .12 + i % 2 * .012; l.m.position.y = l.s * .05; l.m.rotation.y = l.s * .5; });
-    flash.offset.x = calm ? .6 : .56 - (clock % 5) * .2 + mouse.x * .03;
-    word.rotation.set(-.1 - (calm ? 0 : mouse.y * .07), .2 + (calm ? 0 : mouse.x * .22), 0);
     if (quiet < 50) step(dt);
     cam.position.set(mix(cam.position.x, calm ? 0 : mouse.x * .7, .06), 7.3, DIST); cam.lookAt(0, 5.85, 0); cam.updateMatrixWorld();
     ren.render(scene, cam); pin(stickB, stick, .6); pin(grab, knob, 0); if (!go.hidden) { pin(go, box, 0); go.style.setProperty('--d', R * 2 * unit * H / VIEW + 'px'); }
