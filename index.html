@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Your Name, Multimedia Designer</title>
   <meta name="description" content="Portfolio of Your Name, a multimedia designer making posters, graphics, brochures and campaigns.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231557FF'/%3E%3Cpath d='M8 20C12 6 16 28 24 11' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FF6A13'/%3E%3Cpath d='M8 20C12 6 16 28 24 11' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap">
   <link rel="stylesheet" href="style.css">
   <script src="vendor/three.js" defer></script>
   <script src="letters.js" defer></script>
+  <script src="emoji.js" defer></script>
   <script src="claw.js" defer></script>
   <script src="site.js" defer></script>
 </head>
@@ -33,11 +34,10 @@
   <!-- ========== HOME: a 3D claw machine (claw.js) ========== -->
   <section class="home" id="home">
     <!-- EDIT: your name -->
-    <h1><span class="word">Portfolio</span></h1>
-    <div class="box who"><p class="by"><i>by</i> Your Name</p><p class="job">Multimedia Designer</p></div>
-    <div class="box what"><p id="prize" aria-live="polite">Press the orange button to pick my work.</p><a class="pill" id="go" href="#work" hidden>See the work</a></div>
-    <!-- EDIT: what the claw picks up. data-images are the pictures inside the case, up to three. -->
-    <ul id="prizes" data-first="images/empty-wide.svg images/empty-portrait.svg">
+    <h1><span class="word">Portfolio</span> <span class="sr">by Your Name, Multimedia Designer</span></h1>
+    <p class="sr" id="prize" aria-live="polite">Press the yellow button to pick my work.</p>
+    <!-- EDIT: what the claw picks up. data-images are the pictures inside the capsule, up to three. -->
+    <ul id="prizes">
       <li data-name="Campaigns" data-images="images/empty-wide.svg images/empty-square.svg images/empty-portrait.svg"><a href="#campaigns">Campaigns</a></li>
       <li data-name="Brochures" data-images="images/empty-page.svg images/empty-page.svg"><a href="#brochures">Brochures</a></li>
       <li data-name="Posters" data-images="images/empty-portrait.svg images/empty-portrait.svg images/empty-portrait.svg"><a href="#posters">Posters</a></li>
@@ -45,6 +45,7 @@
     </ul>
     <button class="hot" type="button" id="stick" aria-label="Joystick. Use the left and right arrow keys to move the claw."></button>
     <button class="hot" type="button" id="grab" aria-label="Pick the next one"></button>
+    <a class="hot" id="go" href="#work" hidden></a>
   </section>
 
   <!-- ========== ABOUT ========== -->
@@ -102,7 +103,7 @@
   <section class="cases">
     <h2>A closer look at <em class="chip">each one</em></h2>
 
-    <article class="case blue" id="campaigns">
+    <article class="case orange" id="campaigns">
       <div class="top"><div><p class="tags"><span>Your part</span><span>Client name</span><span>Year</span></p><h3>Campaign title, <em>one short line.</em></h3></div><p class="lead">Two sentences about the campaign, who it was for and where it ran.</p></div>
       <div class="formats"><button class="shot " type="button" data-title="Campaign billboard"><img src="images/empty-billboard.svg" width="1800" height="600" alt="Campaign billboard" loading=lazy></button><button class="shot " type="button" data-title="Campaign poster"><img src="images/empty-portrait.svg" width="900" height="1200" alt="Campaign poster" loading=lazy></button><button class="shot " type="button" data-title="Campaign post"><img src="images/empty-square.svg" width="1080" height="1080" alt="Campaign post" loading=lazy></button><button class="shot " type="button" data-title="Campaign story"><img src="images/empty-story.svg" width="1080" height="1920" alt="Campaign story" loading=lazy></button></div>
       <ol class="steps"><li><h4>The need</h4><p>What the client was missing or wanted to fix.</p></li><li><h4>The approach</h4><p>What you decided to do, and why.</p></li><li><h4>The result</h4><p>What changed after it went out.</p></li></ol>

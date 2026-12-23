@@ -6,7 +6,7 @@
   if (!home || !window.THREE) return;
   const T = THREE, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k;
-  const C = { navy: '#0B1158', blue: '#1D3BFF', sky: '#BFCBFF', orange: '#FF7A1F', yellow: '#FFC928', white: '#F6F6FF', violet: '#5B33E8' };
+  const C = { dark: '#2B1206', main: '#FF6A13', deep: '#A83200', peach: '#FFD2AE', yellow: '#FFC928', cream: '#FFF6EA' };
   const prizes = [...document.querySelectorAll('#prizes li')].map(li => ({ name: li.dataset.name, link: li.querySelector('a'), images: li.dataset.images.split(' ') }));
   const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); canvas.id = 'gl';
   let ren;
@@ -23,7 +23,20 @@
 
   /* ---------- Helpers ---------- */
   const gloss = (color, o) => new T.MeshPhysicalMaterial({ color, roughness: .22, clearcoat: 1, clearcoatRoughness: .06, ...o });
-  const chrome = new T.MeshStandardMaterial({ color: '#C9CEE0', metalness: 1, roughness: .16 }), steel = new T.MeshStandardMaterial({ color: '#4A4F68', metalness: 1, roughness: .3 });
+  /* Surface textures, drawn here: orange peel, powder coat and brushed metal */
+  function surface(kind, u, v = u) {
+    const n = 512, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = n; let s = 11; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+    x.fillStyle = '#999'; x.fillRect(0, 0, n, n);
+    if (kind === 'brushed') for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(${r() > .5 ? '255,255,255' : '0,0,0'},${r() * .16})`; x.fillRect(0, r() * n, n, 1 + r() * 1.6); }
+    else for (let i = 0, k = kind === 'peel' ? 1500 : 7000; i < k; i++) {
+      const a = r() * n, b = r() * n, q = kind === 'peel' ? 5 + r() * 8 : 1.5 + r() * 2.5, dark = kind === 'peel' || r() > .5;
+      for (const [dx, dy] of [[0, 0], [a < 20 ? n : a > n - 20 ? -n : 0, b < 20 ? n : b > n - 20 ? -n : 0]]) { const g = x.createRadialGradient(a + dx, b + dy, 0, a + dx, b + dy, q); g.addColorStop(0, dark ? 'rgba(20,20,20,.75)' : 'rgba(255,255,255,.6)'); g.addColorStop(1, 'rgba(120,120,120,0)'); x.fillStyle = g; x.fillRect(a + dx - q, b + dy - q, q * 2, q * 2); }
+    }
+    const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(u, v); t.anisotropy = 8; return t;
+  }
+  const coat = surface('powder', .55), skin = surface('powder', 1.6), brush = surface('brushed', 1, 1);
+  const rough = (color, o) => gloss(color, { roughness: .5, clearcoat: .22, clearcoatRoughness: .4, bumpMap: coat, bumpScale: 2.2, ...o });
+  const chrome = new T.MeshStandardMaterial({ color: '#D9D2CC', metalness: 1, roughness: .34, bumpMap: brush, bumpScale: 1.4 }), steel = new T.MeshStandardMaterial({ color: '#5A4A42', metalness: 1, roughness: .45, bumpMap: brush, bumpScale: 1.4 });
   const add = (to, geo, mat, x = 0, y = 0, z = 0, cast = true) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = cast; to.add(m); return m; };
   function round(w, h, r, path = new T.Shape()) {
     const x = -w / 2, y = -h / 2;
@@ -42,43 +55,45 @@
   const face = (to, w, h, map, x, y, z) => add(to, new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map, transparent: true }), x, y, z, false);
 
   /* ---------- The word ---------- */
+  const peel = surface('peel', 3.2), wordMat = [gloss(C.main, { roughness: .42, clearcoat: .3, clearcoatRoughness: .35, bumpMap: peel, bumpScale: 5, envMapIntensity: .8 }), rough(C.deep)];
   const word = new T.Group(), letters = []; scene.add(word);
   LETTERS.glyphs.forEach(g => {
     const p = new T.ShapePath();
     g.d.forEach(([k, ...a]) => k === 'M' ? p.moveTo(...a) : k === 'L' ? p.lineTo(...a) : k === 'Q' ? p.quadraticCurveTo(...a) : p.bezierCurveTo(...a));
     const geo = new T.ExtrudeGeometry(p.toShapes(), { depth: .15, bevelEnabled: true, bevelSize: .006, bevelThickness: .012, bevelSegments: 3, curveSegments: 8 });
     geo.computeBoundingBox(); const b = geo.boundingBox, cx = (b.min.x + b.max.x) / 2; geo.translate(-cx, -.3, -.075);
-    const m = add(word, geo, [gloss(C.navy, { roughness: .5, clearcoat: .3, envMapIntensity: .35 }), gloss(C.blue)], g.x + cx - LETTERS.width / 2, 0, 0);
+    const m = add(word, geo, wordMat, g.x + cx - LETTERS.width / 2, 0, 0);
     letters.push({ m, v: 0, s: 0, hot: false });
   });
 
   /* ---------- The claw ---------- */
   const claw = new T.Group(), arms = []; scene.add(claw);
-  const dark = gloss('#14183A', { roughness: .4 });
+  const dark = rough('#2A1810');
   add(claw, new T.CylinderGeometry(.24, .24, 9, 20), dark, 0, 6.6, 0);
   for (let i = 0; i < 16; i++) add(claw, new T.TorusGeometry(.25, .065, 8, 22), steel, 0, 2.55 + i * .26, 0).rotation.x = Math.PI / 2;
-  add(claw, new T.CylinderGeometry(.62, .92, .4, 40), chrome, 0, 2.2, 0); add(claw, new T.CylinderGeometry(1.02, 1.02, .95, 48), gloss(C.blue), 0, 1.55, 0);
+  add(claw, new T.CylinderGeometry(.62, .92, .4, 40), chrome, 0, 2.2, 0); add(claw, new T.CylinderGeometry(1.02, 1.02, .95, 48), rough(C.main, { bumpMap: surface('powder', 5, 1) }), 0, 1.55, 0);
   for (const y of [1.05, 2.03]) add(claw, new T.TorusGeometry(1.02, .08, 12, 48), chrome, 0, y, 0).rotation.x = Math.PI / 2;
   add(claw, new T.CylinderGeometry(.86, .5, .5, 40), chrome, 0, .78, 0); add(claw, new T.CylinderGeometry(.26, .26, .9, 24), steel, 0, .2, 0); add(claw, new T.SphereGeometry(.4, 28, 20), chrome, 0, -.12, 0);
   add(claw, slab(1.3, .56, .1, .1), dark, 0, 1.55, 1.02);
-  face(claw, 1.15, .44, art(320, 122, x => { x.fillStyle = '#060A2C'; x.fillRect(0, 0, 320, 122); label(x, 'PICK ME', 58, 160, 65, '#7FA0FF'); }), 0, 1.55, 1.13);
+  face(claw, 1.15, .44, art(320, 122, x => { x.fillStyle = '#1C0A02'; x.fillRect(0, 0, 320, 122); label(x, 'PICK ME', 58, 160, 65, '#FFB066'); }), 0, 1.55, 1.13);
   for (const [turn, reach] of [[0, 1], [Math.PI, 1], [Math.PI / 2, .5]]) {
     const holder = new T.Group(), arm = new T.Group(), k = reach; holder.rotation.y = turn; holder.position.y = -.05;
     add(arm, tube([[.3, 0, 0], [1.1 * k, .28, 0], [1.95 * k, -.35, 0]], .13), chrome); add(arm, new T.SphereGeometry(.22, 20, 16), steel, 1.95 * k, -.35, 0);
-    add(arm, tube([[1.95 * k, -.35, 0], [2.65 * k, -1.2, 0], [2.72 * k, -2.2, 0], [2.42 * k, -2.75, 0]], .115), chrome); add(arm, new T.SphereGeometry(.17, 18, 14), gloss(C.orange), 2.42 * k, -2.75, 0);
+    add(arm, tube([[1.95 * k, -.35, 0], [2.65 * k, -1.2, 0], [2.72 * k, -2.2, 0], [2.42 * k, -2.75, 0]], .115), chrome); add(arm, new T.SphereGeometry(.17, 18, 14), gloss(C.yellow), 2.42 * k, -2.75, 0);
     holder.add(arm); claw.add(holder); arms.push(arm);
   }
 
-  /* ---------- The clear case ---------- */
-  const box = new T.Group(), CW = 4.5, CH = 3.15; box.position.y = -3.05; claw.add(box);
-  const glass = new T.MeshPhysicalMaterial({ color: '#B9C6FF', transparent: true, opacity: .2, roughness: .05, clearcoat: 1, depthWrite: false, side: T.DoubleSide }), rim = gloss('#8EA4FF', { transparent: true, opacity: .8 });
-  add(box, slab(CW, CH, 1.1, .5, .08), glass, 0, 0, 0, false).renderOrder = 5;
-  for (const z of [-.56, .56]) add(box, slab(CW + .1, CH + .1, .1, .54, .06, .17), rim, 0, 0, z);
-  add(box, tube([[-.8, CH / 2, 0], [-.7, CH / 2 + .5, 0], [.7, CH / 2 + .5, 0], [.8, CH / 2, 0]], .1), rim);
-  add(box, slab(2.5, .62, .14, .16), gloss(C.blue), 0, CH / 2 - .06, .72);
-  const plate = art(640, 150, () => {}); face(box, 2.4, .56, plate, 0, CH / 2 - .06, .85);
-  const tag = add(box, slab(.3, .5, .06, .08), gloss(C.orange), CW / 2 - .1, .75, .8); tag.rotation.z = -.2;
-  const inside = new T.Group(); box.add(inside);
+  /* ---------- The capsule: a round prize, clear on top ---------- */
+  const box = new T.Group(), R = 2.1; box.position.y = -2.85; claw.add(box);
+  const glass = new T.MeshPhysicalMaterial({ color: '#FFE9D6', transparent: true, opacity: .2, roughness: .04, clearcoat: 1, depthWrite: false, side: T.DoubleSide });
+  const split = Math.PI * .6, ry = R * Math.cos(split), rr = R * Math.sin(split);
+  add(box, new T.SphereGeometry(R, 56, 36, 0, Math.PI * 2, 0, split), glass, 0, 0, 0, false).renderOrder = 5;
+  add(box, new T.SphereGeometry(R, 56, 28, 0, Math.PI * 2, split, Math.PI - split), rough(C.main, { bumpMap: surface('peel', 7, 5), bumpScale: 3, side: T.DoubleSide }));
+  add(box, new T.CylinderGeometry(rr, rr, .06, 48), rough(C.deep), 0, ry, 0);
+  add(box, new T.TorusGeometry(rr + .02, .1, 14, 72), rough(C.cream), 0, ry, 0).rotation.x = Math.PI / 2;
+  add(box, slab(2.3, .62, .16, .2), rough(C.dark), 0, ry, rr + .08);
+  const plate = art(640, 150, () => {}); face(box, 2.2, .52, plate, 0, ry, rr + .22);
+  const inside = new T.Group(); inside.position.y = .3; box.add(inside); let held = false;
 
   const loader = new Map();
   function picture(src) {
@@ -88,9 +103,8 @@
   }
   const paper = gloss('#fff', { roughness: .5, clearcoat: .2 });
   function card(w, h, map, x, y, z, turn) { const g = new T.Group(); add(g, slab(w, h, .04, .07, .015), paper); face(g, w - .12, h - .12, map, 0, 0, .04); g.position.set(x, y, z); g.rotation.z = turn; inside.add(g); return g; }
-  const swatch = art(200, 420, x => { x.fillStyle = '#fff'; x.fillRect(0, 0, 200, 420); [C.navy, C.blue, C.violet, C.sky, C.orange, C.yellow].forEach((c, i) => { x.fillStyle = c; x.fillRect(14, 14 + i * 66, 172, 56); }); });
-  const note = art(256, 256, x => { x.fillStyle = C.yellow; x.fillRect(0, 0, 256, 256); x.strokeStyle = C.navy; x.lineWidth = 9; x.lineCap = 'round'; x.beginPath(); x.arc(128, 92, 44, 2.4, 7.02); x.moveTo(108, 146); x.lineTo(148, 146); x.moveTo(114, 164); x.lineTo(142, 164); x.stroke(); label(x, 'Idea', 54, 128, 212, C.navy); });
-  const type = art(256, 256, x => { x.fillStyle = C.navy; x.fillRect(0, 0, 256, 256); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'italic 600 150px "Playfair Display", Georgia, serif'; x.fillText('Aa', 124, 124); });
+  const note = art(256, 256, x => { x.fillStyle = C.yellow; x.fillRect(0, 0, 256, 256); x.strokeStyle = C.dark; x.lineWidth = 9; x.lineCap = 'round'; x.beginPath(); x.arc(128, 92, 44, 2.4, 7.02); x.moveTo(108, 146); x.lineTo(148, 146); x.moveTo(114, 164); x.lineTo(142, 164); x.stroke(); label(x, 'Idea', 54, 128, 212, C.dark); });
+  const type = art(256, 256, x => { x.fillStyle = C.dark; x.fillRect(0, 0, 256, 256); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'italic 600 150px "Playfair Display", Georgia, serif'; x.fillText('Aa', 124, 124); });
   let version = 0;
   async function fill(name, images) {
     const mine = ++version, pics = (await Promise.all(images.slice(0, 3).map(picture))).filter(Boolean);
@@ -99,51 +113,48 @@
     inside.clear();
     const n = pics.length;
     pics.forEach((p, i) => {
-      let h = p.r > 1.2 ? 1.15 : 1.95, w = h * p.r; if (w > 2.1) { w = 2.1; h = w / p.r; }
-      card(w, h, p.map, n < 2 ? -.7 : -1.2 + i * (2.1 / (n - 1)) - .05, .1 - Math.abs(i - 1) * .08, -.3 + i * .14, .09 - i * .09);
+      let h = p.r > 1.2 ? 1 : 1.6, w = h * p.r; if (w > 1.7) { w = 1.7; h = w / p.r; }
+      const a = i - (n - 1) / 2;
+      card(w, h, p.map, a * (n < 3 ? 1.25 : .95), .05 - Math.abs(a) * .12 + (i % 2) * .16, -.35 + i * .2, -a * .13);
     });
-    card(.6, 1.25, swatch, 1.72, -.38, .2, -.16); card(.74, .74, note, 1.25, -.95, .36, .1); card(.78, .78, type, -1.55, -.95, .36, -.1);
+    card(.52, .52, note, 1.15, -.5, .62, .14); card(.54, .54, type, -1.15, -.5, .62, -.14);
     wake();
   }
 
   /* ---------- The bin and the console ---------- */
   const bin = new T.Group(); scene.add(bin);
-  const pane = new T.MeshPhysicalMaterial({ color: '#7C92FF', transparent: true, opacity: .16, roughness: .05, clearcoat: 1, depthWrite: false });
+  const pane = new T.MeshPhysicalMaterial({ color: '#FFB27A', transparent: true, opacity: .14, roughness: .05, clearcoat: 1, depthWrite: false });
   add(bin, new T.PlaneGeometry(60, 3), pane, 0, 1.3, 1.62, false).renderOrder = 6;
-  const back = add(bin, new T.PlaneGeometry(60, 4), new T.MeshStandardMaterial({ color: '#4C62F5', roughness: .4 }), 0, 1, -1.75, false); back.receiveShadow = true;
-  add(bin, new T.BoxGeometry(60, .16, .16), gloss('#5F7BFF', { transparent: true, opacity: .85 }), 0, 2.86, 1.62); add(bin, new T.BoxGeometry(60, .16, .2), gloss('#3E57F0'), 0, 3.02, -1.7);
+  const back = add(bin, new T.PlaneGeometry(60, 4), rough('#C44A0A', { bumpMap: surface('powder', 16, 1.2) }), 0, 1, -1.75, false); back.receiveShadow = true;
+  add(bin, new T.BoxGeometry(60, .16, .16), gloss('#FFA562', { transparent: true, opacity: .8 }), 0, 2.86, 1.62); add(bin, new T.BoxGeometry(60, .16, .2), rough(C.main), 0, 3.02, -1.7);
   const deskG = new T.Group(); scene.add(deskG); deskG.position.set(0, 2, 3); deskG.rotation.x = -.5;
-  add(deskG, slab(5.4, 1.7, .7, .32, .1), gloss(C.blue)); add(deskG, slab(5.1, 1.4, .06, .24, .03), gloss('#4664FF'), 0, 0, .44);
+  add(deskG, slab(5.4, 1.7, .7, .32, .1), rough(C.main)); add(deskG, slab(5.1, 1.4, .06, .24, .03), rough('#FF8A3D'), 0, 0, .44);
   add(deskG, slab(2.1, 1, .08, .12), dark, 0, 0, .52);
   const screen = art(560, 260, () => {}); face(deskG, 1.98, .9, screen, 0, 0, .62);
-  const say = (a, b) => { screen.paint(x => { x.fillStyle = '#060A2C'; x.fillRect(0, 0, 560, 260); label(x, a, 54, 280, 82, '#7FA0FF', 520); label(x, b, 66, 280, 162, '#fff', 520); for (let i = 0; i < 10; i++) { x.fillStyle = i % 3 ? C.blue : C.yellow; x.fillRect(82 + i * 40, 212, 28, 16); } }); wake(); };
+  const say = (a, b) => { screen.paint(x => { x.fillStyle = '#1C0A02'; x.fillRect(0, 0, 560, 260); label(x, a, 54, 280, 82, '#FFB066', 520); label(x, b, 66, 280, 162, '#fff', 520); for (let i = 0; i < 10; i++) { x.fillStyle = i % 3 ? C.main : C.yellow; x.fillRect(82 + i * 40, 212, 28, 16); } }); wake(); };
   const stick = new T.Group(); stick.position.set(-1.8, 0, .5); deskG.add(stick);
   add(deskG, new T.CylinderGeometry(.5, .56, .16, 36), chrome, -1.8, 0, .52).rotation.x = Math.PI / 2;
   add(stick, new T.CylinderGeometry(.1, .1, .8, 16), steel, 0, 0, .4).rotation.x = Math.PI / 2; add(stick, new T.SphereGeometry(.36, 32, 24), chrome, 0, 0, .95);
   add(deskG, new T.CylinderGeometry(.56, .6, .16, 40), chrome, 1.8, 0, .52).rotation.x = Math.PI / 2;
-  const knob = add(deskG, new T.CylinderGeometry(.42, .44, .26, 40), gloss(C.orange), 1.8, 0, .7); knob.rotation.x = Math.PI / 2;
+  const knob = add(deskG, new T.CylinderGeometry(.42, .44, .26, 40), gloss(C.yellow), 1.8, 0, .7); knob.rotation.x = Math.PI / 2;
 
   /* ---------- The balls ---------- */
-  const ballArt = (bg, draw) => gloss('#fff', { map: art(512, 256, x => { x.fillStyle = bg; x.fillRect(0, 0, 512, 256); x.lineCap = x.lineJoin = 'round'; for (const cx of [128, 384]) { x.save(); x.translate(cx, 128); x.scale(1.3, 1.3); draw(x); x.restore(); } }) });
-  const dot = (x, c, r, a = 0, b = 0) => { x.fillStyle = c; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); };
-  const plain = [C.blue, C.navy, C.violet, C.orange, C.sky, C.white, C.yellow, C.blue].map(c => gloss(c));
-  plain.push(new T.MeshPhysicalMaterial({ color: '#C8B8FF', transparent: true, opacity: .5, roughness: .04, clearcoat: 1 }));
-  const special = [
-    ballArt(C.yellow, x => { dot(x, C.navy, 7, -20, -16); dot(x, C.navy, 7, 20, -16); x.strokeStyle = C.navy; x.lineWidth = 8; x.beginPath(); x.arc(0, 0, 36, .35, 2.8); x.stroke(); }),
-    ballArt(C.violet, x => { x.fillStyle = '#fff'; x.beginPath(); x.moveTo(-18, -28); x.lineTo(30, 0); x.lineTo(-18, 28); x.fill(); }),
-    ballArt(C.blue, x => { dot(x, '#fff', 40); dot(x, C.blue, 24); dot(x, '#fff', 9); }),
-    ballArt(C.orange, x => { x.strokeStyle = C.navy; x.fillStyle = '#fff'; x.lineWidth = 5; x.beginPath(); x.moveTo(0, 40); x.lineTo(-22, -4); x.lineTo(-12, -30); x.lineTo(12, -30); x.lineTo(22, -4); x.closePath(); x.fill(); x.stroke(); x.beginPath(); x.moveTo(0, 38); x.lineTo(0, 6); x.stroke(); dot(x, C.navy, 6); }),
-    ballArt(C.white, x => { x.fillStyle = C.orange; x.beginPath(); for (let i = 0; i < 10; i++) x.lineTo(Math.sin(i * .628) * (i % 2 ? 17 : 40), -Math.cos(i * .628) * (i % 2 ? 17 : 40)); x.fill(); })
-  ];
-  const ballGeo = new T.SphereGeometry(1, 36, 24); let balls = [], half = 8, quiet = 0;
+  /* Reaction emojis. The face is projected on the front and the back of the ball. */
+  const faces = Emoji.KINDS.map(kind => rough('#fff', { bumpMap: skin, bumpScale: 1.8, roughness: .4, clearcoat: .45, map: art(512, 512, x => {
+    const [a, b] = Emoji.COLORS[kind], g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(.08, a); g.addColorStop(.92, b); x.fillStyle = g; x.fillRect(0, 0, 512, 512);
+    x.save(); x.translate(256, 256); x.scale(262, 262); Emoji.FACES[kind](x); x.restore();
+  }) }));
+  const ORDER = [3, 1, 0, 4, 2, 3, 1, 5, 0, 6, 4, 1, 2, 0];
+  const ballGeo = new T.SphereGeometry(1, 40, 28), bp = ballGeo.attributes.position, bu = ballGeo.attributes.uv; let balls = [], half = 8, quiet = 0;
+  for (let i = 0; i < bp.count; i++) bu.setXY(i, (bp.getZ(i) < 0 ? -1 : 1) * bp.getX(i) * .5 + .5, bp.getY(i) * .5 + .5);
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   function pour() {
     balls.forEach(b => scene.remove(b.m)); seed = 7;
-    const n = Math.round(clamp(half * 10, 34, 100));
+    const n = Math.round(clamp(half * 8.5, 28, 86));
     balls = Array.from({ length: n }, (_, i) => {
-      const r = .44 + rnd() * .26, m = add(scene, ballGeo, i % 3 === 0 ? special[(i / 3) % 5] : plain[i % 9]); m.scale.setScalar(r);
-      m.rotation.set((rnd() - .5) * .7, (rnd() - .5) * .9, (rnd() - .5) * .6);
-      return { m, r, x: (rnd() * 2 - 1) * (half - r), y: 1 + rnd() * 5, z: (rnd() - .5) * 2, vx: 0, vy: 0, vz: 0 };
+      const r = .5 + rnd() * .24, m = add(scene, ballGeo, faces[ORDER[i % ORDER.length]]); m.scale.setScalar(r);
+      m.rotation.set((rnd() - .5) * .5, (rnd() - .5) * .7, (rnd() - .5) * .7);
+      return { m, r, q: m.quaternion.clone(), x: (rnd() * 2 - 1) * (half - r), y: 1 + rnd() * 5, z: (rnd() - .5) * 2, vx: 0, vy: 0, vz: 0 };
     });
     for (let i = 0; i < 260; i++) step(1 / 60, false);
   }
@@ -174,6 +185,7 @@
     for (const b of balls) {
       const s = Math.hypot(b.vx, b.vz); top = Math.max(top, s, Math.abs(b.vy) - .6);
       if (turn && s > .15) { axis.set(b.vz / s, 0, -b.vx / s); b.m.rotateOnWorldAxis(axis, s / b.r * dt); }
+      else if (turn) b.m.quaternion.slerp(b.q, .06); /* settle face up */
       b.m.position.set(b.x, b.y, b.z);
     }
     quiet = top < .12 && !low ? quiet + 1 : 0;
@@ -203,7 +215,7 @@
   const reach = () => Math.max(.3, half - 2.6 * unit), rest = () => 5.1 + 3.05 * unit;
 
   /* ---------- Playing ---------- */
-  let goal = 0, lean = 0, x = 0, vx = 0, swing = .1, vs = 0, lift = 0, open = 0, busy = false, press = 0, now = -1, clock = 0, tail = Promise.resolve();
+  let goal = 0, lean = 0, x = 0, vx = 0, swing = .1, vs = 0, lift = 0, open = 1, busy = false, press = 0, now = -1, clock = 0, tail = Promise.resolve();
   const info = $('#prize'), go = $('#go'), grab = $('#grab'), stickB = $('#stick');
   let tween = null;
   const run = (ms, fn) => new Promise(ok => { tween = { ms: calm ? 1 : ms, t: 0, fn, ok }; wake(); });
@@ -212,10 +224,10 @@
     if (busy) return;
     busy = true; now = i ?? (now + 1) % prizes.length; press = 1; const p = prizes[now], deep = rest() + 3.2;
     grab.disabled = true; go.hidden = true; info.textContent = 'Picking…'; say('PICKING', '. . .');
-    await run(1050, t => { lift = ease(t); }); fill(p.name, p.images);
-    await run(260, t => { open = t; }); await run(300, t => { open = 1 - t; });
+    await run(1050, t => { lift = ease(t); }); held = true; fill(p.name, p.images);
+    if (!open) await run(260, t => { open = t; }); await run(300, t => { open = 1 - t; });
     await run(1250, t => { lift = 1 - ease(t); vs += (t > .5 ? 1 : 0) * .002; });
-    say('YOU GOT', p.name.toUpperCase()); info.textContent = 'You got: ' + p.name; go.textContent = 'See the ' + p.name.toLowerCase(); go.href = p.link.getAttribute('href'); go.hidden = false;
+    say('TAP THE BALL', p.name.toUpperCase()); info.textContent = 'You got: ' + p.name; go.setAttribute('aria-label', 'See the ' + p.name.toLowerCase()); go.href = p.link.getAttribute('href'); go.hidden = false;
     busy = false; grab.disabled = false;
   }
   grab.addEventListener('click', () => pickNext());
@@ -230,7 +242,7 @@
   /* The cursor nudges balls and letters, and a click on the case opens it */
   const ray = new T.Raycaster(), at = new T.Vector2(), mouse = { x: 0, y: 0 }, spot = new T.Vector3(); let lastX = 0, lastY = 0;
   const aim = e => { const r = home.getBoundingClientRect(); at.set((e.clientX - r.left) / W * 2 - 1, 1 - (e.clientY - r.top) / H * 2); ray.setFromCamera(at, cam); };
-  const onCase = () => ray.intersectObject(box, true).length > 0;
+  const onCase = () => ray.intersectObject(held ? box : claw, true).length > 0;
   home.addEventListener('pointermove', e => {
     aim(e); if (e.pointerType !== 'touch') { mouse.x = at.x; mouse.y = at.y; }
     const d = ray.ray.direction, o = ray.ray.origin, k = (1 - o.z) / d.z; spot.copy(o).addScaledVector(d, k);
@@ -244,7 +256,7 @@
   home.addEventListener('click', e => {
     if (e.target !== home) return;
     aim(e);
-    if (onCase()) { if (now >= 0 && !busy) go.click(); else pickNext(); return; }
+    if (onCase()) { if (held && !busy) go.click(); else pickNext(); return; }
     const hit = ray.intersectObjects(balls.map(b => b.m))[0], b = hit && balls.find(b => b.m === hit.object);
     if (b) { b.vy += 9; b.vx += (rnd() - .5) * 5; quiet = 0; }
   });
@@ -260,14 +272,14 @@
     const ax = (goal - x) * 26 - vx * 8; vx += ax * dt; x += vx * dt;
     vs += ((-swing + .09 - vx * .035) * 24 - vs * 2.4) * dt; swing += vs * dt;
     claw.position.set(x, rest() - lift * (rest() - 3.05 * unit + 3), 0);
-    claw.rotation.z = calm ? 0 : swing * .25 - .02; box.rotation.z = -.09 - swing * .5 + (calm ? 0 : Math.sin(clock * 1.1) * .018); box.rotation.y = (calm ? 0 : mouse.x * .3) - .12; box.visible = lift < .985;
-    arms.forEach(a => { a.rotation.z = open * .38 + (box.visible ? 0 : .05); });
+    claw.rotation.z = calm ? 0 : swing * .25 - .02; box.rotation.z = -.09 - swing * .5 + (calm ? 0 : Math.sin(clock * 1.1) * .018); box.rotation.y = (calm ? 0 : mouse.x * .3) - .12; box.visible = held && lift < .985;
+    arms.forEach(a => { a.rotation.z = open * .34 - .06; });
     stick.rotation.y = mix(stick.rotation.y, lean * .5, .25); press = Math.max(0, press - dt * 2.5); knob.position.z = .7 - Math.sin(press * Math.PI) * .14;
     letters.forEach((l, i) => { l.v += (-l.s * 90 - l.v * 7) * dt; l.s += l.v * dt; l.m.position.z = l.s * .12; l.m.position.y = l.s * .05; l.m.rotation.y = l.s * .5; });
     word.rotation.set(-.1 - (calm ? 0 : mouse.y * .07), .2 + (calm ? 0 : mouse.x * .22), 0);
     if (quiet < 50) step(dt);
     cam.position.set(mix(cam.position.x, calm ? 0 : mouse.x * .7, .06), 7.3, DIST); cam.lookAt(0, 5.85, 0); cam.updateMatrixWorld();
-    ren.render(scene, cam); pin(stickB, stick, .6); pin(grab, knob, 0);
+    ren.render(scene, cam); pin(stickB, stick, .6); pin(grab, knob, 0); if (!go.hidden) { pin(go, box, 0); go.style.setProperty('--d', R * 2 * unit * H / VIEW + 'px'); }
     const still = calm && !tween && quiet >= 50 && Math.abs(vx) < .01 && Math.abs(vs) < .01 && !lean;
     if (still) playing = false; else requestAnimationFrame(frame);
   }
@@ -277,7 +289,7 @@
   canvas.addEventListener('webglcontextlost', () => { seen = false; home.classList.remove('on'); canvas.remove(); });
 
   home.prepend(canvas); home.classList.add('on'); size(); new ResizeObserver(size).observe(home);
-  const begin = () => { say('PRESS THE', 'ORANGE BUTTON'); fill('PORTFOLIO', $('#prizes').dataset.first.split(' ')); };
+  const begin = () => { say('PRESS THE', 'YELLOW BUTTON'); };
   begin(); document.fonts.ready.then(() => { if (now < 0) begin(); });
   window.Claw = { pick: pickNext };
 })();
