@@ -15,27 +15,6 @@
     addEventListener('keydown', e => { if (e.key === 'Escape') enter(); });
   } else gate.remove();
 
-  /* Draw frames and lines on the home canvas */
-  const home = $('#home'), ink = $('#ink'), NS = 'http://www.w3.org/2000/svg';
-  let kit = 'box';
-  $$('[data-kit]').forEach(b => b.addEventListener('click', () => {
-    if (b.dataset.kit === 'clear') { ink.replaceChildren(); return; }
-    kit = b.dataset.kit; $$('[data-kit][aria-pressed]').forEach(x => x.setAttribute('aria-pressed', x === b));
-  }));
-  home.addEventListener('pointerdown', e => {
-    if (e.button || e.target.closest('a, button')) return;
-    const at = ev => { const r = home.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
-    const [x, y] = at(e), el = document.createElementNS(NS, kit === 'pen' ? 'path' : 'rect'); let d = `M${x} ${y}`;
-    ink.append(el); home.setPointerCapture(e.pointerId);
-    const move = ev => {
-      const [a, b] = at(ev);
-      if (kit === 'pen') { d += `L${a} ${b}`; el.setAttribute('d', d); return; }
-      for (const [k, v] of Object.entries({ x: Math.min(x, a), y: Math.min(y, b), width: Math.abs(a - x), height: Math.abs(b - y) })) el.setAttribute(k, v);
-    };
-    const end = () => { home.removeEventListener('pointermove', move); ['pointerup', 'pointercancel'].forEach(t => home.removeEventListener(t, end)); };
-    home.addEventListener('pointermove', move); ['pointerup', 'pointercancel'].forEach(t => home.addEventListener(t, end));
-  });
-
   /* Marks the current section on the side */
   const links = $$('.dots a'), spots = links.map(a => $(a.getAttribute('href')));
   const mark = () => { let n = 0; spots.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .5) n = i; }); links.forEach((a, i) => a.classList.toggle('on', i === n)); };

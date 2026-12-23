@@ -10,6 +10,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap">
   <link rel="stylesheet" href="style.css">
+  <script src="vendor/three.js" defer></script>
+  <script src="letters.js" defer></script>
+  <script src="claw.js" defer></script>
   <script src="site.js" defer></script>
 </head>
 <body>
@@ -27,22 +30,21 @@
 <nav class="dots" aria-label="Sections"><a href="#home">Home</a><a href="#about">About</a><a href="#approach">Approach</a><a href="#work">Work</a><a href="#campaigns">Case studies</a><a href="#contact">Contact</a></nav>
 
 <main>
-  <!-- ========== HOME: a small design canvas, drag on it to draw ========== -->
+  <!-- ========== HOME: a 3D claw machine (claw.js) ========== -->
   <section class="home" id="home">
-    <svg class="ink" id="ink" aria-hidden="true"></svg>
-    <svg class="curve" viewBox="0 0 220 110" aria-hidden="true"><path class="arm" d="M100 84L150 34M12 92L32 58M196 6L208 28"/><path d="M12 92C40 0 88 4 125 58S196 90 208 28"/><circle cx="12" cy="92" r="5"/><circle cx="125" cy="58" r="5"/><circle cx="208" cy="28" r="5"/></svg>
-    <div class="frame" aria-hidden="true"><b>You</b><i>240 × 160</i></div>
-    <div class="title">
-      <!-- EDIT: your name -->
-      <h1><span class="word">portfolio</span><span class="by"><i>by</i> Your Name</span></h1>
-      <p class="job">Multimedia Designer</p>
-    </div>
-    <a class="note" href="#about"><b class="face">Y</b><span><b>Your Name</b> now<br>Scroll down to see my work</span></a>
-    <div class="kit" role="toolbar" aria-label="Draw on the page">
-      <button type="button" data-kit="box" aria-pressed="true" aria-label="Frame"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1.500"/></svg></button>
-      <button type="button" data-kit="pen" aria-pressed="false" aria-label="Pen"><svg viewBox="0 0 24 24"><path d="M4 20c1-4 2-5 4-7L17 4l3 3-9 9c-2 2-3 3-7 4z"/></svg></button>
-      <button type="button" data-kit="clear" aria-label="Clear drawings"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.500h4V7M7 7l1 12.500h8L17 7"/></svg></button>
-    </div>
+    <!-- EDIT: your name -->
+    <h1><span class="word">Portfolio</span></h1>
+    <div class="box who"><p class="by"><i>by</i> Your Name</p><p class="job">Multimedia Designer</p></div>
+    <div class="box what"><p id="prize" aria-live="polite">Press the orange button to pick my work.</p><a class="pill" id="go" href="#work" hidden>See the work</a></div>
+    <!-- EDIT: what the claw picks up. data-images are the pictures inside the case, up to three. -->
+    <ul id="prizes" data-first="images/empty-wide.svg images/empty-portrait.svg">
+      <li data-name="Campaigns" data-images="images/empty-wide.svg images/empty-square.svg images/empty-portrait.svg"><a href="#campaigns">Campaigns</a></li>
+      <li data-name="Brochures" data-images="images/empty-page.svg images/empty-page.svg"><a href="#brochures">Brochures</a></li>
+      <li data-name="Posters" data-images="images/empty-portrait.svg images/empty-portrait.svg images/empty-portrait.svg"><a href="#posters">Posters</a></li>
+      <li data-name="Graphics" data-images="images/empty-square.svg images/empty-tall.svg"><a href="#graphics">Graphics</a></li>
+    </ul>
+    <button class="hot" type="button" id="stick" aria-label="Joystick. Use the left and right arrow keys to move the claw."></button>
+    <button class="hot" type="button" id="grab" aria-label="Pick the next one"></button>
   </section>
 
   <!-- ========== ABOUT ========== -->

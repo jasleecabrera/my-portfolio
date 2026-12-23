@@ -1,0 +1,283 @@
+/* The 3D claw machine on the home page.
+   Move the joystick (or use the arrow keys), press the orange button, and the claw
+   brings up one part of the portfolio. The list of prizes is in index.html (#prizes). */
+(() => {
+  const $ = s => document.querySelector(s), home = $('#home');
+  if (!home || !window.THREE) return;
+  const T = THREE, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k;
+  const C = { navy: '#0B1158', blue: '#1D3BFF', sky: '#BFCBFF', orange: '#FF7A1F', yellow: '#FFC928', white: '#F6F6FF', violet: '#5B33E8' };
+  const prizes = [...document.querySelectorAll('#prizes li')].map(li => ({ name: li.dataset.name, link: li.querySelector('a'), images: li.dataset.images.split(' ') }));
+  const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); canvas.id = 'gl';
+  let ren;
+  try { ren = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' }); } catch { return; }
+  ren.toneMapping = T.NoToneMapping; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap;
+
+  const VIEW = 12, FOV = 28, DIST = VIEW / 2 / Math.tan(FOV * Math.PI / 360);
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(FOV, 1, 1, 80);
+  const pm = new T.PMREMGenerator(ren); scene.environment = pm.fromScene(new T.RoomEnvironment(), .02).texture; scene.environmentIntensity = .5;
+  const sun = new T.DirectionalLight('#fff', 1.5); sun.position.set(-7, 17, 14); sun.target.position.set(0, 4, 0); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.shadow.radius = 4;
+  Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 11, bottom: -9, near: 1, far: 45 });
+  scene.add(sun, sun.target);
+
+  /* ---------- Helpers ---------- */
+  const gloss = (color, o) => new T.MeshPhysicalMaterial({ color, roughness: .22, clearcoat: 1, clearcoatRoughness: .06, ...o });
+  const chrome = new T.MeshStandardMaterial({ color: '#C9CEE0', metalness: 1, roughness: .16 }), steel = new T.MeshStandardMaterial({ color: '#4A4F68', metalness: 1, roughness: .3 });
+  const add = (to, geo, mat, x = 0, y = 0, z = 0, cast = true) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = cast; to.add(m); return m; };
+  function round(w, h, r, path = new T.Shape()) {
+    const x = -w / 2, y = -h / 2;
+    path.moveTo(x + r, y); path.lineTo(x + w - r, y); path.quadraticCurveTo(x + w, y, x + w, y + r); path.lineTo(x + w, y + h - r); path.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    path.lineTo(x + r, y + h); path.quadraticCurveTo(x, y + h, x, y + h - r); path.lineTo(x, y + r); path.quadraticCurveTo(x, y, x + r, y);
+    return path;
+  }
+  const slab = (w, h, d, r, bevel = .04, hole) => { const s = round(w, h, r); if (hole) s.holes.push(round(w - hole * 2, h - hole * 2, Math.max(.02, r - hole), new T.Path())); const g = new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 4, curveSegments: 10 }); g.translate(0, 0, -d / 2); return g; };
+  const tube = (pts, r) => new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p))), 28, r, 12);
+  function art(w, h, draw) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
+    t.paint = f => { x.clearRect(0, 0, w, h); f(x); t.needsUpdate = true; }; t.paint(draw); return t;
+  }
+  const FONT = '"Mona Sans", system-ui, sans-serif';
+  const label = (x, s, px, cx, cy, color, max) => { x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `800 ${px}px ${FONT}`; const w = x.measureText(s).width; if (max && w > max) x.font = `800 ${px * max / w}px ${FONT}`; x.fillText(s, cx, cy); };
+  const face = (to, w, h, map, x, y, z) => add(to, new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map, transparent: true }), x, y, z, false);
+
+  /* ---------- The word ---------- */
+  const word = new T.Group(), letters = []; scene.add(word);
+  LETTERS.glyphs.forEach(g => {
+    const p = new T.ShapePath();
+    g.d.forEach(([k, ...a]) => k === 'M' ? p.moveTo(...a) : k === 'L' ? p.lineTo(...a) : k === 'Q' ? p.quadraticCurveTo(...a) : p.bezierCurveTo(...a));
+    const geo = new T.ExtrudeGeometry(p.toShapes(), { depth: .15, bevelEnabled: true, bevelSize: .006, bevelThickness: .012, bevelSegments: 3, curveSegments: 8 });
+    geo.computeBoundingBox(); const b = geo.boundingBox, cx = (b.min.x + b.max.x) / 2; geo.translate(-cx, -.3, -.075);
+    const m = add(word, geo, [gloss(C.navy, { roughness: .5, clearcoat: .3, envMapIntensity: .35 }), gloss(C.blue)], g.x + cx - LETTERS.width / 2, 0, 0);
+    letters.push({ m, v: 0, s: 0, hot: false });
+  });
+
+  /* ---------- The claw ---------- */
+  const claw = new T.Group(), arms = []; scene.add(claw);
+  const dark = gloss('#14183A', { roughness: .4 });
+  add(claw, new T.CylinderGeometry(.24, .24, 9, 20), dark, 0, 6.6, 0);
+  for (let i = 0; i < 16; i++) add(claw, new T.TorusGeometry(.25, .065, 8, 22), steel, 0, 2.55 + i * .26, 0).rotation.x = Math.PI / 2;
+  add(claw, new T.CylinderGeometry(.62, .92, .4, 40), chrome, 0, 2.2, 0); add(claw, new T.CylinderGeometry(1.02, 1.02, .95, 48), gloss(C.blue), 0, 1.55, 0);
+  for (const y of [1.05, 2.03]) add(claw, new T.TorusGeometry(1.02, .08, 12, 48), chrome, 0, y, 0).rotation.x = Math.PI / 2;
+  add(claw, new T.CylinderGeometry(.86, .5, .5, 40), chrome, 0, .78, 0); add(claw, new T.CylinderGeometry(.26, .26, .9, 24), steel, 0, .2, 0); add(claw, new T.SphereGeometry(.4, 28, 20), chrome, 0, -.12, 0);
+  add(claw, slab(1.3, .56, .1, .1), dark, 0, 1.55, 1.02);
+  face(claw, 1.15, .44, art(320, 122, x => { x.fillStyle = '#060A2C'; x.fillRect(0, 0, 320, 122); label(x, 'PICK ME', 58, 160, 65, '#7FA0FF'); }), 0, 1.55, 1.13);
+  for (const [turn, reach] of [[0, 1], [Math.PI, 1], [Math.PI / 2, .5]]) {
+    const holder = new T.Group(), arm = new T.Group(), k = reach; holder.rotation.y = turn; holder.position.y = -.05;
+    add(arm, tube([[.3, 0, 0], [1.1 * k, .28, 0], [1.95 * k, -.35, 0]], .13), chrome); add(arm, new T.SphereGeometry(.22, 20, 16), steel, 1.95 * k, -.35, 0);
+    add(arm, tube([[1.95 * k, -.35, 0], [2.65 * k, -1.2, 0], [2.72 * k, -2.2, 0], [2.42 * k, -2.75, 0]], .115), chrome); add(arm, new T.SphereGeometry(.17, 18, 14), gloss(C.orange), 2.42 * k, -2.75, 0);
+    holder.add(arm); claw.add(holder); arms.push(arm);
+  }
+
+  /* ---------- The clear case ---------- */
+  const box = new T.Group(), CW = 4.5, CH = 3.15; box.position.y = -3.05; claw.add(box);
+  const glass = new T.MeshPhysicalMaterial({ color: '#B9C6FF', transparent: true, opacity: .2, roughness: .05, clearcoat: 1, depthWrite: false, side: T.DoubleSide }), rim = gloss('#8EA4FF', { transparent: true, opacity: .8 });
+  add(box, slab(CW, CH, 1.1, .5, .08), glass, 0, 0, 0, false).renderOrder = 5;
+  for (const z of [-.56, .56]) add(box, slab(CW + .1, CH + .1, .1, .54, .06, .17), rim, 0, 0, z);
+  add(box, tube([[-.8, CH / 2, 0], [-.7, CH / 2 + .5, 0], [.7, CH / 2 + .5, 0], [.8, CH / 2, 0]], .1), rim);
+  add(box, slab(2.5, .62, .14, .16), gloss(C.blue), 0, CH / 2 - .06, .72);
+  const plate = art(640, 150, () => {}); face(box, 2.4, .56, plate, 0, CH / 2 - .06, .85);
+  const tag = add(box, slab(.3, .5, .06, .08), gloss(C.orange), CW / 2 - .1, .75, .8); tag.rotation.z = -.2;
+  const inside = new T.Group(); box.add(inside);
+
+  const loader = new Map();
+  function picture(src) {
+    if (loader.has(src)) return loader.get(src);
+    const p = new Promise(ok => { const im = new Image(); im.onload = () => { const k = 640 / Math.max(im.naturalWidth, im.naturalHeight), w = Math.round(im.naturalWidth * k), h = Math.round(im.naturalHeight * k); ok({ map: art(w, h, x => x.drawImage(im, 0, 0, w, h)), r: w / h }); }; im.onerror = () => ok(null); im.src = src; });
+    loader.set(src, p); return p;
+  }
+  const paper = gloss('#fff', { roughness: .5, clearcoat: .2 });
+  function card(w, h, map, x, y, z, turn) { const g = new T.Group(); add(g, slab(w, h, .04, .07, .015), paper); face(g, w - .12, h - .12, map, 0, 0, .04); g.position.set(x, y, z); g.rotation.z = turn; inside.add(g); return g; }
+  const swatch = art(200, 420, x => { x.fillStyle = '#fff'; x.fillRect(0, 0, 200, 420); [C.navy, C.blue, C.violet, C.sky, C.orange, C.yellow].forEach((c, i) => { x.fillStyle = c; x.fillRect(14, 14 + i * 66, 172, 56); }); });
+  const note = art(256, 256, x => { x.fillStyle = C.yellow; x.fillRect(0, 0, 256, 256); x.strokeStyle = C.navy; x.lineWidth = 9; x.lineCap = 'round'; x.beginPath(); x.arc(128, 92, 44, 2.4, 7.02); x.moveTo(108, 146); x.lineTo(148, 146); x.moveTo(114, 164); x.lineTo(142, 164); x.stroke(); label(x, 'Idea', 54, 128, 212, C.navy); });
+  const type = art(256, 256, x => { x.fillStyle = C.navy; x.fillRect(0, 0, 256, 256); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'italic 600 150px "Playfair Display", Georgia, serif'; x.fillText('Aa', 124, 124); });
+  let version = 0;
+  async function fill(name, images) {
+    const mine = ++version, pics = (await Promise.all(images.slice(0, 3).map(picture))).filter(Boolean);
+    if (mine !== version) return;
+    plate.paint(x => label(x, name.toUpperCase(), 88, 320, 80, '#fff', 600));
+    inside.clear();
+    const n = pics.length;
+    pics.forEach((p, i) => {
+      let h = p.r > 1.2 ? 1.15 : 1.95, w = h * p.r; if (w > 2.1) { w = 2.1; h = w / p.r; }
+      card(w, h, p.map, n < 2 ? -.7 : -1.2 + i * (2.1 / (n - 1)) - .05, .1 - Math.abs(i - 1) * .08, -.3 + i * .14, .09 - i * .09);
+    });
+    card(.6, 1.25, swatch, 1.72, -.38, .2, -.16); card(.74, .74, note, 1.25, -.95, .36, .1); card(.78, .78, type, -1.55, -.95, .36, -.1);
+    wake();
+  }
+
+  /* ---------- The bin and the console ---------- */
+  const bin = new T.Group(); scene.add(bin);
+  const pane = new T.MeshPhysicalMaterial({ color: '#7C92FF', transparent: true, opacity: .16, roughness: .05, clearcoat: 1, depthWrite: false });
+  add(bin, new T.PlaneGeometry(60, 3), pane, 0, 1.3, 1.62, false).renderOrder = 6;
+  const back = add(bin, new T.PlaneGeometry(60, 4), new T.MeshStandardMaterial({ color: '#4C62F5', roughness: .4 }), 0, 1, -1.75, false); back.receiveShadow = true;
+  add(bin, new T.BoxGeometry(60, .16, .16), gloss('#5F7BFF', { transparent: true, opacity: .85 }), 0, 2.86, 1.62); add(bin, new T.BoxGeometry(60, .16, .2), gloss('#3E57F0'), 0, 3.02, -1.7);
+  const deskG = new T.Group(); scene.add(deskG); deskG.position.set(0, 2, 3); deskG.rotation.x = -.5;
+  add(deskG, slab(5.4, 1.7, .7, .32, .1), gloss(C.blue)); add(deskG, slab(5.1, 1.4, .06, .24, .03), gloss('#4664FF'), 0, 0, .44);
+  add(deskG, slab(2.1, 1, .08, .12), dark, 0, 0, .52);
+  const screen = art(560, 260, () => {}); face(deskG, 1.98, .9, screen, 0, 0, .62);
+  const say = (a, b) => { screen.paint(x => { x.fillStyle = '#060A2C'; x.fillRect(0, 0, 560, 260); label(x, a, 54, 280, 82, '#7FA0FF', 520); label(x, b, 66, 280, 162, '#fff', 520); for (let i = 0; i < 10; i++) { x.fillStyle = i % 3 ? C.blue : C.yellow; x.fillRect(82 + i * 40, 212, 28, 16); } }); wake(); };
+  const stick = new T.Group(); stick.position.set(-1.8, 0, .5); deskG.add(stick);
+  add(deskG, new T.CylinderGeometry(.5, .56, .16, 36), chrome, -1.8, 0, .52).rotation.x = Math.PI / 2;
+  add(stick, new T.CylinderGeometry(.1, .1, .8, 16), steel, 0, 0, .4).rotation.x = Math.PI / 2; add(stick, new T.SphereGeometry(.36, 32, 24), chrome, 0, 0, .95);
+  add(deskG, new T.CylinderGeometry(.56, .6, .16, 40), chrome, 1.8, 0, .52).rotation.x = Math.PI / 2;
+  const knob = add(deskG, new T.CylinderGeometry(.42, .44, .26, 40), gloss(C.orange), 1.8, 0, .7); knob.rotation.x = Math.PI / 2;
+
+  /* ---------- The balls ---------- */
+  const ballArt = (bg, draw) => gloss('#fff', { map: art(512, 256, x => { x.fillStyle = bg; x.fillRect(0, 0, 512, 256); x.lineCap = x.lineJoin = 'round'; for (const cx of [128, 384]) { x.save(); x.translate(cx, 128); x.scale(1.3, 1.3); draw(x); x.restore(); } }) });
+  const dot = (x, c, r, a = 0, b = 0) => { x.fillStyle = c; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); };
+  const plain = [C.blue, C.navy, C.violet, C.orange, C.sky, C.white, C.yellow, C.blue].map(c => gloss(c));
+  plain.push(new T.MeshPhysicalMaterial({ color: '#C8B8FF', transparent: true, opacity: .5, roughness: .04, clearcoat: 1 }));
+  const special = [
+    ballArt(C.yellow, x => { dot(x, C.navy, 7, -20, -16); dot(x, C.navy, 7, 20, -16); x.strokeStyle = C.navy; x.lineWidth = 8; x.beginPath(); x.arc(0, 0, 36, .35, 2.8); x.stroke(); }),
+    ballArt(C.violet, x => { x.fillStyle = '#fff'; x.beginPath(); x.moveTo(-18, -28); x.lineTo(30, 0); x.lineTo(-18, 28); x.fill(); }),
+    ballArt(C.blue, x => { dot(x, '#fff', 40); dot(x, C.blue, 24); dot(x, '#fff', 9); }),
+    ballArt(C.orange, x => { x.strokeStyle = C.navy; x.fillStyle = '#fff'; x.lineWidth = 5; x.beginPath(); x.moveTo(0, 40); x.lineTo(-22, -4); x.lineTo(-12, -30); x.lineTo(12, -30); x.lineTo(22, -4); x.closePath(); x.fill(); x.stroke(); x.beginPath(); x.moveTo(0, 38); x.lineTo(0, 6); x.stroke(); dot(x, C.navy, 6); }),
+    ballArt(C.white, x => { x.fillStyle = C.orange; x.beginPath(); for (let i = 0; i < 10; i++) x.lineTo(Math.sin(i * .628) * (i % 2 ? 17 : 40), -Math.cos(i * .628) * (i % 2 ? 17 : 40)); x.fill(); })
+  ];
+  const ballGeo = new T.SphereGeometry(1, 36, 24); let balls = [], half = 8, quiet = 0;
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  function pour() {
+    balls.forEach(b => scene.remove(b.m)); seed = 7;
+    const n = Math.round(clamp(half * 10, 34, 100));
+    balls = Array.from({ length: n }, (_, i) => {
+      const r = .44 + rnd() * .26, m = add(scene, ballGeo, i % 3 === 0 ? special[(i / 3) % 5] : plain[i % 9]); m.scale.setScalar(r);
+      m.rotation.set((rnd() - .5) * .7, (rnd() - .5) * .9, (rnd() - .5) * .6);
+      return { m, r, x: (rnd() * 2 - 1) * (half - r), y: 1 + rnd() * 5, z: (rnd() - .5) * 2, vx: 0, vy: 0, vz: 0 };
+    });
+    for (let i = 0; i < 260; i++) step(1 / 60, false);
+  }
+  const axis = new T.Vector3();
+  function step(dt, turn = true) {
+    const px = claw.position.x, py = claw.position.y + box.position.y, low = py < 4.6; let top = 0;
+    for (const b of balls) {
+      b.vy -= 20 * dt; b.vx *= .992; b.vz *= .992; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
+      if (low) { /* the case pushes the balls aside */
+        const dx = b.x - px, dy = b.y - py, d = Math.hypot(dx / 1.5, dy), R = 1.5 + b.r;
+        if (d < R && d > .01) { const f = (R - d) * 9; b.vx += dx / d * f * dt * 9; b.vy += Math.max(0, dy) / d * f * dt * 6; }
+      }
+    }
+    for (let k = 0; k < 3; k++) for (let i = 0; i < balls.length; i++) {
+      const a = balls[i];
+      for (let j = i + 1; j < balls.length; j++) {
+        const b = balls[j], dx = b.x - a.x, R = a.r + b.r; if (dx > R || dx < -R) continue;
+        const dy = b.y - a.y, dz = b.z - a.z, q = dx * dx + dy * dy + dz * dz; if (q >= R * R || q < 1e-6) continue;
+        const d = Math.sqrt(q), nx = dx / d, ny = dy / d, nz = dz / d, o = (R - d) * .5;
+        a.x -= nx * o; a.y -= ny * o; a.z -= nz * o; b.x += nx * o; b.y += ny * o; b.z += nz * o;
+        const v = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny + (b.vz - a.vz) * nz;
+        if (v < 0) { const p = -v * .6; a.vx -= nx * p; a.vy -= ny * p; a.vz -= nz * p; b.vx += nx * p; b.vy += ny * p; b.vz += nz * p; }
+      }
+      if (a.y < a.r) { a.y = a.r; if (a.vy < 0) a.vy *= -.25; a.vx *= .96; a.vz *= .96; }
+      if (a.x < a.r - half) { a.x = a.r - half; a.vx = Math.abs(a.vx) * .4; } if (a.x > half - a.r) { a.x = half - a.r; a.vx = -Math.abs(a.vx) * .4; }
+      if (a.z < a.r - 1.6) { a.z = a.r - 1.6; a.vz = Math.abs(a.vz) * .3; } if (a.z > 1.5 - a.r) { a.z = 1.5 - a.r; a.vz = -Math.abs(a.vz) * .3; }
+    }
+    for (const b of balls) {
+      const s = Math.hypot(b.vx, b.vz); top = Math.max(top, s, Math.abs(b.vy) - .6);
+      if (turn && s > .15) { axis.set(b.vz / s, 0, -b.vx / s); b.m.rotateOnWorldAxis(axis, s / b.r * dt); }
+      b.m.position.set(b.x, b.y, b.z);
+    }
+    quiet = top < .12 && !low ? quiet + 1 : 0;
+  }
+
+  /* ---------- Layout ---------- */
+  /* Slower devices get fewer pixels, then no shadows */
+  let level = 0, frames = 0, spent = 0;
+  function pace(ms) {
+    if (ms > 400) return;
+    frames++; spent += ms;
+    if (frames < 24) return;
+    if (spent / frames > 30 && level < 2) { level++; if (level === 2) sun.castShadow = false; size(); }
+    frames = spent = 0;
+  }
+  let W = 1, H = 1, unit = 1, wordY = 9.2;
+  function size() {
+    const w = home.clientWidth, h = home.clientHeight; if (!w || !h) return;
+    W = w; H = h; ren.setPixelRatio(Math.min(devicePixelRatio || 1, [1.75, 1.2, .8][level])); ren.setSize(W, H);
+    cam.aspect = W / H; cam.updateProjectionMatrix();
+    const was = half; half = VIEW / 2 * cam.aspect; unit = clamp(half / 5.2, .5, 1);
+    claw.scale.setScalar(unit); deskG.scale.setScalar(clamp(half / 4.2, .62, 1));
+    const wide = Math.min(half * 2 * .98, 17.5) / LETTERS.width; word.scale.setScalar(wide); wordY = half < 5 ? 9.9 : 8.9; word.position.set(0, wordY, -3.2);
+    if (Math.abs(was - half) > .2 || !balls.length) { goal = clamp(goal, -reach(), reach()); pour(); quiet = 0; }
+    wake();
+  }
+  const reach = () => Math.max(.3, half - 2.6 * unit), rest = () => 5.1 + 3.05 * unit;
+
+  /* ---------- Playing ---------- */
+  let goal = 0, lean = 0, x = 0, vx = 0, swing = .1, vs = 0, lift = 0, open = 0, busy = false, press = 0, now = -1, clock = 0, tail = Promise.resolve();
+  const info = $('#prize'), go = $('#go'), grab = $('#grab'), stickB = $('#stick');
+  let tween = null;
+  const run = (ms, fn) => new Promise(ok => { tween = { ms: calm ? 1 : ms, t: 0, fn, ok }; wake(); });
+  const ease = t => t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+  async function pickNext(i) {
+    if (busy) return;
+    busy = true; now = i ?? (now + 1) % prizes.length; press = 1; const p = prizes[now], deep = rest() + 3.2;
+    grab.disabled = true; go.hidden = true; info.textContent = 'Picking…'; say('PICKING', '. . .');
+    await run(1050, t => { lift = ease(t); }); fill(p.name, p.images);
+    await run(260, t => { open = t; }); await run(300, t => { open = 1 - t; });
+    await run(1250, t => { lift = 1 - ease(t); vs += (t > .5 ? 1 : 0) * .002; });
+    say('YOU GOT', p.name.toUpperCase()); info.textContent = 'You got: ' + p.name; go.textContent = 'See the ' + p.name.toLowerCase(); go.href = p.link.getAttribute('href'); go.hidden = false;
+    busy = false; grab.disabled = false;
+  }
+  grab.addEventListener('click', () => pickNext());
+  const push = v => { goal = clamp(goal + v, -reach(), reach()); wake(); };
+  stickB.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); lean = d; push(d * .8); setTimeout(() => { lean = 0; wake(); }, 180); } });
+  stickB.addEventListener('pointerdown', e => {
+    stickB.setPointerCapture(e.pointerId); const x0 = e.clientX;
+    const move = ev => { lean = clamp((ev.clientX - x0) / 45, -1, 1); wake(); }, up = () => { lean = 0; stickB.removeEventListener('pointermove', move); ['pointerup', 'pointercancel'].forEach(t => stickB.removeEventListener(t, up)); };
+    stickB.addEventListener('pointermove', move); ['pointerup', 'pointercancel'].forEach(t => stickB.addEventListener(t, up));
+  });
+
+  /* The cursor nudges balls and letters, and a click on the case opens it */
+  const ray = new T.Raycaster(), at = new T.Vector2(), mouse = { x: 0, y: 0 }, spot = new T.Vector3(); let lastX = 0, lastY = 0;
+  const aim = e => { const r = home.getBoundingClientRect(); at.set((e.clientX - r.left) / W * 2 - 1, 1 - (e.clientY - r.top) / H * 2); ray.setFromCamera(at, cam); };
+  const onCase = () => ray.intersectObject(box, true).length > 0;
+  home.addEventListener('pointermove', e => {
+    aim(e); if (e.pointerType !== 'touch') { mouse.x = at.x; mouse.y = at.y; }
+    const d = ray.ray.direction, o = ray.ray.origin, k = (1 - o.z) / d.z; spot.copy(o).addScaledVector(d, k);
+    const mx = clamp((spot.x - lastX) * 9, -7, 7), my = clamp((spot.y - lastY) * 9, -7, 7); lastX = spot.x; lastY = spot.y;
+    if (spot.y < 3.6 && e.target === home) balls.forEach(b => { if (Math.hypot(b.x - spot.x, b.y - spot.y) < b.r + .35) { b.vx += mx * .5; b.vy += Math.abs(mx) * .25 + Math.max(0, my) * .5; b.vz -= .8; quiet = 0; } });
+    const k2 = (-3.2 - o.z) / d.z, wx = o.x + d.x * k2, wy = o.y + d.y * k2, s = word.scale.x;
+    letters.forEach(l => { const near = e.target === home && Math.abs(l.m.position.x * s - wx) < .22 * s && Math.abs(wy - wordY) < .45 * s; if (near && !l.hot) l.v += 7; l.hot = near; });
+    home.style.cursor = e.target === home && onCase() ? 'pointer' : ''; wake();
+  });
+  home.addEventListener('pointerleave', () => { mouse.x = mouse.y = 0; });
+  home.addEventListener('click', e => {
+    if (e.target !== home) return;
+    aim(e);
+    if (onCase()) { if (now >= 0 && !busy) go.click(); else pickNext(); return; }
+    const hit = ray.intersectObjects(balls.map(b => b.m))[0], b = hit && balls.find(b => b.m === hit.object);
+    if (b) { b.vy += 9; b.vx += (rnd() - .5) * 5; quiet = 0; }
+  });
+
+  /* ---------- Drawing ---------- */
+  let playing = false, seen = true, last = 0;
+  const pin = (el, obj, z) => { spot.set(0, 0, z); obj.localToWorld(spot).project(cam); el.style.left = (spot.x + 1) / 2 * W + 'px'; el.style.top = (1 - spot.y) / 2 * H + 'px'; };
+  function frame(t) {
+    if (!seen || document.hidden) { playing = false; return; }
+    const ms = t - last || 16, dt = Math.min(.033, ms / 1000); last = t; clock += dt; pace(ms);
+    if (tween) { const w = tween; w.t = Math.min(1, w.t + Math.min(ms, 150) / w.ms); w.fn(w.t); if (w.t === 1) { tween = null; w.ok(); } }
+    if (lean && !busy) goal = clamp(goal + lean * dt * 6, -reach(), reach());
+    const ax = (goal - x) * 26 - vx * 8; vx += ax * dt; x += vx * dt;
+    vs += ((-swing + .09 - vx * .035) * 24 - vs * 2.4) * dt; swing += vs * dt;
+    claw.position.set(x, rest() - lift * (rest() - 3.05 * unit + 3), 0);
+    claw.rotation.z = calm ? 0 : swing * .25 - .02; box.rotation.z = -.09 - swing * .5 + (calm ? 0 : Math.sin(clock * 1.1) * .018); box.rotation.y = (calm ? 0 : mouse.x * .3) - .12; box.visible = lift < .985;
+    arms.forEach(a => { a.rotation.z = open * .38 + (box.visible ? 0 : .05); });
+    stick.rotation.y = mix(stick.rotation.y, lean * .5, .25); press = Math.max(0, press - dt * 2.5); knob.position.z = .7 - Math.sin(press * Math.PI) * .14;
+    letters.forEach((l, i) => { l.v += (-l.s * 90 - l.v * 7) * dt; l.s += l.v * dt; l.m.position.z = l.s * .12; l.m.position.y = l.s * .05; l.m.rotation.y = l.s * .5; });
+    word.rotation.set(-.1 - (calm ? 0 : mouse.y * .07), .2 + (calm ? 0 : mouse.x * .22), 0);
+    if (quiet < 50) step(dt);
+    cam.position.set(mix(cam.position.x, calm ? 0 : mouse.x * .7, .06), 7.3, DIST); cam.lookAt(0, 5.85, 0); cam.updateMatrixWorld();
+    ren.render(scene, cam); pin(stickB, stick, .6); pin(grab, knob, 0);
+    const still = calm && !tween && quiet >= 50 && Math.abs(vx) < .01 && Math.abs(vs) < .01 && !lean;
+    if (still) playing = false; else requestAnimationFrame(frame);
+  }
+  function wake() { if (playing || !seen) return; playing = true; last = performance.now(); requestAnimationFrame(frame); }
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(home);
+  document.addEventListener('visibilitychange', wake);
+  canvas.addEventListener('webglcontextlost', () => { seen = false; home.classList.remove('on'); canvas.remove(); });
+
+  home.prepend(canvas); home.classList.add('on'); size(); new ResizeObserver(size).observe(home);
+  const begin = () => { say('PRESS THE', 'ORANGE BUTTON'); fill('PORTFOLIO', $('#prizes').dataset.first.split(' ')); };
+  begin(); document.fonts.ready.then(() => { if (now < 0) begin(); });
+  window.Claw = { pick: pickNext };
+})();

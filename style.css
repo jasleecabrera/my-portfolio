@@ -43,22 +43,17 @@ html.locked { overflow: hidden; }
 .dots a::before { content: ""; width: 14px; height: 2px; background: #fff; opacity: .55; transition: width .3s; }
 .dots a:is(:hover, :focus-visible, .on) { color: #fff; } .dots a.on::before { width: 34px; opacity: 1; }
 
-/* ===== Home ===== */
-.home { position: relative; min-height: 100svh; display: grid; place-items: center; overflow: hidden; color: var(--navy); touch-action: pan-y; cursor: crosshair; user-select: none; -webkit-user-select: none;
-  background: linear-gradient(115deg, transparent 20%, rgba(21, 87, 255, .07) 32%, transparent 44%, rgba(21, 87, 255, .08) 62%, transparent 76%), repeating-linear-gradient(var(--line) 0 1px, transparent 1px 44px), repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 44px), #fff; }
-.title { text-align: center; pointer-events: none; padding-bottom: 5vh; position: relative; }
-.title h1 { font-weight: 400; } .title .word { padding: 0 .06em .1em; } .title .job { color: var(--soft); margin-top: 10px; }
-.ink { position: absolute; inset: 0; width: 100%; height: 100%; }
-.ink * { stroke: var(--blue); stroke-width: 2; fill: rgba(21, 87, 255, .1); } .ink path { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-.curve { position: absolute; left: 8%; top: 12%; width: 15vw; min-width: 120px; fill: none; stroke: var(--blue); stroke-width: 2.5; overflow: visible; } .curve circle { fill: #fff; } .curve .arm { stroke-width: 1.200; opacity: .55; }
-.frame { position: absolute; right: 9%; top: 11%; width: 13vw; min-width: 110px; aspect-ratio: 3 / 2; border: 1.5px solid var(--blue); background: rgba(21, 87, 255, .1); }
-.frame b, .frame i { position: absolute; background: var(--blue); color: #fff; font: 650 .8125rem/1 "Mona Sans", sans-serif; padding: 6px 10px; border-radius: 3px 99px 99px; } .frame b { left: 100%; top: 100%; } .frame i { left: 50%; bottom: calc(100% + 8px); translate: -50%; border-radius: 5px; white-space: nowrap; }
-.note { position: absolute; left: 10%; bottom: 10%; display: flex; gap: 12px; align-items: start; text-decoration: none; cursor: pointer; font-size: .9375rem; color: var(--ink); }
-.note > span { background: #fff; border-radius: 4px 16px 16px; padding: 10px 16px; box-shadow: 0 8px 28px -8px rgba(7, 19, 64, .3); }
-.face { flex: none; width: 38px; height: 38px; border-radius: 50% 50% 50% 4px; background: var(--blue); color: #fff; display: grid; place-items: center; }
-.kit { position: absolute; left: 50%; bottom: 28px; translate: -50%; display: flex; gap: 4px; padding: 6px; border-radius: 14px; background: var(--navy); color: #fff; }
-.kit button { width: 44px; height: 40px; border-radius: 9px; display: grid; place-items: center; } .kit button:hover { background: #22337A; } .kit [aria-pressed="true"] { background: var(--blue) !important; }
-.kit svg { width: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* ===== Home: the claw machine ===== */
+.home { position: relative; height: 100svh; min-height: 540px; overflow: clip; color: var(--navy); touch-action: pan-y; user-select: none; -webkit-user-select: none; background: linear-gradient(#D9D6FF, #EDE9FF 55%, #C9CEFF); }
+.home::before { content: "portfolio"; position: absolute; left: 50%; top: -.16em; translate: -50% 0; font-weight: 900; font-stretch: 90%; font-size: 31vw; line-height: 1; letter-spacing: -.05em; color: #fff; opacity: .5; }
+.home::after { content: ""; position: absolute; right: 0; bottom: 0; width: 42%; height: 75%; background: radial-gradient(circle, var(--blue) 32%, transparent 35%) 0 0 / 11px 11px; opacity: .4; -webkit-mask: linear-gradient(to top left, #000, transparent 55%); mask: linear-gradient(to top left, #000, transparent 55%); pointer-events: none; }
+#gl { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.home h1 { position: relative; z-index: 1; text-align: center; padding-top: 6vh; } .home.on h1 { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.box { position: absolute; z-index: 2; background: #fff; border: 2px solid var(--navy); padding: 14px 20px 16px; } .box .by { font-size: clamp(1.375rem, 2vw, 1.875rem); }
+.who { left: max(3.500vw, 128px); top: 50%; } .what { right: 3.500vw; top: 56%; width: 250px; font-weight: 650; } .what .pill { margin-top: 12px; background: var(--blue); color: #fff; border-color: var(--blue); padding: 9px 18px; } .what .pill:hover { background: var(--navy); border-color: var(--navy); }
+.hot { position: absolute; z-index: 3; width: 88px; height: 88px; margin: -44px; border-radius: 50%; } #stick { cursor: ew-resize; touch-action: none; } .home:not(.on) .hot { display: none; }
+#prizes { position: absolute; z-index: 2; left: 50%; bottom: 12%; translate: -50%; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; } .home.on #prizes { clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; } .home:not(.on) .what { display: none; }
+#prizes a { font-weight: 650; padding: 8px 16px; background: #fff; border: 2px solid var(--navy); text-decoration: none; }
 
 /* ===== About, experience ===== */
 .about { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(36px, 6vw, 88px); align-items: center; padding-block: clamp(80px, 11vw, 160px) 72px; }
@@ -131,7 +126,8 @@ dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; border
   .work li a { padding: 26px 20px; gap: 26px; grid-template-columns: minmax(0, 1fr); justify-items: center; } .sleeve { margin: 0 40px 0 0; }
   .formats { grid-template: auto auto / 1fr 1fr; } .formats .shot:last-child { grid-column: 1 / -1; height: 300px; } .pages { grid-template-columns: 1fr 1fr; }
   .stats { grid-template-columns: repeat(3, 1fr); } .stats div:first-child { grid-column: 1 / -1; } .row .shot { height: 240px; } .case { border-radius: 22px; }
-  .curve { left: 6%; top: 10%; } .frame { right: 12%; top: 14%; } .title { padding-bottom: 12vh; } .note { left: 20px; bottom: 104px; }
+  .who { left: 16px; top: 14px; } .home .box { padding: 9px 14px 11px; } .what { right: 16px; top: auto; bottom: 25%; width: auto; max-width: 62vw; font-size: .9375rem; }
+  .home .what:has(#go:not([hidden])) { padding: 0; border: 0; background: none; bottom: 24%; right: 50%; translate: 50%; } .what:has(#go:not([hidden])) #prize { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; } .what .pill { margin: 0; white-space: nowrap; }
   .band { rotate: 4deg; } .band.two { rotate: -4deg; }
 }
 @media (max-width: 480px) { dialog p { width: 100%; } dialog .pill { flex: 1; padding-inline: 8px; } }
