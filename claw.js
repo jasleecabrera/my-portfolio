@@ -111,7 +111,36 @@
   for (const a of [-1, 1]) for (const b of [-1, 1]) add(deskG, new T.SphereGeometry(.075, 16, 12), chrome, a * 2.48, b * .55, .5);
   add(deskG, slab(2.1, 1, .08, .12), dark, 0, 0, .52);
   const screen = art(560, 260, () => {}); face(deskG, 1.98, .9, screen, 0, 0, .62);
-  const say = (a, b) => { screen.paint(x => { x.fillStyle = '#081048'; x.fillRect(0, 0, 560, 260); label(x, a, 54, 280, 82, '#7CC8FF', 520); label(x, b, 66, 280, 162, '#fff', 520); for (let i = 0; i < 10; i++) { x.fillStyle = i % 3 ? '#3A78F5' : C.yellow; x.fillRect(82 + i * 40, 212, 28, 16); } }); wake(); };
+  /* The little screen. 'idle': letters hop in a wave. 'spin': names roll past like a slot machine. 'win': the name drops in with confetti. */
+  let show = { a: '', b: '', mode: 'idle', t: 0, due: 0 };
+  const NAMES = [...document.querySelectorAll('#prizes li')].map(li => li.dataset.name.toUpperCase());
+  const BITS = Array.from({ length: 26 }, (_, i) => { const a = i * 2.4, v = 190 + i * 53 % 230; return [Math.cos(a) * v * 1.25, Math.sin(a) * v - 150, ['#FFC93C', '#7CC8FF', '#FFFFFF', '#FF6B57', '#5CCB55'][i % 5], 8 + i % 3 * 4]; });
+  const spell = (x, s, px, cy, color, move) => { /* one letter at a time; move(i) gives [height, opacity] */
+    x.fillStyle = color; x.textBaseline = 'middle'; x.textAlign = 'left'; x.font = `800 ${px}px ${FONT}`; let w = x.measureText(s).width; if (w > 510) { x.font = `800 ${px * 510 / w}px ${FONT}`; w = 510; }
+    for (let i = 0; i < s.length; i++) { const [y, o] = move(i); x.globalAlpha = o; x.fillText(s[i], 280 - w / 2 + x.measureText(s.slice(0, i + 1)).width - x.measureText(s[i]).width, cy + y); } x.globalAlpha = 1;
+  };
+  const draw = () => screen.paint(x => {
+    const { a, b, mode, t } = show, still = () => [0, 1], win = mode === 'win' && !calm;
+    x.globalAlpha = 1; x.fillStyle = win && t < .16 ? '#2F6BF0' : '#081048'; x.fillRect(0, 0, 560, 260);
+    if (win && t < 1.5) for (const [vx, vy, c, r] of BITS) { x.globalAlpha = clamp(1.5 - t, 0, 1); x.fillStyle = c; x.fillRect(280 + vx * t - r / 2, 150 + vy * t + 330 * t * t - r / 2, r, r); }
+    if (mode === 'spin' && !calm) {
+      spell(x, a, 54, 72, '#7CC8FF', i => [Math.sin(t * 12 - i * .8) * 5, 1]);
+      x.save(); x.beginPath(); x.rect(20, 112, 520, 88); x.clip(); const p = t * 8, n = Math.floor(p), f = p - n;
+      for (const j of [0, 1]) spell(x, NAMES[(n + j) % NAMES.length], 66, 162 + (f - j) * 88, '#fff', still);
+      x.restore();
+    } else {
+      const ping = win && t > 1.1 ? Math.abs(Math.sin((t - 1.1) * 3.2)) * 9 : 0;
+      spell(x, a, 54, 82, '#7CC8FF', i => win ? [-ping, clamp((t - .5) * 4, 0, 1)] : calm ? [0, 1] : [0, clamp(t * 5, 0, 1)]);
+      spell(x, b, 66, 162, '#fff', i => {
+        if (calm) return [0, 1];
+        if (win) { const k = clamp((t - i * .05) / .45, 0, 1), e = 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2; return [(e - 1) * 90, clamp(k * 4, 0, 1)]; }
+        const hop = t % 2.6 - .5 - i * .07; return [hop > 0 && hop < .36 ? -Math.sin(hop / .36 * Math.PI) * 17 : 0, clamp(t * 5 - i * .15, 0, 1)];
+      });
+    }
+    const beat = Math.floor(t * (mode === 'spin' ? 18 : mode === 'win' ? 4 : 6));
+    for (let i = 0; i < 10; i++) { const on = calm ? i % 3 === 0 : mode === 'win' ? (i + beat) % 2 === 0 : (i - beat % 5 + 5) % 5 === 0; x.fillStyle = on ? C.yellow : '#3A78F5'; x.fillRect(82 + i * 40, 212, 28, 16); }
+  });
+  const say = (a, b, mode = 'idle') => { show = { a, b, mode, t: 0, due: 0 }; draw(); wake(); };
   const stick = new T.Group(); stick.position.set(-1.8, 0, .5); deskG.add(stick);
   add(deskG, new T.CylinderGeometry(.5, .56, .16, 36), chrome, -1.8, 0, .52).rotation.x = Math.PI / 2;
   add(stick, new T.CylinderGeometry(.1, .1, .8, 16), steel, 0, 0, .4).rotation.x = Math.PI / 2; add(stick, new T.SphereGeometry(.38, 32, 24), gloss('#58C24E'), 0, 0, 1);
@@ -243,11 +272,11 @@
   async function pickNext(i) {
     if (busy) return;
     busy = true; now = i ?? (now + 1) % prizes.length; press = 1; const p = prizes[now], deep = rest() + 3.2;
-    grab.disabled = true; go.hidden = true; info.textContent = 'Picking…'; say('PICKING', '. . .');
+    grab.disabled = true; go.hidden = true; info.textContent = 'Picking…'; say('PICKING', '. . .', 'spin');
     const from = lift; await run(1050, t => { lift = mix(from, 1, ease(t)); }); held = true; fill(p.name, p.images);
     if (!open) await run(260, t => { open = t; }); await run(300, t => { open = 1 - t; });
     await run(1250, t => { lift = 1 - ease(t); vs += (t > .5 ? 1 : 0) * .002; });
-    say('TAP THE BALL', p.name.toUpperCase()); info.textContent = 'You got: ' + p.name; go.setAttribute('aria-label', 'See the ' + p.name.toLowerCase()); go.href = p.link.getAttribute('href'); go.hidden = false;
+    say('TAP THE BALL', p.name.toUpperCase(), 'win'); info.textContent = 'You got: ' + p.name; go.setAttribute('aria-label', 'See the ' + p.name.toLowerCase()); go.href = p.link.getAttribute('href'); go.hidden = false;
     busy = false; grab.disabled = false;
   }
   grab.addEventListener('click', () => pickNext());
@@ -294,6 +323,7 @@
     arms.forEach(a => { a.rotation.z = open * .34 - .06; });
     stick.rotation.y = mix(stick.rotation.y, lean * .5, .25); press = Math.max(0, press - dt * 2.5); knob.position.z = .7 - Math.sin(press * Math.PI) * .14;
     if (quiet < 50) step(dt);
+    show.t += ms > 200 ? .033 : ms / 1000; if (!calm && show.t >= show.due) { show.due = show.t + .04; draw(); } /* 25 times a second is plenty */
     cam.position.set(mix(cam.position.x, calm ? 0 : mouse.x * .7, .06), 7.3, DIST); cam.lookAt(0, 5.85, 0); cam.updateMatrixWorld();
     ren.render(scene, cam); pin(stickB, stick, .6); pin(grab, knob, 0); if (!go.hidden) { pin(go, box, 0); go.style.setProperty('--d', R * 2 * unit * H / VIEW + 'px'); }
     const still = calm && !tween && quiet >= 50 && Math.abs(vx) < .01 && Math.abs(vs) < .01 && !lean;
