@@ -107,7 +107,7 @@
   }
 
   /* ---------- The capsule: a round prize, clear on top ---------- */
-  const box = new T.Group(), R = 2.1, SMALL = .46; /* its size among the other balls */ box.position.y = -2.85; claw.add(box);
+  const box = new T.Group(), R = 2.1, SMALL = .45; /* its size next to the claw, about the same as the other balls */ box.position.y = -2.85; claw.add(box);
   const glass = new T.MeshPhysicalMaterial({ color: '#E3F3FF', transparent: true, opacity: .2, roughness: .04, clearcoat: 1, depthWrite: false, side: T.DoubleSide });
   const split = Math.PI * .6, ry = R * Math.cos(split), rr = R * Math.sin(split);
   add(box, new T.SphereGeometry(R, 56, 36, 0, Math.PI * 2, 0, split), glass, 0, 0, 0, false).renderOrder = 5;
@@ -146,7 +146,26 @@
 
   /* ---------- The cabinet: a solid front, glass walls, and the console on it ---------- */
   const cab = new T.Group(); scene.add(cab);
-  add(cab, new T.BoxGeometry(60, 6, .5), gloss('#063FBE', { envMapIntensity: .55 }), 0, LIP - 3.1, 2.45);
+  const front = add(cab, new T.BoxGeometry(1, 1, 1), gloss('#063FBE', { envMapIntensity: .55 }), 0, LIP - 3.1, 2.2);
+  /* The prize box: a white hole in the front with a clear flap. The chute above it, among the balls, leads there. */
+  const BIN = { w: 2.5, h: 1.95 }, bin = new T.Group(), flap = new T.Group(), chute = new T.Group(); scene.add(bin, chute); let shake = 0, shakeV = 0;
+  {
+    const pearl = gloss('#F4F8FF', { emissive: '#BFD9FF', emissiveIntensity: .2 }), edge = gloss('#1F7DFA', { envMapIntensity: .6 });
+    add(bin, slab(BIN.w + .24, BIN.h + .24, 1.75, .4, .001, .12), pearl, 0, 0, -.9); add(bin, slab(BIN.w + .2, BIN.h + .2, .1, .4, .001), gloss('#5FA8F5'), 0, 0, -1.8);
+    bin.tag = face(bin, 1.7, 1.28, art(400, 300, x => { label(x, 'PRIZE', 96, 200, 90, '#fff', 380); x.strokeStyle = C.yellow; x.lineWidth = 22; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(140, 180); x.lineTo(200, 236); x.lineTo(260, 180); x.stroke(); }), 0, -.28, -1.72);
+    add(bin, slab(BIN.w + .44, BIN.h + .44, .16, .46, .05, .2), edge, 0, 0, .06); 
+    for (const a of [-1, 1]) for (const b of [-1, 1]) add(bin, new T.SphereGeometry(.05, 14, 10), chrome, a * (BIN.w / 2 + .06), b * (BIN.h / 2 + .06), .2);
+    flap.position.set(0, BIN.h / 2 - .04, -.04); bin.add(flap); add(flap, slab(BIN.w - .1, BIN.h - .1, .03, .26, .01), new T.MeshPhysicalMaterial({ color: '#CFEBFF', transparent: true, opacity: .07, roughness: .5, specularIntensity: .3, depthWrite: false }), 0, -BIN.h / 2 + .04, 0, false).renderOrder = 6;
+    const pipe = add(chute, slab(2.5, 2.4, 2, .4, .02, .16), gloss('#2F86F6', { envMapIntensity: .7 }), 0, 1, 0); pipe.rotation.x = -Math.PI / 2;
+    const rim = add(chute, slab(2.66, 2.56, .16, .46, .06, .28), gloss('#F4F8FF'), 0, 2.05, 0); rim.rotation.x = -Math.PI / 2; add(chute, new T.BoxGeometry(2.1, .1, 2), dark, 0, 1.2, 0);
+    face(chute, 1.7, .85, art(400, 200, x => { label(x, 'DROP', 92, 200, 74, '#fff', 360); x.strokeStyle = C.yellow; x.lineWidth = 20; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(150, 138); x.lineTo(200, 178); x.lineTo(250, 138); x.stroke(); }), 0, 1.15, 1.24);
+  }
+  function carve() { /* cut the hole for the prize box where the layout puts it */
+    const k = bin.scale.x, w = BIN.w * k / 2, h = BIN.h * k / 2, r = .32 * k, X = bin.position.x, Y = bin.position.y - front.position.y, s = new T.Shape(), p = new T.Path();
+    s.moveTo(-30, -5); s.lineTo(30, -5); s.lineTo(30, 3); s.lineTo(-30, 3);
+    p.moveTo(X - w + r, Y - h); p.lineTo(X + w - r, Y - h); p.quadraticCurveTo(X + w, Y - h, X + w, Y - h + r); p.lineTo(X + w, Y + h - r); p.quadraticCurveTo(X + w, Y + h, X + w - r, Y + h); p.lineTo(X - w + r, Y + h); p.quadraticCurveTo(X - w, Y + h, X - w, Y + h - r); p.lineTo(X - w, Y - h + r); p.quadraticCurveTo(X - w, Y - h, X - w + r, Y - h);
+    s.holes.push(p); front.geometry.dispose(); front.geometry = new T.ExtrudeGeometry(s, { depth: .5, bevelEnabled: false });
+  }
   add(cab, slab(60, .34, .62, .16, .05), gloss('#0F5BE0', { envMapIntensity: .7 }), 0, LIP - .1, 2.45);
   add(cab, new T.BoxGeometry(60, .3, 6), gloss('#1B49C9'), 0, FLOOR - .15, -.6); add(cab, slab(60, .5, .2, .1, .04), gloss('#4C9BF0'), 0, FLOOR + .2, -3.2);
   const wall = new T.MeshPhysicalMaterial({ color: '#D8F1FF', transparent: true, opacity: .3, roughness: .04, clearcoat: 1, depthWrite: false }), posts = [];
@@ -270,10 +289,11 @@
   }
   /* Balls rest against the cat instead of sinking into it */
   function shove(b) {
+    { const dx = b.x - chute.position.x, r = 1.3 * unit + b.r; if (Math.abs(dx) < r) { const k = dx < 0 && half + chute.position.x > 2.6 * unit ? -1 : 1; b.x = chute.position.x + k * r; if (b.vx * k < 0) b.vx *= -.2; } }
     for (const [cy, cr] of [[1.05, 1.12], [2.72, 1.12]]) { const dx = b.x - cat.position.x, dy = b.y + FLOOR - cat.position.y - cy * catSize, dz = b.z - cat.position.z, r = b.r + cr * catSize, d = Math.hypot(dx, dy, dz); if (d < r && d > .01) { const o = r - d; b.x += dx / d * o; b.y += dy / d * o; b.z += dz / d * o; const v = (b.vx * dx + b.vy * dy + b.vz * dz) / d; if (v < 0) { b.vx -= dx / d * v; b.vy -= dy / d * v; b.vz -= dz / d * v; } } }
   }
   function live(dt) {
-    const near = busy && Math.abs(claw.position.x - cat.position.x) < 2.4 * unit + 1.3 * catSize || held && Math.abs(claw.position.x - cat.position.x) < 1.5 * unit + .4 * catSize;
+    const near = busy && Math.abs(claw.position.x - cat.position.x) < 2.4 * unit + 1.3 * catSize ;
     const d = duck; duck = calm ? +near : mix(duck, +near, Math.min(1, dt * 7)); hopV += (-hop * 130 - hopV * 9) * dt; hop += hopV * dt; if (Math.abs(duck - d) > .004) quiet = 0;
     cat.position.y = FLOOR - duck * 2.1 * catSize + Math.max(0, hop) * catSize; cat.scale.set(catSize * (1 - hop * .12), catSize * (1 + hop * .16), catSize * (1 - hop * .12));
     wave = Math.max(0, wave - dt); catPaw.rotation.x = -Math.min(1, wave * 3) * 1.1; catPaw.rotation.z = wave ? Math.sin(wave * 13) * .3 * Math.min(1, wave * 3) : 0;
@@ -343,24 +363,28 @@
     if (spent / frames > 30 && level < 2) { level++; if (level === 2) sun.castShadow = false; size(); }
     frames = spent = 0;
   }
-  let W = 1, H = 1;
+  let W = 1, H = 1, sink = 0;
   function size() {
     const w = home.clientWidth, h = home.clientHeight; if (!w || !h) return;
     W = w; H = h; ren.setPixelRatio(Math.min(devicePixelRatio || 1, [1.75, 1.2, .8][level])); ren.setSize(W, H);
     cam.aspect = W / H; cam.updateProjectionMatrix();
     const was = half; half = VIEW / 2 * cam.aspect; unit = clamp(half / 5.2, .5, 1);
+    const below = half < 7.6; if (below) unit = Math.min(unit, .64); /* narrow screens: the prize box goes under the console */
+    const ds = below ? clamp(half / 3.5, .62, .85) : 1, bk = below ? unit * 1.15 : .95, by = below ? 1.75 - .8 * ds - (BIN.h / 2 + .22) * bk : 1.86;
+    sink = below ? .6 - (by - (BIN.h / 2 + .5) * bk) : 0; bin.scale.setScalar(bk); bin.position.set(below ? 0 : -clamp((2.9 + .8875 * half) / 2, 4.6, 6.4), by, 2.7); carve();
+    chute.scale.setScalar(unit); chute.position.set(bin.position.x * 1.06, FLOOR, .55); if (below || half + chute.position.x < 3.45) chute.position.x = 1.35 * unit - half + (below ? .14 : 0); if (below) chute.position.y += .5;
     /* As wide as the flat one in style.css (.home h1), seen from the camera */
-    const deepView = VIEW * (DIST - WORD_Z) / DIST, wide = Math.min(W * .86, H * 1.46), top = W < H ? W < 600 ? .09 : .05 : .062;
-    word.scale.setScalar(wide / H * deepView / LETTERS.width); wordY = 5.65 + (.5 - top - wide * LETTERS.height / LETTERS.width / H / 2) * deepView; word.position.set(0, wordY, WORD_Z); word.rotation.x = -.06; /* square to the camera, so every letter is level */
-    claw.scale.setScalar(unit); deskG.scale.setScalar(clamp(half / 3.5, .62, 1)); posts.forEach(([k, m]) => { m.position.x = k * (m.position.z < 0 ? half * 1.08 : half * (half > 5 ? .9 : .97) - .2); m.visible = half > 5 || m.position.z > 0 && m.material === wall; });
+    const deepView = VIEW * (DIST - WORD_Z) / DIST, wide = Math.min(W * .86, H * 1.46), top = W < H ? W < 600 ? .06 : .05 : .062;
+    word.scale.setScalar(wide / H * deepView / LETTERS.width); wordY = 5.65 - sink + (.5 - top - wide * LETTERS.height / LETTERS.width / H / 2) * deepView; word.position.set(0, wordY, WORD_Z); word.rotation.x = -.06; /* square to the camera, so every letter is level */
+    claw.scale.setScalar(unit); deskG.scale.setScalar(ds); posts.forEach(([k, m]) => { m.position.x = k * (m.position.z < 0 ? half * 1.08 : half * (half > 5 ? .9 : .97) - .2); m.visible = half > 5 || m.position.z > 0 && m.material === wall; });
     catSize = mix(.7, 1.06, clamp((unit - .5) * 2, 0, 1)); cat.position.set(half * .62, FLOOR, .75); cat.scale.setScalar(catSize); cat.rotation.y = -.16;
     if (Math.abs(was - half) > .2 || !balls.length) { goal = clamp(goal, -reach(), reach()); pour(); quiet = 0; }
     wake();
   }
-  const reach = () => Math.max(.3, half - 2.6 * unit), rest = () => 6 + 3.05 * unit;
+  const reach = () => Math.max(.3, half - 2.6 * unit), rest = () => Math.min(6 + 3.05 * unit, 11.77 - sink - 2.72 * unit);
 
   /* ---------- Playing ---------- */
-  let goal = 0, lean = 0, x = 0, vx = 0, swing = .1, vs = 0, lift = .1, open = 1, twist = 0, was = .1, press = 0, grow = 1, now = -1, clock = 0, tail = Promise.resolve();
+  let goal = 0, lean = 0, x = 0, vx = 0, swing = .1, vs = 0, lift = .1, open = 1, inBin = false, fall = { x: 0, y: 0, z: 0, roll: 0, k: 0 }, was = .1, press = 0, grow = SMALL, now = -1, clock = 0, tail = Promise.resolve();
   const info = $('#prize'), go = $('#go'), grab = $('#grab'), stickB = $('#stick');
   let tween = null;
   const run = (ms, fn) => new Promise(ok => { tween = { ms: calm ? 1 : ms, t: 0, fn, ok }; wake(); });
@@ -369,14 +393,21 @@
     if (busy) return;
     busy = true; now = i ?? (now + 1) % prizes.length; press = 1; const p = prizes[now];
     grab.disabled = true; go.hidden = true; info.textContent = 'Picking…'; say('PICKING', '. . .', 'spin');
-    if (held) await run(280, t => { grow = mix(1, SMALL, ease(t)); }); /* the ball shrinks back to the size of the others */
-    const from = lift, had = held; await run(1150, t => { const turn = ease(Math.min(1, t / .6)); lift = mix(from, 1, ease(t)); twist = turn * Math.PI * 2; if (!had) open = 1 - Math.sin(turn * Math.PI) * .7; }); twist = 0;
-    if (had) await run(300, t => { open = t; grow = mix(SMALL, .12, t); }); /* put it back in the pile */
+    if (inBin) { await run(240, t => { fall.k = 1 - t; }); inBin = false; } /* the last prize has been taken */
+    const slide = async (to, ms) => { const a = goal; if (Math.abs(to - a) > .02) await run(ms, t => { goal = mix(a, to, ease(t)); }); }, home = goal;
+    await slide(clamp(goal, Math.min(chute.position.x + 4.5 * unit, reach()), reach()), 350);
+    await run(1050, t => { lift = ease(t); });
     fill(p.name, p.images); held = true;
-    await run(480, t => { grow = mix(.12, SMALL, Math.min(1, t * 1.6)); open = 1 - (1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2); }); open = 0;
-    await run(1050, t => { lift = 1 - ease(t); vs += (t > .5 ? 1 : 0) * .002; });
-    const grown = run(520, t => { grow = mix(SMALL, 1, 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2); }); /* and grows to show what is inside */
-    say('TAP THE BALL', p.name.toUpperCase(), 'win'); info.textContent = 'You got: ' + p.name; go.setAttribute('aria-label', 'See the ' + p.name.toLowerCase()); go.href = p.link.getAttribute('href'); hopV = 9; await grown; go.hidden = false;
+    await run(420, t => { grow = SMALL * mix(.4, 1, Math.min(1, t * 1.6)); open = 1 - (1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2); }); open = 0;
+    await run(1050, t => { lift = 1 - ease(t); });
+    await slide(chute.position.x, 700 + Math.abs(goal - chute.position.x) * 90); await run(380, () => {});
+    /* let go: down the chute, then out into the prize box */
+    const r = R * SMALL * unit, y0 = claw.position.y - 2.55 * unit, y1 = FLOOR + .3 * unit, x0 = x; held = false; inBin = true; scene.add(box);
+    await run(430, t => { open = Math.min(1, t * 2.2); fall = { x: mix(x0, chute.position.x, t), y: mix(y0, y1, t * t), z: mix(0, .55, t), roll: t * .5, k: 1 }; }); open = 1;
+    const by = bin.position.y - BIN.h / 2 * bin.scale.x + r + .01, bz = 2.7 - .72 * bin.scale.x, bx = bin.position.x * 1.035, top = BIN.h * bin.scale.x;
+    let hit = false; await run(900, t => { const h = t < .36 ? 1 - (t / .36) ** 2 : t < .72 ? .26 * (1 - ((t - .54) / .18) ** 2) : .06 * (1 - ((t - .86) / .14) ** 2); if (t > .34 && !hit) { hit = true; shakeV = 9; } fall = { x: bx - .34 * bin.scale.x * (1 - ease(t)), y: by + Math.max(0, h) * top, z: bz, roll: .55 * (1 - ease(t)), k: 1 }; });
+    say('TAP THE BALL', p.name.toUpperCase(), 'win'); info.textContent = 'You got: ' + p.name; go.setAttribute('aria-label', 'See the ' + p.name.toLowerCase()); go.href = p.link.getAttribute('href'); go.hidden = false; hopV = 9;
+    await slide(home, 700 + Math.abs(goal - home) * 80);
     busy = false; grab.disabled = false;
   }
   grab.addEventListener('click', () => pickNext());
@@ -391,7 +422,7 @@
   /* The cursor nudges the balls and the letters, and a click on the case opens it */
   const ray = new T.Raycaster(), at = new T.Vector2(), mouse = { x: 0, y: 0 }, spot = new T.Vector3(); let lastX = 0, lastY = 0;
   const aim = e => { const r = home.getBoundingClientRect(); at.set((e.clientX - r.left) / W * 2 - 1, 1 - (e.clientY - r.top) / H * 2); ray.setFromCamera(at, cam); };
-  const onCase = () => ray.intersectObject(held ? box : claw, true).length > 0;
+  const onCase = () => ray.intersectObject(claw, true).length > 0, onPrize = () => inBin && !busy && ray.intersectObjects([box, bin], true).length > 0;
   const onCat = () => { const c = ray.intersectObject(cat, true)[0]; if (!c) return false; const b = ray.intersectObjects(balls.map(b => b.m))[0]; return !b || c.distance < b.distance; };
   home.addEventListener('pointermove', e => {
     aim(e); if (e.pointerType !== 'touch') { mouse.x = at.x; mouse.y = at.y; }
@@ -400,13 +431,14 @@
     if (spot.y < FLOOR + 3.6 && e.target === home) balls.forEach(b => { if (Math.hypot(b.x - spot.x, b.y + FLOOR - spot.y) < b.r + .35) { b.vx += mx * .5; b.vy += Math.abs(mx) * .25 + Math.max(0, my) * .5; b.vz -= .8; quiet = 0; } });
     const k2 = (WORD_Z - o.z) / d.z, wx = o.x + d.x * k2, wy = o.y + d.y * k2, size = word.scale.x;
     letters.forEach(l => { const near = e.target === home && Math.abs(l.m.position.x * size - wx) < l.w * size && Math.abs(wy - wordY) < .45 * size; if (near && !l.hot) l.v += 7; l.hot = near; });
-    home.style.cursor = e.target === home && (onCase() || onCat()) ? 'pointer' : ''; wake();
+    home.style.cursor = e.target === home && (onPrize() || onCase() || onCat()) ? 'pointer' : ''; wake();
   });
   home.addEventListener('pointerleave', () => { mouse.x = mouse.y = 0; });
   home.addEventListener('click', e => {
     if (e.target !== home) return;
     aim(e);
-    if (onCase()) { if (held && !busy) go.click(); else pickNext(); return; }
+    if (onPrize()) { go.click(); return; }
+    if (onCase()) { pickNext(); return; }
     if (onCat()) { pet(); return; }
     const hit = ray.intersectObjects(balls.map(b => b.m))[0], b = hit && balls.find(b => { for (let o = hit.object; o; o = o.parent) if (o === b.m) return true; });
     if (b) { b.vy += 9; b.vx += (rnd() - .5) * 5; quiet = 0; }
@@ -423,16 +455,19 @@
     const ax = (goal - x) * 26 - vx * 8; vx += ax * dt; x += vx * dt;
     vs += ((-swing + .09 - vx * .035) * 24 - vs * 2.4) * dt; swing += vs * dt;
     claw.position.set(x, rest() - lift * (rest() - FLOOR - 3.7 * unit), 0);
-    claw.rotation.z = calm ? 0 : swing * .25 - .02; box.rotation.z = -.09 - swing * .5 + (calm ? 0 : Math.sin(clock * 1.1) * .018); box.rotation.y = (calm ? 0 : mouse.x * .3) - .12 + twist; box.visible = held; box.scale.setScalar(grow); box.position.y = mix(-2.55, -2.85, clamp((grow - SMALL) / (1 - SMALL), 0, 1));
-    head.rotation.y = twist; { const shut = held ? Math.min(.2, (grow - SMALL) / (1 - SMALL) - 1) : -1; pose(mix(Math.max(-1, shut), 1, open) + (calm || busy || held ? 0 : Math.sin(clock * 1.7) * .06)); } cable.scale.y = Math.max(.2, (16 - claw.position.y) / unit - 2.62) / COIL;
+    claw.rotation.z = calm ? 0 : swing * .25 - .02; box.visible = held || inBin && fall.k > .01; bin.tag.visible = !inBin; box.rotation.y = (calm ? 0 : mouse.x * .3) - (inBin ? 0 : .12);
+    if (held) { if (box.parent !== claw) claw.add(box); box.position.set(0, -2.55, 0); box.rotation.z = -.09 - swing * .5; box.scale.setScalar(grow); }
+    else if (inBin) { box.position.set(fall.x, fall.y, fall.z); box.rotation.z = fall.roll; box.scale.setScalar(Math.max(.001, SMALL * unit * fall.k)); }
+    shakeV += (-shake * 60 - shakeV * 4) * dt; shake += shakeV * dt; flap.rotation.x = -Math.max(0, shake) * .5;
+    pose(mix(-1, 1, open) + (calm || busy ? 0 : Math.sin(clock * 1.7) * .06)); cable.scale.y = Math.max(.2, (16 - claw.position.y) / unit - 2.62) / COIL;
     cog.rotation.z += (lift - was) * 14 + (calm ? 0 : dt * .5); was = lift;
     glow.emissive.set(show.mode === 'spin' ? '#FFC93C' : show.mode === 'win' ? '#7DF07A' : '#7CD0FF'); glow.emissiveIntensity = calm ? 1 : .85 + Math.sin(clock * (show.mode === 'spin' ? 14 : 3)) * .3;
     stick.rotation.y = mix(stick.rotation.y, lean * .5, .25); press = Math.max(0, press - dt * 2.5); knob.position.z = .7 - Math.sin(press * Math.PI) * .14;
     live(dt); if (quiet < 50) step(dt);
     letters.forEach((l, i) => { l.v += (-l.s * 90 - l.v * 7) * dt; l.s += l.v * dt; l.m.position.z = l.s * .14 + i % 2 * .004; l.m.position.y = l.s * .05; l.m.rotation.y = l.s * .5; });
     show.t += ms > 200 ? .033 : ms / 1000; if (!calm && show.t >= show.due) { show.due = show.t + .04; draw(); } /* 25 times a second is plenty */
-    cam.position.set(mix(cam.position.x, calm ? 0 : mouse.x * .7, .06), 7.3, DIST); cam.lookAt(0, 5.85, 0); cam.updateMatrixWorld();
-    ren.render(scene, cam); pin(stickB, stick, .6); pin(grab, knob, 0); if (!go.hidden) { pin(go, box, 0); go.style.setProperty('--d', R * 2 * unit * H / VIEW + 'px'); }
+    cam.position.set(mix(cam.position.x, calm ? 0 : mouse.x * .7, .06), 7.3 - sink, DIST); cam.lookAt(0, 5.85 - sink, 0); cam.updateMatrixWorld();
+    ren.render(scene, cam); pin(stickB, stick, .6); pin(grab, knob, 0); if (!go.hidden) { pin(go, box, 0); go.style.setProperty('--d', R * 2 * SMALL * unit * H / VIEW * 1.09 + 'px'); }
     const still = calm && !tween && quiet >= 50 && Math.abs(vx) < .01 && Math.abs(vs) < .01 && !lean;
     if (still) playing = false; else requestAnimationFrame(frame);
   }
