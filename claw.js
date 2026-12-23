@@ -57,6 +57,27 @@
     letters.push({ m, w: (b.max.x - b.min.x) / 2, v: 0, s: 0, hot: false });
   });
 
+  /* ---------- The backdrop ----------
+     Two banks of toy clouds behind the balls, and a few soft shapes floating around the word. The sun rays are in style.css (.home::before). */
+  const back = new T.Group(), puffs = [], floats = []; scene.add(back);
+  {
+    const ball = new T.SphereGeometry(1, 30, 20), tones = [gloss('#7CC6F8', { envMapIntensity: .6 }), gloss('#DDF1FF', { envMapIntensity: .7 })];
+    for (const layer of [0, 1]) for (let i = 0; i < 17; i++) {
+      const m = add(back, ball, tones[layer], 0, 0, 0, false), r = (layer ? 1.05 : 1.5) + Math.abs(Math.sin(i * 2.4 + layer)) * (layer ? .75 : 1.1); m.scale.setScalar(r);
+      puffs.push({ m, k: (i - 8) / 8, v: (layer ? -.05 : -.02) + Math.sin(i * 1.7 + layer * 2) * .02, z: layer ? -9.5 : -12, w: i + layer * 5 });
+    }
+    const tone = gloss('#5DBBF7', { envMapIntensity: .6 }), star = new T.Shape(), plus = new T.Shape();
+    for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + Math.PI / 2, d = i % 2 ? .42 : .9; star[i ? 'lineTo' : 'moveTo'](Math.cos(a) * d, Math.sin(a) * d); }
+    [[-.25, -.8], [.25, -.8], [.25, -.25], [.8, -.25], [.8, .25], [.25, .25], [.25, .8], [-.25, .8], [-.25, .25], [-.8, .25], [-.8, -.25], [-.25, -.25]].forEach(([a, b], i) => plus[i ? 'lineTo' : 'moveTo'](a, b));
+    const thick = sh => new T.ExtrudeGeometry(sh, { depth: .25, bevelEnabled: true, bevelSize: .12, bevelThickness: .12, bevelSegments: 5 }), wave = tube(Array.from({ length: 9 }, (_, i) => [(i - 4) * .4, i % 2 ? .3 : -.3, 0]), .17);
+    for (const [g, k, v, n] of [[new T.TorusGeometry(.62, .24, 18, 44), -.9, .34, 1.1], [thick(star), .93, .36, 1], [thick(plus), -.62, .14, .7], [wave, .74, .15, .9], [thick(star), -.96, .12, .55], [new T.TorusGeometry(.5, .2, 18, 40), .3, .115, .6]]) { const m = add(back, g, tone, 0, 0, 0, false); m.scale.setScalar(n); floats.push({ m, k, v }); }
+  }
+  function sky() { /* k: across the screen, v: up the screen */
+    const at = (z, v) => 5.65 - sink + v * VIEW * (DIST - z) / DIST;
+    for (const p of puffs) { p.x = p.k * half * (DIST - p.z) / DIST * 1.08; p.m.position.set(p.x, at(p.z, p.v), p.z); }
+    for (const p of floats) { p.y = at(-8.5, p.v); p.m.position.set(p.k * half * (DIST + 8.5) / DIST, p.y, -8.5); p.m.visible = half > 7.6 || Math.abs(p.k) > .7; }
+  }
+
   /* ---------- The claw ----------
      claw: everything that travels. head: the part that turns. Each arm has a shoulder, an elbow and a piston. */
   const claw = new T.Group(), head = new T.Group(), arms = []; scene.add(claw); claw.add(head);
@@ -397,7 +418,7 @@
     park = below ? -reach() : -half + 2.75 * unit; /* the claw waits over the chute, clear of the word */
     /* As wide as the flat one in style.css (.home h1), seen from the camera */
     const deepView = VIEW * (DIST - WORD_Z) / DIST, free = below ? 0 : (park + 2.9 * unit + half) / VIEW * H, wide = Math.min(below ? W * .86 : Math.max(W * .6, W - free * 2), H * 1.46), top = W < H ? W < 600 ? .06 : .05 : .062;
-    word.scale.setScalar(wide / H * deepView / LETTERS.width); wordY = 5.65 - sink + (.5 - top - wide * LETTERS.height / LETTERS.width / H / 2) * deepView; word.position.set(0, wordY, WORD_Z); hang = below ? 11.85 - sink - (top + wide * LETTERS.height / LETTERS.width / H) * VIEW - 2.95 * unit : 99; word.rotation.x = -.06; /* square to the camera, so every letter is level */
+    word.scale.setScalar(wide / H * deepView / LETTERS.width); wordY = 5.65 - sink + (.5 - top - wide * LETTERS.height / LETTERS.width / H / 2) * deepView; word.position.set(0, wordY, WORD_Z); sky(); hang = below ? 11.85 - sink - (top + wide * LETTERS.height / LETTERS.width / H) * VIEW - 2.95 * unit : 99; word.rotation.x = -.06; /* square to the camera, so every letter is level */
     claw.scale.setScalar(unit); deskG.scale.setScalar(ds); posts.forEach(([k, m]) => { m.position.x = k * (m.position.z < 0 ? half * 1.08 : half * (half > 5 ? .9 : .97) - .2); m.visible = half > 5 || m.position.z > 0 && m.material === wall; });
     catSize = mix(.7, 1.06, clamp((unit - .5) * 2, 0, 1)); cat.position.set(Math.min(half * .62, half - 1.62 * catSize), FLOOR, .75); cat.scale.setScalar(catSize); cat.rotation.y = -.16;
     if (Math.abs(was - half) > .2 || !balls.length) { if (!balls.length || goal === parked) x = goal = park; parked = park; goal = clamp(goal, -reach(), reach()); pour(); quiet = 0; }
@@ -504,6 +525,7 @@
     cog.rotation.z += (lift - was) * 14 + (calm ? 0 : dt * .5); was = lift;
     glow.emissive.set(show.mode === 'spin' ? '#FFC93C' : show.mode === 'win' ? '#7DF07A' : '#7CD0FF'); glow.emissiveIntensity = calm ? 1 : .85 + Math.sin(clock * (show.mode === 'spin' ? 14 : 3)) * .3;
     stick.rotation.y = mix(stick.rotation.y, lean * .5, .25); press = Math.max(0, press - dt * 2.5); knob.position.z = .7 - Math.sin(press * Math.PI) * .14;
+    if (!calm) { for (const p of puffs) p.m.position.x = p.x + Math.sin(clock * .25 + p.w) * .28; floats.forEach((p, i) => { p.m.position.y = p.y + Math.sin(clock * .6 + i * 1.9) * .22; p.m.rotation.z = Math.sin(clock * .35 + i) * .35; p.m.rotation.y = Math.sin(clock * .5 + i * 2) * .5; }); }
     live(dt); if (quiet < 50) step(dt);
     letters.forEach((l, i) => { l.v += (-l.s * 90 - l.v * 7) * dt; l.s += l.v * dt; l.m.position.z = l.s * .14 + i % 2 * .004; l.m.position.y = l.s * .05; l.m.rotation.y = l.s * .5; });
     show.t += ms > 200 ? .033 : ms / 1000; if (!calm && show.t >= show.due) { show.due = show.t + .04; draw(); } /* 25 times a second is plenty */
