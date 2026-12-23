@@ -30,7 +30,7 @@ section { padding: clamp(64px, 8vw, 112px) var(--edge); }
 .role { font-size: clamp(1.25rem, 2.2vw, 1.875rem); font-weight: 700; letter-spacing: -.02em; margin: 18px 0 20px; color: var(--blue); }
 .lead { font-size: 1.1875rem; color: var(--soft); max-width: 30em; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-.shots { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 3fr 2fr 1fr; height: min(calc(100svh - 68px), 760px); }
+.shots { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; grid-template-rows: 3fr 2fr 1fr; height: min(calc(100svh - 68px), 760px); }
 .shots img { width: 100%; height: 100%; object-fit: cover; }
 .shots img:nth-child(1) { grid-area: 1 / 1; } .shots img:nth-child(2) { grid-area: 1 / 2; }
 .shots img:nth-child(3) { grid-area: 2 / 1 / 4 / 2; } .shots img:nth-child(4) { grid-area: 2 / 2 / 4 / 3; }
@@ -50,7 +50,7 @@ section { padding: clamp(64px, 8vw, 112px) var(--edge); }
 .works button:hover b { color: var(--blue); }
 
 .about { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: clamp(32px, 7vw, 104px); align-items: center; border-top: 1px solid var(--line); }
-.photo { width: 100%; }
+.photo { width: 100%; height: auto; }
 .about h2 { margin-bottom: 24px; }
 .about p { margin-bottom: 16px; max-width: 38em; }
 .about dl { margin-top: 28px; }
