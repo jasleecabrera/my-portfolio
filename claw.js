@@ -44,7 +44,7 @@
 
   /* ---------- The word ----------
      Thick rounded letters in the same soft plastic as the balls. */
-  const word = new T.Group(), letters = [], WORD_Z = -3.4; let wordY = 9; scene.add(word);
+  const word = new T.Group(), letters = [], WORD_Z = -6.2; /* behind the reach of the back finger, so the claw never cuts into the letters */ let wordY = 9; scene.add(word);
   const pale = gloss('#DDE9FB', { envMapIntensity: .8, emissive: '#2F7FE0', emissiveIntensity: .13 }), deep = gloss('#0B57E6', { envMapIntensity: .6, specularIntensity: .3, clearcoat: .08 });
   /* Even out the outline points so the rounded edges stay clean on tight curves */
   const even = path => { const out = []; path.getPoints(40).forEach(q => { if (!out.length || out[out.length - 1].distanceTo(q) > .006) out.push(q); }); while (out.length > 3 && out[0].distanceTo(out[out.length - 1]) < .006) out.pop(); return out; };
@@ -149,7 +149,7 @@
 
   /* ---------- The cabinet: a solid front, glass walls, and the console on it ---------- */
   const cab = new T.Group(); scene.add(cab);
-  const front = add(cab, new T.BoxGeometry(1, 1, 1), gloss('#063FBE', { envMapIntensity: .55 }), 0, LIP - 3.1, 2.2);
+  const front = add(cab, new T.BoxGeometry(1, 1, 1), gloss('#063FBE', { envMapIntensity: .55 }), 0, LIP - 3.1, 2.58);
   /* The prize box: a white hole in the front with a clear flap. The chute above it, among the balls, leads there. */
   const BIN = { w: 2.5, h: 1.95 }, bin = new T.Group(), flap = new T.Group(), chute = new T.Group(); scene.add(bin, chute); let shake = 0, shakeV = 0;
   {
@@ -164,11 +164,19 @@
     const rim = add(chute, slab(2.66, 2.56, .16, .46, .06, .28), gloss('#F4F8FF'), 0, 2.05, 0); rim.rotation.x = -Math.PI / 2; add(chute, new T.BoxGeometry(2.1, .1, 2), dark, 0, 1.2, 0);
     face(chute, 1, .73, art(220, 160, arrow), 0, 1.3, 1.24);
   }
+  /* Off to the side the camera would show these at a slant. Leaning their depth toward the camera makes them look straight on. */
+  const tray = new T.Group(); tray.matrixAutoUpdate = bin.matrixAutoUpdate = chute.matrixAutoUpdate = false; scene.add(tray);
+  function square() {
+    const k = -bin.position.x / (DIST - bin.position.z);
+    bin.updateMatrix(); bin.matrix.elements[8] = k * bin.scale.x; tray.matrix.elements[8] = k; tray.matrix.elements[12] = -k * bin.position.z;
+    chute.updateMatrix(); chute.matrix.elements[8] = -chute.position.x / (DIST - chute.position.z) * chute.scale.x;
+    for (const g of [bin, tray, chute]) g.matrixWorldNeedsUpdate = true;
+  }
   function carve() { /* cut the hole for the prize box where the layout puts it */
     const k = bin.scale.x, w = BIN.w * k / 2, h = BIN.h * k / 2, r = .32 * k, X = bin.position.x, Y = bin.position.y - front.position.y, s = new T.Shape(), p = new T.Path();
     s.moveTo(-30, -5); s.lineTo(30, -5); s.lineTo(30, 3); s.lineTo(-30, 3);
     p.moveTo(X - w + r, Y - h); p.lineTo(X + w - r, Y - h); p.quadraticCurveTo(X + w, Y - h, X + w, Y - h + r); p.lineTo(X + w, Y + h - r); p.quadraticCurveTo(X + w, Y + h, X + w - r, Y + h); p.lineTo(X - w + r, Y + h); p.quadraticCurveTo(X - w, Y + h, X - w, Y + h - r); p.lineTo(X - w, Y - h + r); p.quadraticCurveTo(X - w, Y - h, X - w + r, Y - h);
-    s.holes.push(p); front.geometry.dispose(); front.geometry = new T.ExtrudeGeometry(s, { depth: .5, bevelEnabled: false });
+    s.holes.push(p); front.geometry.dispose(); front.geometry = new T.ExtrudeGeometry(s, { depth: .12, bevelEnabled: false });
   }
   add(cab, slab(60, .34, .62, .16, .05), gloss('#0F5BE0', { envMapIntensity: .7 }), 0, LIP - .1, 2.45);
   add(cab, new T.BoxGeometry(60, .3, 6), gloss('#1B49C9'), 0, FLOOR - .15, -.6); add(cab, slab(60, .5, .2, .1, .04), gloss('#4C9BF0'), 0, FLOOR + .2, -3.2);
@@ -383,12 +391,13 @@
     const was = half; half = VIEW / 2 * cam.aspect; unit = clamp(half / 5.2, .5, 1);
     const below = half < 7.6; unit = below ? Math.min(unit, .64) : clamp(half / 12, .8, 1); /* narrow screens: the prize box goes under the console */
     const ds = below ? clamp(half / 3.5, .62, .85) : 1, bk = below ? unit * 1.15 : .95, by = below ? 1.75 - .8 * ds - (BIN.h / 2 + .22) * bk : 1.86;
-    sink = below ? .6 - (by - (BIN.h / 2 + .5) * bk) : 0; bin.scale.setScalar(bk); bin.position.set(below ? 0 : -Math.max(4.6, half - 1.95 * unit - 1.25), by, 2.7); carve();
-    chute.scale.setScalar(unit); chute.position.set((below ? 1.35 : 1.95) * unit - half + .14, FLOOR + (below ? .5 : 0), .55); /* in the left corner, so all the balls are on one side */
-    park = below ? -reach() : -half + 3.55 * unit; /* the claw waits over the chute, clear of the word */
+    sink = below ? .6 - (by - (BIN.h / 2 + .5) * bk) : 0; bin.scale.setScalar(bk);
+    chute.scale.setScalar(unit); chute.position.set((below ? 1.35 * unit + .14 : 1.3 * unit + .85) - half, FLOOR + (below ? .5 : 0), .55); /* in the left corner, so all the balls are on one side */
+    bin.position.set(below ? 0 : chute.position.x * (DIST - 2.7) / (DIST - .55), by, 2.7); /* right under the chute, as the camera sees it */ carve(); square();
+    park = below ? -reach() : -half + 2.75 * unit; /* the claw waits over the chute, clear of the word */
     /* As wide as the flat one in style.css (.home h1), seen from the camera */
-    const deepView = VIEW * (DIST - WORD_Z) / DIST, free = below ? 0 : (park + 3.95 * unit + half) / VIEW * H, wide = Math.min(below ? W * .86 : W - free - W * .035, H * 1.46), top = W < H ? W < 600 ? .06 : .05 : .062;
-    word.scale.setScalar(wide / H * deepView / LETTERS.width); wordY = 5.65 - sink + (.5 - top - wide * LETTERS.height / LETTERS.width / H / 2) * deepView; word.position.set(below ? 0 : Math.max(0, free + wide / 2 - W / 2) / H * deepView, wordY, WORD_Z); hang = below ? 11.85 - sink - (top + wide * LETTERS.height / LETTERS.width / H) * VIEW - 2.95 * unit : 99; word.rotation.x = -.06; /* square to the camera, so every letter is level */
+    const deepView = VIEW * (DIST - WORD_Z) / DIST, free = below ? 0 : (park + 2.9 * unit + half) / VIEW * H, wide = Math.min(below ? W * .86 : Math.max(W * .6, W - free * 2), H * 1.46), top = W < H ? W < 600 ? .06 : .05 : .062;
+    word.scale.setScalar(wide / H * deepView / LETTERS.width); wordY = 5.65 - sink + (.5 - top - wide * LETTERS.height / LETTERS.width / H / 2) * deepView; word.position.set(0, wordY, WORD_Z); hang = below ? 11.85 - sink - (top + wide * LETTERS.height / LETTERS.width / H) * VIEW - 2.95 * unit : 99; word.rotation.x = -.06; /* square to the camera, so every letter is level */
     claw.scale.setScalar(unit); deskG.scale.setScalar(ds); posts.forEach(([k, m]) => { m.position.x = k * (m.position.z < 0 ? half * 1.08 : half * (half > 5 ? .9 : .97) - .2); m.visible = half > 5 || m.position.z > 0 && m.material === wall; });
     catSize = mix(.7, 1.06, clamp((unit - .5) * 2, 0, 1)); cat.position.set(Math.min(half * .62, half - 1.62 * catSize), FLOOR, .75); cat.scale.setScalar(catSize); cat.rotation.y = -.16;
     if (Math.abs(was - half) > .2 || !balls.length) { if (!balls.length || goal === parked) x = goal = park; parked = park; goal = clamp(goal, -reach(), reach()); pour(); quiet = 0; }
@@ -397,15 +406,16 @@
   const reach = () => Math.max(.3, half - 2.6 * unit), rest = () => Math.min(hang, 6 + 3.05 * unit, 11.77 - sink - 2.72 * unit);
 
   /* ---------- Playing ---------- */
-  let parked = 0, goal = 0, lean = 0, x = 0, vx = 0, swing = .1, vs = 0, lift = .1, open = 1, inBin = false, fall = { x: 0, y: 0, z: 0, roll: 0, k: 0 }, was = .1, press = 0, grow = SMALL, now = -1, clock = 0, tail = Promise.resolve();
+  const IDLE = .35; /* how far the fingers open while the claw waits */
+  let parked = 0, goal = 0, lean = 0, x = 0, vx = 0, swing = .1, vs = 0, lift = .1, open = IDLE, inBin = false, fall = { x: 0, y: 0, z: 0, roll: 0, k: 0 }, was = .1, press = 0, grow = SMALL, now = -1, clock = 0, tail = Promise.resolve();
   const info = $('#prize'), go = $('#go'), grab = $('#grab'), stickB = $('#stick');
   let tween = null;
   const run = (ms, fn) => new Promise(ok => { tween = { ms: calm ? 1 : ms, t: 0, fn, ok }; wake(); });
   const ease = t => t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
   function tumble(dt) {
     if (!fall.ok) return;
-    const f = fall, k = bin.scale.x, r = R * SMALL * unit, floor = bin.position.y - BIN.h / 2 * k + r + .01, X = bin.position.x * (bin.position.x ? 1.035 : 1), Z = 2.7 - .72 * k;
-    if (calm) { Object.assign(f, { x: X, y: floor, z: Z, roll: 0 }); f.ok(); f.ok = null; return; }
+    const f = fall, k = bin.scale.x, r = R * SMALL * unit, floor = bin.position.y - BIN.h / 2 * k + r + .01, X = bin.position.x, Z = 2.7 - .72 * k;
+    if (calm) { Object.assign(f, { out: true, x: X, y: floor, z: Z, roll: 0 }); f.ok(); f.ok = null; return; }
     for (let n = 0; n < 8; n++) {
       const h = dt / 8; f.vy -= 20 * h; f.y += f.vy * h;
       if (!f.out) { /* inside the machine */
@@ -428,7 +438,7 @@
     const slide = async (to, ms) => { const a = goal; if (Math.abs(to - a) > .02) await run(ms, t => { goal = mix(a, to, ease(t)); }); };
     const lo = Math.min(chute.position.x + 4.2 * unit, reach()), hi = Math.max(lo, Math.min(reach(), cat.position.x - 2.4 * catSize)), at = goal > park + .5 ? clamp(goal, lo, reach()) : mix(lo, hi, [.5, .85, .2, .65][now % 4]);
     await slide(at, 350 + Math.abs(goal - at) * 80);
-    await run(1050, t => { lift = ease(t); });
+    await run(1050, t => { lift = ease(t); open = mix(IDLE, 1, Math.min(1, t * 2)); });
     lid.constant = 1e4; fill(p.name, p.images); held = true;
     await run(420, t => { grow = SMALL * mix(.4, 1, Math.min(1, t * 1.6)); open = 1 - (1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2); }); open = 0;
     await run(1050, t => { lift = 1 - ease(t); });
@@ -438,7 +448,7 @@
     fall = { x: box.position.x, y: box.position.y, z: 0, roll: box.rotation.z, vx: vx * .5, vy: 0, vz: 0, spin: 0, out: false, k: 1 };
     const landed = new Promise(ok => { fall.ok = ok; }); run(260, t => { open = .35 + ease(t) * .65; }); await landed;
     say('TAP THE BALL', p.name.toUpperCase(), 'win'); info.textContent = 'You got: ' + p.name; go.setAttribute('aria-label', 'See the ' + p.name.toLowerCase()); go.href = p.link.getAttribute('href'); go.hidden = false; hopV = 9;
-    await slide(park, 700 + Math.abs(goal - park) * 80);
+    await slide(park, 700 + Math.abs(goal - park) * 80); await run(300, t => { open = mix(1, IDLE, ease(t)); });
     busy = false; grab.disabled = false;
   }
   grab.addEventListener('click', () => pickNext());
@@ -486,9 +496,9 @@
     const ax = (goal - x) * 26 - vx * 8; vx += ax * dt; x += vx * dt;
     vs += ((-swing + .09 - vx * .035) * 24 - vs * 2.4) * dt; swing += vs * dt;
     claw.position.set(x, rest() - lift * (rest() - FLOOR - 3.7 * unit), 0);
-    claw.rotation.z = calm ? 0 : swing * .25 - .02; box.visible = held || inBin && fall.k > .01; bin.tag.visible = !inBin; box.rotation.y = (calm ? 0 : mouse.x * .3) - .12;
+    claw.rotation.z = calm ? 0 : swing * .25 - .02; box.visible = held || inBin && fall.k > .01; bin.tag.visible = !inBin; box.rotation.y = (calm ? 0 : mouse.x * .3) - (fall.out && inBin ? 0 : .12);
     if (held) { if (box.parent !== claw) claw.add(box); box.position.set(0, -2.55, 0); box.rotation.z = -.09 - swing * .5; box.scale.setScalar(grow); }
-    else if (inBin) { tumble(Math.min(.1, ms / 1000)); /* keeps its speed on slow computers */ box.position.set(fall.x, fall.y, fall.z); box.rotation.z = fall.roll; box.scale.setScalar(Math.max(.001, SMALL * unit * fall.k)); }
+    else if (inBin) { if (fall.out && box.parent !== tray) tray.add(box); tumble(Math.min(.1, ms / 1000)); /* keeps its speed on slow computers */ box.position.set(fall.x, fall.y, fall.z); box.rotation.z = fall.roll; box.scale.setScalar(Math.max(.001, SMALL * unit * fall.k)); }
     shakeV += (-shake * 60 - shakeV * 4) * dt; shake += shakeV * dt; flap.rotation.x = -Math.max(0, shake) * .5;
     pose(mix(-1, 1, open) + (calm || busy ? 0 : Math.sin(clock * 1.7) * .06)); cable.scale.y = Math.max(.2, (16 - claw.position.y) / unit - 2.62) / COIL;
     cog.rotation.z += (lift - was) * 14 + (calm ? 0 : dt * .5); was = lift;
