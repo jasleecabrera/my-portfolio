@@ -5,128 +5,201 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Your Name, UI/UX and Multimedia Designer</title>
   <meta name="description" content="Posters, graphics, brochures and campaigns by a UI/UX and Multimedia Designer.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231557FF'/%3E%3Cpath d='M8 13a9 9 0 0 1 7-6' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 8q0-4 4-4h7l3 4h10q4 0 4 4v12q0 4-4 4H6q-4 0-4-4z' fill='%23FFD400'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
   <link rel="stylesheet" href="style.css">
+  <script src="vendor/three.js" defer></script>
   <script src="emoji.js" defer></script>
+  <script src="scene.js" defer></script>
   <script src="site.js" defer></script>
 </head>
 <body>
-<header class="top">
-  <a class="num" href="index.html" aria-label="Page 1. Go to the home page">01</a>
-  <nav aria-label="Pages">
-    <a href="index.html#work">Work</a>
-    <a href="about.html">About</a>
-    <a href="#contact">Contact</a>
+<header class="menubar">
+  <nav aria-label="Menu">
+    <div class="menu "><button type="button" aria-haspopup="menu" aria-expanded="false">File</button><div role="menu" hidden><button type="button" role="menuitem" data-cmd="open:posters"><span>Open Posters</span></button><button type="button" role="menuitem" data-cmd="open:graphics"><span>Open Graphics</span></button><button type="button" role="menuitem" data-cmd="open:brochures"><span>Open Brochures</span></button><button type="button" role="menuitem" data-cmd="open:campaigns"><span>Open Campaigns</span></button><hr><button type="button" role="menuitem" data-cmd="closeall"><span>Close all windows</span></button></div></div>
+    <div class="menu "><button type="button" aria-haspopup="menu" aria-expanded="false">Edit</button><div role="menu" hidden><button type="button" role="menuitem" data-cmd="undo"><span>Undo</span><kbd>Ctrl Z</kbd></button><button type="button" role="menuitem" data-cmd="redo"><span>Redo</span><kbd>Ctrl Shift Z</kbd></button><hr><button type="button" role="menuitem" data-cmd="delete"><span>Delete selection</span><kbd>Del</kbd></button><button type="button" role="menuitem" data-cmd="reset"><span>Put everything back</span></button></div></div>
+    <div class="menu "><button type="button" aria-haspopup="menu" aria-expanded="false">View</button><div role="menu" hidden><button type="button" role="menuitem" data-cmd="zoomin"><span>Zoom in</span><kbd>+</kbd></button><button type="button" role="menuitem" data-cmd="zoomout"><span>Zoom out</span><kbd>−</kbd></button><button type="button" role="menuitem" data-cmd="fit"><span>Fit the artboard</span><kbd>0</kbd></button><hr><button type="button" role="menuitem" data-cmd="grid"><span>Show or hide the grid</span><kbd>G</kbd></button></div></div>
   </nav>
-  <a class="num" href="posters.html" aria-label="Next page, Posters">02</a>
+  <!-- EDIT: your name in the file name -->
+  <p class="file">Your Name, portfolio</p>
+  <div class="links"><button type="button" data-open="about">About</button><button class="call" type="button" data-open="contact">Contact</button></div>
 </header>
 
-<main>
-  <!-- ========== INTRO ========== -->
-  <section id="intro" class="intro" data-group>
-    <div class="name-wrap">
-      <div class="sel name-frame" id="nameFrame">
-        <!-- EDIT: your name -->
-        <h1 id="name" data-split data-fit=".9" data-max=".3">Your Name</h1>
-        <button class="h h1" type="button" aria-label="Turn and resize the name. Left and right arrows turn it, up and down arrows resize it."></button><i class="h h2"></i><i class="h h3"></i><i class="h h4"></i>
-      </div>
+<main class="app">
+  <div class="tools" role="toolbar" aria-label="Tools">
+    <button type="button" data-tool="move" aria-pressed="true" title="Move (V)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 2-3 6z"/></svg><span>Move</span></button>
+    <button type="button" data-tool="hand" aria-pressed="false" title="Pan (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12V6.500a1.500 1.500 0 0 1 3 0V11V4.500a1.500 1.500 0 0 1 3 0V11V5.500a1.500 1.500 0 0 1 3 0V12V8.500a1.500 1.500 0 0 1 3 0V15c0 4-2.500 6-6 6s-5-1.500-7-5l-2-3.500c.8-1.200 2-1 3 .5z"/></svg><span>Pan</span></button>
+    <button type="button" data-tool="brush" aria-pressed="false" title="Brush (B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4c-5 2-9 6-10.500 9.500l2 2C15 14 19 9 20 4zM8.500 14.500c-2 0-3 1.500-3 3 0 1-.5 2-2 2.500 3 1 7 .5 7-3.500z"/></svg><span>Brush</span></button>
+    <button type="button" data-tool="text" aria-pressed="false" title="Text (T)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7V5h14v2M12 5v14M9.500 19h5"/></svg><span>Text</span></button>
+    <button type="button" data-tool="sticker" aria-pressed="false" title="Sticker (S)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9zM12 3c0 5 4 9 9 9M8.500 14c1 1.500 2.500 2 4 2M8.500 10v.01"/></svg><span>Sticker</span></button>
+    <label class="well" title="Colour"><input id="ink" type="color" value="#ffd400" aria-label="Brush and text colour"></label>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="board" id="board" data-tool="move">
+      <svg id="paint" aria-hidden="true"></svg>
+      <!-- EDIT: your name -->
+      <div class="obj name" data-layer="Name" data-color="#ffffff" tabindex="0"><h1 id="name">Your Name</h1></div>
+      <div class="obj role" data-layer="Role" data-color="#ffffff" tabindex="0"><p>UI/UX Designer and Multimedia Designer</p></div>
+      <!-- EDIT: one-line intro -->
+      <div class="obj line" data-layer="Intro" data-color="#ffffff" tabindex="0"><p>One line about you</p></div>
+      <button class="obj folder f-posters" type="button" data-layer="Posters" data-open="posters" data-color="#ffd400" data-yaw="0.42" data-images="images/poster-2.svg images/poster-3.svg images/poster-5.svg"><span class="hit"></span><span class="tag"><b>Posters</b> <span>6</span></span></button>
+      <button class="obj folder f-graphics" type="button" data-layer="Graphics" data-open="graphics" data-color="#ff4a1c" data-yaw="0.2" data-images="images/graphic-1.svg images/graphic-2.svg images/graphic-4.svg"><span class="hit"></span><span class="tag"><b>Graphics</b> <span>8</span></span></button>
+      <button class="obj folder f-brochures" type="button" data-layer="Brochures" data-open="brochures" data-color="#d3dcff" data-yaw="-0.2" data-images="images/brochure-3.svg images/brochure-1.svg images/brochure-7.svg"><span class="hit"></span><span class="tag"><b>Brochures</b> <span>1</span></span></button>
+      <button class="obj folder f-campaigns" type="button" data-layer="Campaigns" data-open="campaigns" data-color="#17171f" data-yaw="-0.42" data-images="images/campaign-poster.svg images/campaign-post.svg images/campaign-story.svg"><span class="hit"></span><span class="tag"><b>Campaigns</b> <span>1</span></span></button>
+      <div class="obj sticker k1" data-layer="Haha" data-kind="haha" tabindex="0"><span class="hit"></span></div>
+      <div class="obj sticker k2" data-layer="Love" data-kind="love" tabindex="0"><span class="hit"></span></div>
     </div>
-    <div class="intro-row">
-      <div class="sel role-frame">
-        <p class="role"><span>UI/UX Designer</span><span>and Multimedia</span><span>Designer</span></p>
-        <p class="pills"><a href="about.html#skills">UI/UX</a><a href="#work">Multimedia</a></p>
-        <svg class="pointer" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2l18 8-8 3-4 8z"/></svg>
+    <div class="board over" id="over" aria-hidden="true"></div>
+    <canvas class="ruler rx" id="rulerX" aria-hidden="true"></canvas><canvas class="ruler ry" id="rulerY" aria-hidden="true"></canvas>
+  </div>
+
+  <aside class="panel" aria-label="Panels">
+    <section id="props"></section>
+    <section class="layers"><h2>Layers</h2><ul id="layers"></ul></section>
+  </aside>
+</main>
+
+<footer class="status">
+  <div class="tabs" id="tabs" aria-label="Open windows"></div>
+  <p id="tip">Open a folder to see the work.</p>
+  <div class="zoom"><button type="button" data-cmd="zoomout" aria-label="Zoom out">−</button><button type="button" data-cmd="fit" id="zoomNum" title="Fit the artboard">100%</button><button type="button" data-cmd="zoomin" aria-label="Zoom in">+</button></div>
+</footer>
+
+<!-- ========== FOLDERS ==========
+     EDIT: put your files in the images folder, then change src, width, height, alt, the title and the year.
+     Copy a <button class="piece"> to add one. Any size works, nothing gets cropped. -->
+
+<section class="win wide" id="posters" role="dialog" aria-label="Posters" tabindex="-1" hidden>
+  <header class="bar"><h2>Posters</h2><button type="button" data-max aria-label="Fill the screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"/></svg></button><button type="button" data-close aria-label="Close Posters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="sub"><span data-count></span><label class="thumb">Preview size <input type="range" min="110" max="340" value="190" data-thumb></label></div>
+  <div class="body"><div class="grid" style="--t:190px">
+      <button class="piece" type="button"><img src="images/poster-1.svg" width="900" height="1200" alt="Placeholder poster 1" loading="lazy"><span class="cap"><b class="blank">Poster title</b><span class="blank">Year</span></span></button>
+      <button class="piece" type="button"><img src="images/poster-2.svg" width="900" height="1200" alt="Placeholder poster 2" loading="lazy"><span class="cap"><b class="blank">Poster title</b><span class="blank">Year</span></span></button>
+      <button class="piece" type="button"><img src="images/poster-3.svg" width="900" height="1200" alt="Placeholder poster 3" loading="lazy"><span class="cap"><b class="blank">Poster title</b><span class="blank">Year</span></span></button>
+      <button class="piece" type="button"><img src="images/poster-4.svg" width="900" height="1200" alt="Placeholder poster 4" loading="lazy"><span class="cap"><b class="blank">Poster title</b><span class="blank">Year</span></span></button>
+      <button class="piece" type="button"><img src="images/poster-5.svg" width="900" height="1200" alt="Placeholder poster 5" loading="lazy"><span class="cap"><b class="blank">Poster title</b><span class="blank">Year</span></span></button>
+      <button class="piece" type="button"><img src="images/poster-6.svg" width="900" height="1200" alt="Placeholder poster 6" loading="lazy"><span class="cap"><b class="blank">Poster title</b><span class="blank">Year</span></span></button>
+  </div></div>
+</section>
+
+<section class="win wide" id="graphics" role="dialog" aria-label="Graphics" tabindex="-1" hidden>
+  <header class="bar"><h2>Graphics</h2><button type="button" data-max aria-label="Fill the screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"/></svg></button><button type="button" data-close aria-label="Close Graphics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="sub"><span data-count></span><label class="thumb">Preview size <input type="range" min="110" max="340" value="190" data-thumb></label></div>
+  <div class="body"><div class="grid" style="--t:190px">
+      <button class="piece" type="button"><img src="images/graphic-1.svg" width="1080" height="1080" alt="Placeholder graphic 1" loading="lazy"><span class="cap"><b class="blank">Graphic title</b><span class="blank">Year</span></span></button>
+      <button class="piece" type="button"><img src="images/graphic-2.svg" width="1080" height="1350" alt="Placeholder graphic 2" loading="lazy"><span class="cap"><b class="blank">Graphic title</b><span class="blank">Year</span></span></button>
+      <button class="piece" type="button"><img src="images/graphic-3.svg" width="1600" height="900" alt="Placeholder graphic 3" loading="lazy"><span class="cap"><b class="blank">Graphic title</b><span class="blank">Year</span></span></button>
+      <button class="piece" type="button"><img src="images/graphic-4.svg" width="1080" height="1080" alt="Placeholder graphic 4" loading="lazy"><span class="cap"><b class="blank">Graphic title</b><span class="blank">Year</span></span></button>
+      <button class="piece" type="button"><img src="images/graphic-5.svg" width="1080" height="1350" alt="Placeholder graphic 5" loading="lazy"><span class="cap"><b class="blank">Graphic title</b><span class="blank">Year</span></span></button>
+      <button class="piece" type="button"><img src="images/graphic-6.svg" width="1080" height="1080" alt="Placeholder graphic 6" loading="lazy"><span class="cap"><b class="blank">Graphic title</b><span class="blank">Year</span></span></button>
+      <button class="piece" type="button"><img src="images/graphic-7.svg" width="1600" height="900" alt="Placeholder graphic 7" loading="lazy"><span class="cap"><b class="blank">Graphic title</b><span class="blank">Year</span></span></button>
+      <button class="piece" type="button"><img src="images/graphic-8.svg" width="1080" height="1080" alt="Placeholder graphic 8" loading="lazy"><span class="cap"><b class="blank">Graphic title</b><span class="blank">Year</span></span></button>
+  </div></div>
+</section>
+
+<section class="win wide" id="brochures" role="dialog" aria-label="Brochures" tabindex="-1" hidden>
+  <header class="bar"><h2>Brochures</h2><button type="button" data-max aria-label="Fill the screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"/></svg></button><button type="button" data-close aria-label="Close Brochures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <!-- EDIT: copy <article data-book> to add another brochure. Each .leaf holds two pages. -->
+  <div class="body">
+    <article data-book>
+      <div class="book" style="--ratio:.7087">
+        <div class="leaf"><img src="images/brochure-1.svg" alt="Page 1" draggable="false"><img src="images/brochure-2.svg" alt="Page 2" draggable="false"></div>
+        <div class="leaf"><img src="images/brochure-3.svg" alt="Page 3" draggable="false"><img src="images/brochure-4.svg" alt="Page 4" draggable="false"></div>
+        <div class="leaf"><img src="images/brochure-5.svg" alt="Page 5" draggable="false"><img src="images/brochure-6.svg" alt="Page 6" draggable="false"></div>
+        <div class="leaf"><img src="images/brochure-7.svg" alt="Page 7" draggable="false"><img src="images/brochure-8.svg" alt="Page 8" draggable="false"></div>
       </div>
+      <div class="book-bar"><button class="btn quiet" type="button" data-turn="-1">Previous page</button><p class="book-num" aria-live="polite"></p><button class="btn" type="button" data-turn="1">Next page</button></div>
+      <div class="info"><h3 class="blank">Brochure title</h3><p class="blank tall">Who it was for and what it had to explain</p></div>
+      <div class="grid" style="--t:120px">
+      <button class="piece" type="button"><img src="images/brochure-1.svg" width="900" height="1270" alt="Brochure page 1" loading="lazy"><span class="cap"><b>Page 1</b></span></button>
+      <button class="piece" type="button"><img src="images/brochure-2.svg" width="900" height="1270" alt="Brochure page 2" loading="lazy"><span class="cap"><b>Page 2</b></span></button>
+      <button class="piece" type="button"><img src="images/brochure-3.svg" width="900" height="1270" alt="Brochure page 3" loading="lazy"><span class="cap"><b>Page 3</b></span></button>
+      <button class="piece" type="button"><img src="images/brochure-4.svg" width="900" height="1270" alt="Brochure page 4" loading="lazy"><span class="cap"><b>Page 4</b></span></button>
+      <button class="piece" type="button"><img src="images/brochure-5.svg" width="900" height="1270" alt="Brochure page 5" loading="lazy"><span class="cap"><b>Page 5</b></span></button>
+      <button class="piece" type="button"><img src="images/brochure-6.svg" width="900" height="1270" alt="Brochure page 6" loading="lazy"><span class="cap"><b>Page 6</b></span></button>
+      <button class="piece" type="button"><img src="images/brochure-7.svg" width="900" height="1270" alt="Brochure page 7" loading="lazy"><span class="cap"><b>Page 7</b></span></button>
+      <button class="piece" type="button"><img src="images/brochure-8.svg" width="900" height="1270" alt="Brochure page 8" loading="lazy"><span class="cap"><b>Page 8</b></span></button>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="win wide" id="campaigns" role="dialog" aria-label="Campaigns" tabindex="-1" hidden>
+  <header class="bar"><h2>Campaigns</h2><button type="button" data-max aria-label="Fill the screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"/></svg></button><button type="button" data-close aria-label="Close Campaigns"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <!-- EDIT: copy <article data-formats> to add another campaign. Each button needs a matching <img>, in the same order. -->
+  <div class="body">
+    <article data-formats>
+      <div class="seg" role="group" aria-label="Format"><button type="button" aria-pressed="true">Billboard</button><button type="button" aria-pressed="false">Poster</button><button type="button" aria-pressed="false">Post</button><button type="button" aria-pressed="false">Story</button></div>
+      <div class="format-stage"><div class="format">
+        <img src="images/campaign-billboard.svg" width="1800" height="600" alt="Campaign billboard">
+        <img src="images/campaign-poster.svg" width="900" height="1200" alt="Campaign poster">
+        <img src="images/campaign-post.svg" width="1080" height="1080" alt="Campaign social post">
+        <img src="images/campaign-story.svg" width="1080" height="1920" alt="Campaign story">
+      </div></div>
+      <div class="info"><h3 class="blank">Campaign title</h3><p class="blank tall">The idea behind it, in two or three sentences</p></div>
+      <dl class="facts">
+        <div><dt>Client</dt><dd class="blank">Client or brand</dd></div>
+        <div><dt>Year</dt><dd class="blank">Year</dd></div>
+        <div><dt>Goal</dt><dd class="blank">What it had to achieve</dd></div>
+        <div><dt>Your part</dt><dd class="blank">What you made</dd></div>
+        <div><dt>Result</dt><dd class="blank">Reach, sales, sign-ups or feedback</dd></div>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<!-- ========== ABOUT ========== -->
+
+<section class="win wide" id="about" role="dialog" aria-label="About" tabindex="-1" hidden>
+  <header class="bar"><h2>About</h2><button type="button" data-max aria-label="Fill the screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"/></svg></button><button type="button" data-close aria-label="Close About"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="body about">
+    <!-- EDIT: put <img src="photo.jpg" alt="Your name"> in place of the div -->
+    <div class="photo blank">Your photo</div>
+    <div>
+      <!-- EDIT: your bio -->
+      <p class="blank tall bio">Your bio, two or three short paragraphs</p>
       <!-- EDIT: quick facts -->
-      <dl class="sel dotted quick">
+      <dl class="facts">
         <div><dt>Based in</dt><dd class="blank">Your city</dd></div>
         <div><dt>Open to</dt><dd class="blank">Work you want</dd></div>
         <div><dt>Main tools</dt><dd class="blank">Tools you use</dd></div>
       </dl>
     </div>
-    <div class="intro-foot">
-      <!-- EDIT: one-line intro -->
-      <p class="blank">One line about you</p>
-      <div class="tools-row" role="group" aria-label="Play with the emojis"><button class="tool ye" type="button" data-tool="gather" aria-pressed="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l5.5 5.5M9.5 5v4.5H5M20 20l-5.5-5.5M14.5 19v-4.5H19M20 4l-5.5 5.5M14.5 5v4.5H19M4 20l5.5-5.5M9.5 19v-4.5H5"/></svg></span>Gather</button><button class="tool bl" type="button" data-tool="drop" aria-pressed="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg></span>Drop</button><button class="tool bk" type="button" data-tool="shuffle"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3c5 0 5 10 10 10h3m-3-3 3 3-3 3M4 17h3c1.600 0 2.700-1 3.500-2.300M20 7h-3c-1.600 0-2.700 1-3.500 2.300M17 4l3 3-3 3"/></svg></span>Shuffle</button></div>
-      <p class="hint">Tap an emoji, or grab it and throw it. Pull a corner of your name to turn it.</p>
-      <svg class="barcode" viewBox="0 0 299 50" preserveAspectRatio="none" role="img" aria-label="Barcode of this site's address"><path d="M0 0h2v50h-2zM3 0h1v50h-1zM6 0h1v50h-1zM11 0h1v50h-1zM16 0h2v50h-2zM20 0h1v50h-1zM22 0h1v50h-1zM25 0h1v50h-1zM27 0h2v50h-2zM33 0h1v50h-1zM35 0h4v50h-4zM41 0h1v50h-1zM44 0h2v50h-2zM48 0h1v50h-1zM50 0h1v50h-1zM55 0h1v50h-1zM57 0h2v50h-2zM61 0h1v50h-1zM66 0h1v50h-1zM68 0h2v50h-2zM72 0h1v50h-1zM77 0h1v50h-1zM82 0h1v50h-1zM84 0h2v50h-2zM88 0h1v50h-1zM91 0h1v50h-1zM93 0h2v50h-2zM99 0h1v50h-1zM102 0h1v50h-1zM107 0h2v50h-2zM110 0h1v50h-1zM113 0h1v50h-1zM116 0h4v50h-4zM121 0h1v50h-1zM123 0h2v50h-2zM127 0h1v50h-1zM132 0h1v50h-1zM135 0h1v50h-1zM138 0h4v50h-4zM143 0h1v50h-1zM146 0h1v50h-1zM148 0h2v50h-2zM154 0h1v50h-1zM157 0h2v50h-2zM161 0h3v50h-3zM165 0h4v50h-4zM170 0h1v50h-1zM173 0h1v50h-1zM176 0h1v50h-1zM178 0h2v50h-2zM182 0h1v50h-1zM187 0h1v50h-1zM190 0h1v50h-1zM193 0h4v50h-4zM198 0h1v50h-1zM203 0h1v50h-1zM205 0h2v50h-2zM209 0h1v50h-1zM211 0h2v50h-2zM215 0h1v50h-1zM220 0h2v50h-2zM224 0h1v50h-1zM226 0h1v50h-1zM231 0h1v50h-1zM234 0h2v50h-2zM238 0h3v50h-3zM242 0h1v50h-1zM245 0h1v50h-1zM247 0h2v50h-2zM253 0h1v50h-1zM255 0h1v50h-1zM258 0h4v50h-4zM264 0h1v50h-1zM266 0h1v50h-1zM269 0h4v50h-4zM275 0h2v50h-2zM278 0h2v50h-2zM283 0h2v50h-2zM286 0h2v50h-2zM291 0h3v50h-3zM295 0h1v50h-1zM297 0h2v50h-2z"/></svg>
-    </div>
-    <i class="spot i1" data-kind="haha"></i><i class="spot i2" data-kind="wow"></i><i class="spot i3" data-kind="like"></i><i class="spot i4" data-kind="love"></i><i class="spot i5" data-kind="care"></i>
-  </section>
-
-  <!-- ========== WORK ========== -->
-  <div id="work" class="work-head">
-    <h2 class="huge">Work</h2>
-    <nav class="jump" aria-label="Kinds of work"><a href="#posters">Posters</a><a href="#graphics">Graphics</a><a href="#brochures">Brochures</a><a href="#campaigns">Campaigns</a></nav>
+    <!-- EDIT: keep only what you actually do -->
+    <div class="skills"><div><h3>UI/UX</h3><ul><li>User research</li><li>Wireframes</li><li>Prototypes</li><li>Design systems</li></ul></div><div><h3>Multimedia</h3><ul><li>Posters</li><li>Graphics</li><li>Brochures</li><li>Campaigns</li></ul></div></div>
+    <!-- EDIT: copy a <li> to add a job, school or certificate -->
+    <div class="exp"><h3>Experience</h3><ol>
+      <li><span class="blank">Year</span><span class="blank">Role or course</span><span class="blank">Company or school</span></li>
+      <li><span class="blank">Year</span><span class="blank">Role or course</span><span class="blank">Company or school</span></li>
+      <li><span class="blank">Year</span><span class="blank">Role or course</span><span class="blank">Company or school</span></li>
+    </ol></div>
   </div>
+</section>
 
-  <section class="scene" id="posters" style="--p:0;--tilt:-7deg">
-    <a class="sel art-frame" href="posters.html" tabindex="-1" aria-hidden="true"><div class="panel" style="--bg:#FFD400;view-transition-name:panel-posters"><div class="fan"><img src="images/poster-2.svg" alt="" loading="lazy" style="--i:-1"><img src="images/poster-5.svg" alt="" loading="lazy" style="--i:1"><img src="images/poster-3.svg" alt="" loading="lazy" style="--i:0"></div></div></a>
-    <div class="scene-text">
-      <h3 data-split>Posters</h3>
-      <p>See each one up close.</p>
-      <a class="btn" href="posters.html">See the posters</a>
-    </div>
-    <i class="spot s1" data-kind="love"></i><i class="spot s2" data-kind="wow"></i>
-  </section>
+<!-- ========== CONTACT ========== -->
 
-  <section class="scene flip" id="graphics" style="--p:0;--tilt:6deg">
-    <a class="sel art-frame" href="graphics.html" tabindex="-1" aria-hidden="true"><div class="panel" style="--bg:#0B0B0F;view-transition-name:panel-graphics"><div class="drift"><div style="--i:-1"><img src="images/graphic-1.svg" alt="" loading="lazy"><img src="images/graphic-3.svg" alt="" loading="lazy"><img src="images/graphic-5.svg" alt="" loading="lazy"></div><div style="--i:1"><img src="images/graphic-2.svg" alt="" loading="lazy"><img src="images/graphic-4.svg" alt="" loading="lazy"><img src="images/graphic-7.svg" alt="" loading="lazy"></div><div style="--i:-1"><img src="images/graphic-6.svg" alt="" loading="lazy"><img src="images/graphic-8.svg" alt="" loading="lazy"><img src="images/graphic-1.svg" alt="" loading="lazy"></div></div></div></a>
-    <div class="scene-text">
-      <h3 data-split>Graphics</h3>
-      <p>Social posts, banners and more.</p>
-      <a class="btn" href="graphics.html">See the graphics</a>
-    </div>
-    <i class="spot s1" data-kind="wow"></i><i class="spot s2" data-kind="haha"></i>
-  </section>
+<section class="win small" id="contact" role="dialog" aria-label="Contact" tabindex="-1" hidden>
+  <header class="bar"><h2>Contact</h2><button type="button" data-max aria-label="Fill the screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"/></svg></button><button type="button" data-close aria-label="Close Contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <!-- EDIT: turn each blank into a link, for example
+       <dd><a href="mailto:me@example.com">me@example.com</a></dd> -->
+  <div class="body"><dl class="facts">
+    <div><dt>Email</dt><dd class="blank">Your email</dd></div>
+    <div><dt>LinkedIn</dt><dd class="blank">Your LinkedIn</dd></div>
+    <div><dt>Behance</dt><dd class="blank">Your Behance</dd></div>
+    <div><dt>Résumé</dt><dd class="blank">Your résumé PDF</dd></div>
+  </dl></div>
+</section>
 
-  <section class="scene" id="brochures" style="--p:0;--tilt:-5deg">
-    <a class="sel art-frame" href="brochures.html" tabindex="-1" aria-hidden="true"><div class="panel" style="--bg:#A9BAF7;view-transition-name:panel-brochures"><div class="unfold"><img src="images/brochure-3.svg" alt="" loading="lazy"><div><img src="images/brochure-1.svg" alt="" loading="lazy"><img src="images/brochure-2.svg" alt="" loading="lazy"></div></div></div></a>
-    <div class="scene-text">
-      <h3 data-split>Brochures</h3>
-      <p>Turn the pages yourself.</p>
-      <a class="btn" href="brochures.html">Open a brochure</a>
-    </div>
-    <i class="spot s1" data-kind="care"></i><i class="spot s2" data-kind="like"></i>
-  </section>
+<!-- ========== FILE VIEWER ========== -->
 
-  <section class="scene flip" id="campaigns" style="--p:0;--tilt:7deg">
-    <a class="sel art-frame" href="campaigns.html" tabindex="-1" aria-hidden="true"><div class="panel" style="--bg:#1557FF;view-transition-name:panel-campaigns"><div class="rollout"><img src="images/campaign-billboard.svg" alt="" loading="lazy"><img src="images/campaign-poster.svg" alt="" loading="lazy"><img src="images/campaign-post.svg" alt="" loading="lazy"><img src="images/campaign-story.svg" alt="" loading="lazy"></div></div></a>
-    <div class="scene-text">
-      <h3 data-split>Campaigns</h3>
-      <p>One idea, every format.</p>
-      <a class="btn" href="campaigns.html">See the campaigns</a>
-    </div>
-    <i class="spot s1" data-kind="haha"></i><i class="spot s2" data-kind="love"></i>
-  </section>
-
-  <!-- ========== ABOUT ========== -->
-  <section id="more" class="more">
-    <h2 class="huge"><span>About</span></h2>
-    <div class="sel more-text">
-      <!-- EDIT: two sentences about you -->
-      <p class="blank big-blank">Two sentences about you</p>
-      <a class="btn" href="about.html">More about me</a>
-    </div>
-    <i class="spot m1" data-kind="like"></i><i class="spot m2" data-kind="love"></i>
-  </section>
-
-  <!-- ========== CONTACT (same on every page) ========== -->
-  <section id="contact" class="contact">
-    <h2 data-fit=".94">Contact</h2>
-    <i class="spot c1" data-kind="care"></i><i class="spot c2" data-kind="haha"></i><i class="spot c3" data-kind="like"></i>
-    <!-- EDIT: turn each blank into a link, for example
-         <dd><a href="mailto:me@example.com">me@example.com</a></dd> -->
-    <dl>
-      <div><dt>Email</dt><dd class="blank">Your email</dd></div>
-      <div><dt>LinkedIn</dt><dd class="blank">Your LinkedIn</dd></div>
-      <div><dt>Behance</dt><dd class="blank">Your Behance</dd></div>
-      <div><dt>Résumé</dt><dd class="blank">Your résumé PDF</dd></div>
-    </dl>
-  </section>
-</main>
+<section class="win wide" id="viewer" role="dialog" aria-label="File viewer" tabindex="-1" hidden>
+  <header class="bar"><h2>File viewer</h2><button type="button" data-max aria-label="Fill the screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"/></svg></button><button type="button" data-close aria-label="Close File viewer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="sub"><p id="viewCap"></p><span id="viewNum"></span><label class="thumb">Zoom <input type="range" id="viewZoom" min="1" max="4" step=".05" value="1"></label></div>
+  <div class="body view"><img id="viewImg" alt="" draggable="false"></div>
+  <div class="film"><button class="btn quiet" type="button" data-step="-1">Previous</button><div id="film"></div><button class="btn" type="button" data-step="1">Next</button></div>
+</section>
 </body>
 </html>

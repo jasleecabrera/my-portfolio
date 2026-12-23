@@ -1,0 +1,29 @@
+{
+  "redirects": [
+    {
+      "source": "/posters.html",
+      "destination": "/#posters",
+      "permanent": false
+    },
+    {
+      "source": "/graphics.html",
+      "destination": "/#graphics",
+      "permanent": false
+    },
+    {
+      "source": "/brochures.html",
+      "destination": "/#brochures",
+      "permanent": false
+    },
+    {
+      "source": "/campaigns.html",
+      "destination": "/#campaigns",
+      "permanent": false
+    },
+    {
+      "source": "/about.html",
+      "destination": "/#about",
+      "permanent": false
+    }
+  ]
+}
