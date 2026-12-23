@@ -2,19 +2,6 @@
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   $('#year').textContent = new Date().getFullYear();
 
-  /* Entrance: once per visit, and not when a link goes straight to a section */
-  const gate = $('#gate'), main = $('main'), seen = () => { try { return sessionStorage.getItem('in'); } catch { return null; } };
-  if (!seen() && !location.hash) {
-    gate.hidden = false; main.inert = true; document.documentElement.classList.add('locked'); $('#enter').focus({ focusVisible: false });
-    const enter = () => {
-      if (!main.inert) return;
-      try { sessionStorage.setItem('in', 1); } catch {}
-      main.inert = false; window.Claw?.wake(); document.documentElement.classList.remove('locked'); gate.classList.add('gone'); setTimeout(() => gate.remove(), 900);
-    };
-    $('#enter').addEventListener('click', enter);
-    addEventListener('keydown', e => { if (e.key === 'Escape') enter(); });
-  } else gate.remove();
-
   /* Image viewer */
   const viewer = $('#viewer'), img = $('#viewImg');
   let set = [], at = 0;

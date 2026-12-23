@@ -297,7 +297,7 @@
     cam.position.set(mix(cam.position.x, calm ? 0 : mouse.x * .7, .06), 7.3, DIST); cam.lookAt(0, 5.85, 0); cam.updateMatrixWorld();
     ren.render(scene, cam); pin(stickB, stick, .6); pin(grab, knob, 0); if (!go.hidden) { pin(go, box, 0); go.style.setProperty('--d', R * 2 * unit * H / VIEW + 'px'); }
     const still = calm && !tween && quiet >= 50 && Math.abs(vx) < .01 && Math.abs(vs) < .01 && !lean;
-    if (still || home.closest('main').inert) playing = false; /* one frame at a time behind the entrance */ else requestAnimationFrame(frame);
+    if (still) playing = false; else requestAnimationFrame(frame);
   }
   function wake() { if (playing || !seen) return; playing = true; last = performance.now(); requestAnimationFrame(frame); }
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(home);
@@ -307,5 +307,4 @@
   home.prepend(canvas); home.classList.add('on'); size(); new ResizeObserver(size).observe(home);
   const begin = () => { say('PRESS THE', 'YELLOW BUTTON'); };
   begin(); document.fonts.ready.then(() => { if (now < 0) begin(); });
-  window.Claw = { pick: pickNext, wake };
 })();
