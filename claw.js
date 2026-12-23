@@ -55,22 +55,28 @@
   const face = (to, w, h, map, x, y, z) => add(to, new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map, transparent: true }), x, y, z, false);
 
   /* ---------- The word ---------- */
-  const peel = surface('peel', 3.2), wordMat = [gloss(C.main, { roughness: .42, clearcoat: .3, clearcoatRoughness: .35, bumpMap: peel, bumpScale: 5, envMapIntensity: .8 }), rough(C.deep)];
+  /* Shiny, in the wordmark's colours. The flash is a band of light that sweeps across. */
+  const fade = art(4, 256, x => { const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#FF8A3C'); g.addColorStop(1, '#FF3E22'); x.fillStyle = g; x.fillRect(0, 0, 4, 256); });
+  fade.repeat.set(1, 1 / LETTERS.height);
+  const flash = art(1024, 8, x => { x.fillStyle = '#000'; x.fillRect(0, 0, 1024, 8); const g = x.createLinearGradient(490, 0, 534, 0); g.addColorStop(0, '#000'); g.addColorStop(.35, '#fff'); g.addColorStop(.6, '#fff'); g.addColorStop(.62, '#000'); g.addColorStop(.72, '#999'); g.addColorStop(.8, '#000'); x.fillStyle = g; x.fillRect(490, 0, 44, 8); });
+  flash.repeat.set(1 / 8, 1); flash.rotation = .06;
+  const shine = o => new T.MeshPhysicalMaterial({ roughness: .3, specularIntensity: .3, emissive: '#fff', emissiveMap: flash, emissiveIntensity: .75, envMapIntensity: .28, ...o });
+  const warmMat = [shine({ map: fade }), gloss('#FF5A2A', { roughness: .1, envMapIntensity: 1.7 })], darkMat = [shine({ color: '#1B1A1A' }), gloss('#161414', { roughness: .1, envMapIntensity: 2 })];
   const word = new T.Group(), letters = []; scene.add(word);
-  LETTERS.glyphs.forEach(g => {
+  LETTERS.glyphs.forEach((g, n) => {
     const p = new T.ShapePath();
-    g.d.forEach(([k, ...a]) => k === 'M' ? p.moveTo(...a) : k === 'L' ? p.lineTo(...a) : k === 'Q' ? p.quadraticCurveTo(...a) : p.bezierCurveTo(...a));
-    const geo = new T.ExtrudeGeometry(p.toShapes(), { depth: .15, bevelEnabled: true, bevelSize: .006, bevelThickness: .012, bevelSegments: 3, curveSegments: 8 });
-    geo.computeBoundingBox(); const b = geo.boundingBox, cx = (b.min.x + b.max.x) / 2; geo.translate(-cx, -.3, -.075);
-    const m = add(word, geo, wordMat, g.x + cx - LETTERS.width / 2, 0, 0);
-    letters.push({ m, v: 0, s: 0, hot: false });
+    g.d.forEach(([k, ...a]) => k === 'M' ? p.moveTo(...a) : k === 'L' ? p.lineTo(...a) : p.bezierCurveTo(...a));
+    const geo = new T.ExtrudeGeometry(p.toShapes(), { depth: .13, bevelEnabled: true, bevelSize: .016, bevelOffset: -.016, bevelThickness: .026, bevelSegments: 6, curveSegments: 6 });
+    geo.computeBoundingBox(); const b = geo.boundingBox, cx = (b.min.x + b.max.x) / 2; geo.translate(-cx, -LETTERS.height / 2, -.065);
+    const m = add(word, geo, g.dark ? darkMat : warmMat, cx - LETTERS.width / 2, 0, n % 2 * .012);
+    letters.push({ m, w: (b.max.x - b.min.x) / 2, v: 0, s: 0, hot: false });
   });
 
   /* ---------- The claw ---------- */
   const claw = new T.Group(), arms = []; scene.add(claw);
   const dark = rough('#2A1810');
-  add(claw, new T.CylinderGeometry(.24, .24, 9, 20), dark, 0, 6.6, 0);
-  for (let i = 0; i < 16; i++) add(claw, new T.TorusGeometry(.25, .065, 8, 22), steel, 0, 2.55 + i * .26, 0).rotation.x = Math.PI / 2;
+  add(claw, new T.CylinderGeometry(.24, .24, 18, 20), dark, 0, 11.1, 0);
+  for (let i = 0; i < 34; i++) add(claw, new T.TorusGeometry(.25, .065, 8, 22), steel, 0, 2.55 + i * .26, 0).rotation.x = Math.PI / 2;
   add(claw, new T.CylinderGeometry(.62, .92, .4, 40), chrome, 0, 2.2, 0); add(claw, new T.CylinderGeometry(1.02, 1.02, .95, 48), rough(C.main, { bumpMap: surface('powder', 5, 1) }), 0, 1.55, 0);
   for (const y of [1.05, 2.03]) add(claw, new T.TorusGeometry(1.02, .08, 12, 48), chrome, 0, y, 0).rotation.x = Math.PI / 2;
   add(claw, new T.CylinderGeometry(.86, .5, .5, 40), chrome, 0, .78, 0); add(claw, new T.CylinderGeometry(.26, .26, .9, 24), steel, 0, .2, 0); add(claw, new T.SphereGeometry(.4, 28, 20), chrome, 0, -.12, 0);
@@ -145,7 +151,7 @@
     x.save(); x.translate(256, 256); x.scale(262, 262); Emoji.FACES[kind](x); x.restore();
   }) }));
   const ORDER = [3, 1, 0, 4, 2, 3, 1, 5, 0, 6, 4, 1, 2, 0];
-  const ballGeo = new T.SphereGeometry(1, 40, 28), bp = ballGeo.attributes.position, bu = ballGeo.attributes.uv; let balls = [], half = 8, quiet = 0;
+  const ballGeo = new T.SphereGeometry(1, 40, 28), bp = ballGeo.attributes.position, bu = ballGeo.attributes.uv; let balls = [], half = 8, quiet = 0, busy = false;
   for (let i = 0; i < bp.count; i++) bu.setXY(i, (bp.getZ(i) < 0 ? -1 : 1) * bp.getX(i) * .5 + .5, bp.getY(i) * .5 + .5);
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   function pour() {
@@ -160,7 +166,7 @@
   }
   const axis = new T.Vector3();
   function step(dt, turn = true) {
-    const px = claw.position.x, py = claw.position.y + box.position.y, low = py < 4.6; let top = 0;
+    const px = claw.position.x, py = claw.position.y + box.position.y, low = busy && py < 4.6; let top = 0;
     for (const b of balls) {
       b.vy -= 20 * dt; b.vx *= .992; b.vz *= .992; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
       if (low) { /* the case pushes the balls aside */
@@ -215,7 +221,7 @@
   const reach = () => Math.max(.3, half - 2.6 * unit), rest = () => 5.1 + 3.05 * unit;
 
   /* ---------- Playing ---------- */
-  let goal = 0, lean = 0, x = 0, vx = 0, swing = .1, vs = 0, lift = 0, open = 1, busy = false, press = 0, now = -1, clock = 0, tail = Promise.resolve();
+  let goal = 0, lean = 0, x = 0, vx = 0, swing = .1, vs = 0, lift = .24, open = 1 /* hangs lower while empty, clear of the word */, press = 0, now = -1, clock = 0, tail = Promise.resolve();
   const info = $('#prize'), go = $('#go'), grab = $('#grab'), stickB = $('#stick');
   let tween = null;
   const run = (ms, fn) => new Promise(ok => { tween = { ms: calm ? 1 : ms, t: 0, fn, ok }; wake(); });
@@ -224,7 +230,7 @@
     if (busy) return;
     busy = true; now = i ?? (now + 1) % prizes.length; press = 1; const p = prizes[now], deep = rest() + 3.2;
     grab.disabled = true; go.hidden = true; info.textContent = 'Picking…'; say('PICKING', '. . .');
-    await run(1050, t => { lift = ease(t); }); held = true; fill(p.name, p.images);
+    const from = lift; await run(1050, t => { lift = mix(from, 1, ease(t)); }); held = true; fill(p.name, p.images);
     if (!open) await run(260, t => { open = t; }); await run(300, t => { open = 1 - t; });
     await run(1250, t => { lift = 1 - ease(t); vs += (t > .5 ? 1 : 0) * .002; });
     say('TAP THE BALL', p.name.toUpperCase()); info.textContent = 'You got: ' + p.name; go.setAttribute('aria-label', 'See the ' + p.name.toLowerCase()); go.href = p.link.getAttribute('href'); go.hidden = false;
@@ -249,7 +255,7 @@
     const mx = clamp((spot.x - lastX) * 9, -7, 7), my = clamp((spot.y - lastY) * 9, -7, 7); lastX = spot.x; lastY = spot.y;
     if (spot.y < 3.6 && e.target === home) balls.forEach(b => { if (Math.hypot(b.x - spot.x, b.y - spot.y) < b.r + .35) { b.vx += mx * .5; b.vy += Math.abs(mx) * .25 + Math.max(0, my) * .5; b.vz -= .8; quiet = 0; } });
     const k2 = (-3.2 - o.z) / d.z, wx = o.x + d.x * k2, wy = o.y + d.y * k2, s = word.scale.x;
-    letters.forEach(l => { const near = e.target === home && Math.abs(l.m.position.x * s - wx) < .22 * s && Math.abs(wy - wordY) < .45 * s; if (near && !l.hot) l.v += 7; l.hot = near; });
+    letters.forEach(l => { const near = e.target === home && Math.abs(l.m.position.x * s - wx) < l.w * s && Math.abs(wy - wordY) < .45 * s; if (near && !l.hot) l.v += 7; l.hot = near; });
     home.style.cursor = e.target === home && onCase() ? 'pointer' : ''; wake();
   });
   home.addEventListener('pointerleave', () => { mouse.x = mouse.y = 0; });
@@ -275,7 +281,8 @@
     claw.rotation.z = calm ? 0 : swing * .25 - .02; box.rotation.z = -.09 - swing * .5 + (calm ? 0 : Math.sin(clock * 1.1) * .018); box.rotation.y = (calm ? 0 : mouse.x * .3) - .12; box.visible = held && lift < .985;
     arms.forEach(a => { a.rotation.z = open * .34 - .06; });
     stick.rotation.y = mix(stick.rotation.y, lean * .5, .25); press = Math.max(0, press - dt * 2.5); knob.position.z = .7 - Math.sin(press * Math.PI) * .14;
-    letters.forEach((l, i) => { l.v += (-l.s * 90 - l.v * 7) * dt; l.s += l.v * dt; l.m.position.z = l.s * .12; l.m.position.y = l.s * .05; l.m.rotation.y = l.s * .5; });
+    letters.forEach((l, i) => { l.v += (-l.s * 90 - l.v * 7) * dt; l.s += l.v * dt; l.m.position.z = l.s * .12 + i % 2 * .012; l.m.position.y = l.s * .05; l.m.rotation.y = l.s * .5; });
+    flash.offset.x = calm ? .6 : .56 - (clock % 5) * .2 + mouse.x * .03;
     word.rotation.set(-.1 - (calm ? 0 : mouse.y * .07), .2 + (calm ? 0 : mouse.x * .22), 0);
     if (quiet < 50) step(dt);
     cam.position.set(mix(cam.position.x, calm ? 0 : mouse.x * .7, .06), 7.3, DIST); cam.lookAt(0, 5.85, 0); cam.updateMatrixWorld();

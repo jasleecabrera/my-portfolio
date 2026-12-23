@@ -17,7 +17,7 @@ main { overflow-x: clip; }
 .lead { font-size: 1.1875rem; max-width: 34em; }
 .pill { display: inline-block; border: 1.5px solid currentColor; border-radius: 99px; padding: 10px 22px; font-weight: 650; font-size: 1rem; text-decoration: none; }
 .pill.solid { background: #fff; color: var(--dark); border-color: #fff; }
-.word { display: block; font: italic 500 clamp(5rem, 23vw, 23rem)/.95 var(--serif); letter-spacing: -.055em; }
+.mark { display: block; width: min(84vw, 1050px); height: auto; margin: 0 auto; }
 .by { display: block; font: 400 clamp(1.625rem, 3.300vw, 3rem)/1.2 var(--serif); letter-spacing: -.02em; }
 .job { font-weight: 650; }
 
@@ -30,7 +30,7 @@ html.locked { overflow: hidden; }
 .wall img { height: 27vh; width: auto; border-radius: 14px; }
 .gate::after { content: ""; position: absolute; inset: 0; background: radial-gradient(closest-side, var(--dark) 25%, transparent); }
 .gate-in { position: relative; z-index: 1; display: grid; justify-items: center; gap: 12px; text-align: center; }
-.gate .word { font-size: clamp(5rem, 19vw, 17rem); padding: 0 .1em .08em; } .gate .job { color: var(--peach); }
+.gate .mark { width: min(80vw, 860px); margin-bottom: 26px; } .gate .job { color: var(--peach); }
 #enter { position: relative; width: 180px; height: 180px; margin-top: 18px; display: grid; place-items: center; }
 #enter svg { position: absolute; inset: 0; animation: spin 18s linear infinite; border: 1.5px solid var(--peach); border-radius: 50%; }
 #enter text { fill: #fff; font-size: 15px; font-weight: 650; }
