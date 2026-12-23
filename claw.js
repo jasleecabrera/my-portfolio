@@ -228,7 +228,7 @@
     W = w; H = h; ren.setPixelRatio(Math.min(devicePixelRatio || 1, [1.75, 1.2, .8][level])); ren.setSize(W, H);
     cam.aspect = W / H; cam.updateProjectionMatrix();
     const was = half; half = VIEW / 2 * cam.aspect; unit = clamp(half / 5.2, .5, 1);
-    claw.scale.setScalar(unit); deskG.scale.setScalar(clamp(half / 3.5, .62, 1)); posts.forEach(([k, m]) => { m.position.x = k * (half * .9 - .2); m.visible = half > 5 || m.position.z > 0 && m.material === wall; });
+    claw.scale.setScalar(unit); deskG.scale.setScalar(clamp(half / 3.5, .62, 1)); posts.forEach(([k, m]) => { m.position.x = k * (m.position.z < 0 ? half * 1.08 : half * (half > 5 ? .9 : .97) - .2); m.visible = half > 5 || m.position.z > 0 && m.material === wall; });
     if (Math.abs(was - half) > .2 || !balls.length) { goal = clamp(goal, -reach(), reach()); pour(); quiet = 0; }
     wake();
   }
