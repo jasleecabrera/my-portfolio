@@ -45,7 +45,7 @@
   /* ---------- The word ----------
      Thick rounded letters in the same soft plastic as the balls. */
   const word = new T.Group(), letters = [], WORD_Z = -3.4; let wordY = 9; scene.add(word);
-  const pale = gloss('#DDE9FB', { envMapIntensity: .8, emissive: '#2F7FE0', emissiveIntensity: .13 }), deep = gloss('#0A2096', { envMapIntensity: .55, specularIntensity: .25, clearcoat: .06 });
+  const pale = gloss('#DDE9FB', { envMapIntensity: .8, emissive: '#2F7FE0', emissiveIntensity: .13 }), deep = gloss('#0B57E6', { envMapIntensity: .6, specularIntensity: .3, clearcoat: .08 });
   /* Even out the outline points so the rounded edges stay clean on tight curves */
   const even = path => { const out = []; path.getPoints(40).forEach(q => { if (!out.length || out[out.length - 1].distanceTo(q) > .006) out.push(q); }); while (out.length > 3 && out[0].distanceTo(out[out.length - 1]) < .006) out.pop(); return out; };
   LETTERS.glyphs.forEach((g, n) => {
@@ -97,7 +97,7 @@
     add(piston, new T.CylinderGeometry(.095, .095, .5, 18), blue, 0, .27, 0); add(piston, disc(.115, .07), yellow, 0, .52, 0); const rod = add(piston, new T.CylinderGeometry(.05, .05, 1, 14), chrome, 0, 0, 0); piston.position.set(.5, .72, 0); add(holder, new T.SphereGeometry(.13, 16, 12), navy, .5, .72, 0);
     arms.push({ arm, fore, piston, rod });
   }
-  /* grip 0: closed on a ball, 1: wide open */
+  /* grip -1: closed on a small ball, 0: on a full-size one, 1: wide open */
   function pose(grip) {
     arms.forEach(({ arm, fore, piston, rod }) => {
       const a = grip * .3 - .02; arm.rotation.z = a; fore.rotation.z = grip * .2;
@@ -107,7 +107,7 @@
   }
 
   /* ---------- The capsule: a round prize, clear on top ---------- */
-  const box = new T.Group(), R = 2.1; box.position.y = -2.85; claw.add(box);
+  const box = new T.Group(), R = 2.1, SMALL = .46; /* its size among the other balls */ box.position.y = -2.85; claw.add(box);
   const glass = new T.MeshPhysicalMaterial({ color: '#E3F3FF', transparent: true, opacity: .2, roughness: .04, clearcoat: 1, depthWrite: false, side: T.DoubleSide });
   const split = Math.PI * .6, ry = R * Math.cos(split), rr = R * Math.sin(split);
   add(box, new T.SphereGeometry(R, 56, 36, 0, Math.PI * 2, 0, split), glass, 0, 0, 0, false).renderOrder = 5;
@@ -257,12 +257,13 @@
   }
   const axis = new T.Vector3();
   function step(dt, turn = true) {
-    const px = claw.position.x, py = claw.position.y + box.position.y * unit - FLOOR, low = busy && py < 4.2; let top = 0;
+    const low = busy && lift > .3, cy = claw.position.y - FLOOR, reachX = (open > 0 ? mix(2.2, 3.2, open) : 2.2) * mix(.5, 1, clamp((grow - SMALL) / (1 - SMALL) + Math.max(0, open), 0, 1)) * unit; let top = 0;
+    const touch = low ? [[0, cy - 2.6 * unit, held ? R * grow * unit : 0], [reachX, cy - 2.9 * unit, .3 * unit], [-reachX, cy - 2.9 * unit, .3 * unit]] : [];
     for (const b of balls) {
       b.ox = b.x; b.oy = b.y; b.oz = b.z; b.vy -= 20 * dt; b.vx *= .992; b.vz *= .992; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
-      if (low) { /* the case pushes the balls aside */
-        const dx = b.x - px, dy = b.y - py, d = Math.hypot(dx / 1.5, dy), R = 1.5 + b.r;
-        if (d < R && d > .01) { const f = (R - d) * 9; b.vx += dx / d * f * dt * 9; b.vy += Math.max(0, dy) / d * f * dt * 6; }
+      for (const [tx, ty, tr] of touch) { /* the claw nudges the balls it reaches between */
+        const dx = b.x - claw.position.x - tx, dy = b.y - ty, dz = b.z, d = Math.hypot(dx, dy, dz), r = tr + b.r;
+        if (tr && d < r && d > .01) { const f = (r - d) * 60 * dt; b.vx += dx / d * f; b.vy += Math.max(0, dy) / d * f; b.vz += dz / d * f; }
       }
     }
     for (let k = 0; k < 3; k++) for (let i = 0; i < balls.length; i++) {
@@ -314,19 +315,23 @@
   const reach = () => Math.max(.3, half - 2.6 * unit), rest = () => 6 + 3.05 * unit;
 
   /* ---------- Playing ---------- */
-  let goal = 0, lean = 0, x = 0, vx = 0, swing = .1, vs = 0, lift = .1, open = 1, twist = 0, was = .1, press = 0, now = -1, clock = 0, tail = Promise.resolve();
+  let goal = 0, lean = 0, x = 0, vx = 0, swing = .1, vs = 0, lift = .1, open = 1, twist = 0, was = .1, press = 0, grow = 1, now = -1, clock = 0, tail = Promise.resolve();
   const info = $('#prize'), go = $('#go'), grab = $('#grab'), stickB = $('#stick');
   let tween = null;
   const run = (ms, fn) => new Promise(ok => { tween = { ms: calm ? 1 : ms, t: 0, fn, ok }; wake(); });
   const ease = t => t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
   async function pickNext(i) {
     if (busy) return;
-    busy = true; now = i ?? (now + 1) % prizes.length; press = 1; const p = prizes[now], deep = rest() + 3.2;
+    busy = true; now = i ?? (now + 1) % prizes.length; press = 1; const p = prizes[now];
     grab.disabled = true; go.hidden = true; info.textContent = 'Picking…'; say('PICKING', '. . .', 'spin');
-    const from = lift; await run(1150, t => { lift = mix(from, 1, ease(t)); twist = ease(t) * Math.PI * 2; if (!held) open = 1 + Math.sin(t * Math.PI) * .25; }); twist = 0; held = true; fill(p.name, p.images);
-    if (!open) await run(260, t => { open = t; }); await run(420, t => { open = 1 - (1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2); }); /* snaps shut and settles */ open = 0;
-    await run(1250, t => { lift = 1 - ease(t); vs += (t > .5 ? 1 : 0) * .002; });
-    say('TAP THE BALL', p.name.toUpperCase(), 'win'); info.textContent = 'You got: ' + p.name; go.setAttribute('aria-label', 'See the ' + p.name.toLowerCase()); go.href = p.link.getAttribute('href'); go.hidden = false;
+    if (held) await run(280, t => { grow = mix(1, SMALL, ease(t)); }); /* the ball shrinks back to the size of the others */
+    const from = lift, had = held; await run(1150, t => { const turn = ease(Math.min(1, t / .6)); lift = mix(from, 1, ease(t)); twist = turn * Math.PI * 2; if (!had) open = 1 - Math.sin(turn * Math.PI) * .7; }); twist = 0;
+    if (had) await run(300, t => { open = t; grow = mix(SMALL, .12, t); }); /* put it back in the pile */
+    fill(p.name, p.images); held = true;
+    await run(480, t => { grow = mix(.12, SMALL, Math.min(1, t * 1.6)); open = 1 - (1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2); }); open = 0;
+    await run(1050, t => { lift = 1 - ease(t); vs += (t > .5 ? 1 : 0) * .002; });
+    const grown = run(520, t => { grow = mix(SMALL, 1, 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2); }); /* and grows to show what is inside */
+    say('TAP THE BALL', p.name.toUpperCase(), 'win'); info.textContent = 'You got: ' + p.name; go.setAttribute('aria-label', 'See the ' + p.name.toLowerCase()); go.href = p.link.getAttribute('href'); await grown; go.hidden = false;
     busy = false; grab.disabled = false;
   }
   grab.addEventListener('click', () => pickNext());
@@ -370,9 +375,9 @@
     if (lean && !busy) goal = clamp(goal + lean * dt * 6, -reach(), reach());
     const ax = (goal - x) * 26 - vx * 8; vx += ax * dt; x += vx * dt;
     vs += ((-swing + .09 - vx * .035) * 24 - vs * 2.4) * dt; swing += vs * dt;
-    claw.position.set(x, rest() - lift * (rest() - 2.5 * unit), 0);
-    claw.rotation.z = calm ? 0 : swing * .25 - .02; box.rotation.z = -.09 - swing * .5 + (calm ? 0 : Math.sin(clock * 1.1) * .018); box.rotation.y = (calm ? 0 : mouse.x * .3) - .12 + twist; box.visible = held && lift < .985;
-    head.rotation.y = twist; pose(open + (calm || busy || held ? 0 : Math.sin(clock * 1.7) * .06)); cable.scale.y = Math.max(.2, (16 - claw.position.y) / unit - 2.62) / COIL;
+    claw.position.set(x, rest() - lift * (rest() - FLOOR - 3.7 * unit), 0);
+    claw.rotation.z = calm ? 0 : swing * .25 - .02; box.rotation.z = -.09 - swing * .5 + (calm ? 0 : Math.sin(clock * 1.1) * .018); box.rotation.y = (calm ? 0 : mouse.x * .3) - .12 + twist; box.visible = held; box.scale.setScalar(grow); box.position.y = mix(-2.55, -2.85, clamp((grow - SMALL) / (1 - SMALL), 0, 1));
+    head.rotation.y = twist; { const shut = held ? Math.min(.2, (grow - SMALL) / (1 - SMALL) - 1) : -1; pose(mix(Math.max(-1, shut), 1, open) + (calm || busy || held ? 0 : Math.sin(clock * 1.7) * .06)); } cable.scale.y = Math.max(.2, (16 - claw.position.y) / unit - 2.62) / COIL;
     cog.rotation.z += (lift - was) * 14 + (calm ? 0 : dt * .5); was = lift;
     glow.emissive.set(show.mode === 'spin' ? '#FFC93C' : show.mode === 'win' ? '#7DF07A' : '#7CD0FF'); glow.emissiveIntensity = calm ? 1 : .85 + Math.sin(clock * (show.mode === 'spin' ? 14 : 3)) * .3;
     stick.rotation.y = mix(stick.rotation.y, lean * .5, .25); press = Math.max(0, press - dt * 2.5); knob.position.z = .7 - Math.sin(press * Math.PI) * .14;
