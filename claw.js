@@ -121,7 +121,7 @@
   const bin = new T.Group(); scene.add(bin);
   const pane = new T.MeshPhysicalMaterial({ color: '#FFB27A', transparent: true, opacity: .14, roughness: .05, clearcoat: 1, depthWrite: false });
   add(bin, new T.PlaneGeometry(60, 3), pane, 0, 1.3, 1.62, false).renderOrder = 6;
-  const back = add(bin, new T.PlaneGeometry(60, 4), gloss('#EE6C1E', { envMapIntensity: .4 }), 0, 1, -1.75, false); back.receiveShadow = true;
+  const back = add(bin, new T.PlaneGeometry(60, 4), gloss('#FFD2AC', { envMapIntensity: .3 }), 0, 1, -1.75, false); back.receiveShadow = true;
   add(bin, new T.BoxGeometry(60, .16, .16), gloss('#FFA562', { transparent: true, opacity: .8 }), 0, 2.86, 1.62); add(bin, new T.BoxGeometry(60, .16, .2), gloss(C.main), 0, 3.02, -1.7);
   const deskG = new T.Group(); scene.add(deskG); deskG.position.set(0, 2, 3); deskG.rotation.x = -.5;
   /* Frosted glass: the balls behind it show through, blurred */
@@ -139,11 +139,22 @@
   const knob = add(deskG, new T.CylinderGeometry(.42, .44, .26, 40), gloss(C.yellow), 1.8, 0, .7); knob.rotation.x = Math.PI / 2;
 
   /* ---------- The balls ---------- */
-  /* Reaction emojis. The face is projected on the front and the back of the ball. */
-  const faces = Emoji.KINDS.map(kind => gloss('#fff', { roughness: .25, map: art(512, 512, x => {
-    const [a, b] = Emoji.COLORS[kind], g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(.08, a); g.addColorStop(.92, b); x.fillStyle = g; x.fillRect(0, 0, 512, 512);
-    x.save(); x.translate(256, 256); x.scale(262, 262); Emoji.FACES[kind](x); x.restore();
-  }) }));
+  /* Reaction emojis in tinted glass: a see-through body, a solid face and a bright rim.
+     They blend by hand (not `transparent`) so the frosted console can still see them.
+     The face is projected on the front and the back of the ball. */
+  const faces = Emoji.KINDS.map(kind => {
+    const m = gloss('#fff', { roughness: .08, clearcoatRoughness: .03, envMapIntensity: 1.3, blending: 5, blendSrc: 204, blendDst: 205, blendSrcAlpha: 201, blendDstAlpha: 205, map: art(512, 512, x => {
+      const [a, b] = Emoji.COLORS[kind], g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(.08, a); g.addColorStop(.92, b); x.globalAlpha = .7; x.fillStyle = g; x.fillRect(0, 0, 512, 512); x.globalAlpha = 1;
+      x.save(); x.translate(256, 256); x.scale(262, 262); Emoji.FACES[kind](x); x.restore();
+    }) });
+    m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `
+      float rim = pow(1. - saturate(dot(normalize(normal), normalize(vViewPosition))), 2.6);
+      vec3 glint = max(outgoingLight - totalDiffuse, vec3(0.));
+      outgoingLight += (diffuseColor.rgb * .5 + .35) * rim;
+      diffuseColor.a = saturate(diffuseColor.a + rim * .55 + dot(glint, vec3(.4)));
+      #include <opaque_fragment>`); };
+    return m;
+  });
   const ORDER = [3, 1, 0, 4, 2, 3, 1, 5, 0, 6, 4, 1, 2, 0];
   const ballGeo = new T.SphereGeometry(1, 40, 28), bp = ballGeo.attributes.position, bu = ballGeo.attributes.uv; let balls = [], half = 8, quiet = 0, busy = false;
   for (let i = 0; i < bp.count; i++) bu.setXY(i, (bp.getZ(i) < 0 ? -1 : 1) * bp.getX(i) * .5 + .5, bp.getY(i) * .5 + .5);
@@ -186,7 +197,7 @@
       const s = Math.hypot(b.vx, b.vz); top = Math.max(top, Math.hypot(b.x - b.ox, b.y - b.oy, b.z - b.oz) / dt);
       if (turn && s > .15) { axis.set(b.vz / s, 0, -b.vx / s); b.m.rotateOnWorldAxis(axis, s / b.r * dt); }
       else if (turn) b.m.quaternion.slerp(b.q, .06); /* settle face up */
-      b.m.position.set(b.x, b.y, b.z);
+      b.m.position.set(b.x, b.y, b.z); b.m.renderOrder = 10 + b.z; /* far ones first, so they show through */
     }
     quiet = top < .6 && !low ? quiet + 1 : 0;
   }
