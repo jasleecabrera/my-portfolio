@@ -177,7 +177,6 @@ main { overflow-x: clip; }
 .funnel b { font-size: 1.625rem; letter-spacing: -.035em; line-height: 1.15; color: var(--dark); } .funnel .lit { color: #fff; background: linear-gradient(rgba(255, 255, 255, .3), transparent 14%), linear-gradient(#4C8DFF, #2459E0); } .funnel .lit b { color: #fff; } .funnel li:nth-child(2).lit { background: linear-gradient(rgba(255, 255, 255, .3), transparent 14%), linear-gradient(#2F6BF0, #1C46CF); } .funnel li:nth-child(3).lit { background: linear-gradient(rgba(255, 255, 255, .25), transparent 14%), linear-gradient(#1C46CF, #14309C); } .funnel li:nth-child(4).lit { background: linear-gradient(rgba(255, 255, 255, .5), transparent 14%), linear-gradient(#FFD75F, #F7B829); color: var(--dark); } .funnel li:nth-child(4).lit b { color: var(--dark); }
 
 /* ===== Project pages (the work folder) ===== */
-@view-transition { navigation: auto; }
 ::view-transition-group(capsule) { animation-duration: .55s; animation-timing-function: cubic-bezier(.3, .9, .3, 1); }
 .project .capsule { margin: 0 auto; }
 .cover { position: relative; overflow: hidden; color: #fff; --rays: repeating-conic-gradient(from 0deg at 76% 54%, rgba(255, 255, 255, .09) 0 7.5deg, transparent 7.5deg 15deg); --sheet: linear-gradient(#1C46CF, #2F6BF0); background: var(--rays), var(--sheet); } .on-navy { --sheet: linear-gradient(#0F1D68, #1C46CF); } .on-sky { --sheet: linear-gradient(#5DB9F8, #A6DCFF); color: var(--ink); }
@@ -229,4 +228,4 @@ dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; border
   .controls { grid-template-columns: auto minmax(0, 1fr); padding: 0; } .joy { width: 88px; height: 88px; } .joy i { width: 66px; height: 66px; } .press { grid-column: 1 / -1; justify-content: space-between; text-align: left; } .press { gap: 14px; } .press i { width: 92px; height: 92px; border-width: 10px; } .press b { font-size: min(5vw, 1.250rem); } .press span { min-width: 0; font-size: min(3.700vw, 1rem); } .contact .cat { margin-left: -20px; }
 }
 @media (max-width: 480px) { dialog p { width: 100%; } dialog .pill { flex: 1; padding-inline: 8px; } }
-@media (prefers-reduced-motion: reduce) { html.ready { scroll-behavior: auto; } @view-transition { navigation: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { html.ready { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
