@@ -34,12 +34,13 @@
   }
   const slab = (w, h, d, r, bevel = .04, hole) => { const s = round(w, h, r); if (hole) s.holes.push(round(w - hole * 2, h - hole * 2, Math.max(.02, r - hole), new T.Path())); const g = new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 4, curveSegments: 10 }); g.translate(0, 0, -d / 2); return g; };
   const tube = (pts, r) => new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p))), 28, r, 12);
+  const lettered = []; /* textures with text on them, painted again once the fonts are in */
   function art(w, h, draw) {
     const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
-    t.paint = f => { x.clearRect(0, 0, w, h); f(x); t.needsUpdate = true; }; t.paint(draw); return t;
+    t.paint = f => { x.clearRect(0, 0, w, h); f(x); t.needsUpdate = true; }; const plain = x.font; t.paint(draw); if (x.font !== plain) lettered.push(() => t.paint(draw)); return t;
   }
-  const FONT = '"Mona Sans", system-ui, sans-serif';
-  const label = (x, s, px, cx, cy, color, max) => { x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `800 ${px}px ${FONT}`; const w = x.measureText(s).width; if (max && w > max) x.font = `800 ${px * max / w}px ${FONT}`; x.fillText(s, cx, cy); };
+  const FAT = '"Bagel Fat One", system-ui, sans-serif', PIXEL = '"Pixelify Sans", ui-monospace, monospace';
+  const label = (x, s, px, cx, cy, color, max) => { x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `400 ${px}px ${FAT}`; const w = x.measureText(s).width; if (max && w > max) x.font = `400 ${px * max / w}px ${FAT}`; x.fillText(s, cx, cy); };
   const face = (to, w, h, map, x, y, z) => add(to, new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map, transparent: true }), x, y, z, false);
 
   /* ---------- The word ----------
@@ -148,7 +149,7 @@
   const paper = gloss('#fff', { roughness: .5, clearcoat: .2 });
   function card(w, h, map, x, y, z, turn) { const g = new T.Group(); add(g, slab(w, h, .04, .07, .015), paper); face(g, w - .12, h - .12, map, 0, 0, .04); g.position.set(x, y, z); g.rotation.z = turn; inside.add(g); return g; }
   const note = art(256, 256, x => { x.fillStyle = C.yellow; x.fillRect(0, 0, 256, 256); x.strokeStyle = C.dark; x.lineWidth = 9; x.lineCap = 'round'; x.beginPath(); x.arc(128, 92, 44, 2.4, 7.02); x.moveTo(108, 146); x.lineTo(148, 146); x.moveTo(114, 164); x.lineTo(142, 164); x.stroke(); label(x, 'Idea', 54, 128, 212, C.dark); });
-  const type = art(256, 256, x => { x.fillStyle = C.dark; x.fillRect(0, 0, 256, 256); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'italic 600 150px "Playfair Display", Georgia, serif'; x.fillText('Aa', 124, 124); });
+  const type = art(256, 256, x => { x.fillStyle = C.dark; x.fillRect(0, 0, 256, 256); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `400 140px ${FAT}`; x.fillText('Aa', 124, 124); });
   let version = 0;
   /* While the ball comes into the prize box, the part still above the opening is cut away so it never shows through the glass. */
   const lid = { normal: new T.Vector3(0, -1, 0), constant: 1e4 }; ren.localClippingEnabled = true;
@@ -215,7 +216,7 @@
   const NAMES = [...document.querySelectorAll('#prizes li')].map(li => li.dataset.name.toUpperCase());
   const BITS = Array.from({ length: 26 }, (_, i) => { const a = i * 2.4, v = 190 + i * 53 % 230; return [Math.cos(a) * v * 1.25, Math.sin(a) * v - 150, ['#FFC93C', '#7CC8FF', '#FFFFFF', '#FF6B57', '#5CCB55'][i % 5], 8 + i % 3 * 4]; });
   const spell = (x, s, px, cy, color, move) => { /* one letter at a time; move(i) gives [height, opacity] */
-    x.fillStyle = color; x.textBaseline = 'middle'; x.textAlign = 'left'; x.font = `800 ${px}px ${FONT}`; let w = x.measureText(s).width; if (w > 510) { x.font = `800 ${px * 510 / w}px ${FONT}`; w = 510; }
+    x.fillStyle = color; x.textBaseline = 'middle'; x.textAlign = 'left'; x.font = `700 ${px}px ${PIXEL}`; let w = x.measureText(s).width; if (w > 510) { x.font = `700 ${px * 510 / w}px ${PIXEL}`; w = 510; }
     for (let i = 0; i < s.length; i++) { const [y, o] = move(i); x.globalAlpha = o; x.fillText(s[i], 280 - w / 2 + x.measureText(s.slice(0, i + 1)).width - x.measureText(s[i]).width, cy + y); } x.globalAlpha = 1;
   };
   const draw = () => screen.paint(x => {
@@ -258,7 +259,7 @@
     g => { add(g, slab(1.05, .62, .16, .06), P.navy, 0, -.16, 0); const t = new T.Group(); t.position.set(-.5, .2, 0); t.rotation.z = .3; g.add(t); add(t, slab(1.05, .17, .16, .03), P.navy, .52, .07, 0); for (let i = 0; i < 4; i++) { add(t, cut([[0, 0], [.12, 0], [.2, .15], [.08, .15]], .02), P.white, .08 + i * .25, 0, .12); add(g, cut([[0, 0], [.12, 0], [.04, .13], [-.08, .13]], .02), P.white, -.38 + i * .25, .0, .12); } }, /* clapperboard */
     g => { add(g, slab(1, .95, .16, .2), P.sky); for (const [x, y] of [[-.24, -.22], [.2, -.12]]) { add(g, new T.SphereGeometry(.13, 20, 14), P.white, x, y, .16); add(g, rod(.035, .5), P.white, x + .1, y + .26, .16); } add(g, cut([[-.17, .24], [.33, .34], [.33, .2], [-.17, .1]], .06), P.white, 0, .04, .16); }, /* music */
     g => { add(g, cut([[0, -.62], [.3, 0], [.2, .4], [-.2, .4], [-.3, 0]], .16, [0, .04, .08]), P.white); add(g, slab(.56, .2, .24, .05), P.blue, 0, .52, 0); add(g, slab(.03, .4, .02, .01, .005), P.navy, 0, -.26, .13); }, /* pen nib */
-    g => { add(g, slab(.95, .95, .2, .2), P.yellow); pic(g, .8, .8, .15, 256, 256, x => { x.fillStyle = '#14257F'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `800 170px ${FONT}`; x.fillText('Aa', 128, 136); }); }, /* type */
+    g => { add(g, slab(.95, .95, .2, .2), P.yellow); pic(g, .8, .8, .15, 256, 256, x => { x.fillStyle = '#14257F'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `400 158px ${FAT}`; x.fillText('Aa', 128, 136); }); }, /* type */
     g => { add(g, slab(1.25, .64, .22, .31), P.green); add(g, rod(.24, .16), P.white, .29, 0, .18).rotation.x = Math.PI / 2; }, /* toggle switch */
     g => { ['navy', 'blue', 'sky', 'white'].forEach((c, i) => { const m = add(g, slab(.82, .82, .07, .1, .02), P[c], 0, -.36 + i * .24, 0); m.rotation.set(-1.05, 0, .785, 'XYZ'); }); }, /* layers */
     g => { add(g, tube([[-.55, -.35, 0], [-.4, .3, 0], [0, .42, 0], [.4, .3, 0], [.55, -.35, 0]], .045), P.white); add(g, rod(.02, 1.2), P.ice, 0, .42, 0).rotation.z = Math.PI / 2; for (const [x, y] of [[-.55, -.35], [.55, -.35], [0, .42]]) add(g, slab(.2, .2, .16, .03, .015), P.blue, x, y, 0); for (const x of [-.6, .6]) add(g, new T.SphereGeometry(.09, 18, 14), P.coral, x, .42, 0); }, /* bezier curve */
@@ -543,5 +544,5 @@
 
   home.prepend(canvas); home.classList.add('on'); size(); new ResizeObserver(size).observe(home);
   const begin = () => { say('PRESS THE', 'YELLOW BUTTON'); };
-  begin(); document.fonts.ready.then(() => { if (now < 0) begin(); });
+  begin(); Promise.allSettled([document.fonts.load(`400 40px ${FAT}`), document.fonts.load(`700 40px ${PIXEL}`)]).then(() => { lettered.forEach(f => f()); if (now < 0) begin(); wake(); });
 })();
