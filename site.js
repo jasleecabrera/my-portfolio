@@ -24,6 +24,15 @@
   img.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
   img.addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 40) step(-Math.sign(d)); });
 
+  /* The menu: hidden over the claw machine and over the top of a project page, there for the rest. It marks the part you are in. */
+  const menu = $('.menu'), home = $('#home');
+  const peek = () => { const on = scrollY > (home ? home.offsetHeight * .7 : 220); menu.classList.toggle('on', on); menu.inert = !on; };
+  addEventListener('scroll', peek, { passive: true }); addEventListener('resize', peek); peek();
+  if (home) {
+    const links = $$('.menu a[href^="#"]'), io = new IntersectionObserver(es => es.forEach(e => { const a = links.find(l => l.hash === '#' + e.target.id); if (e.isIntersecting) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }), { rootMargin: '-45% 0px -54%' });
+    for (const l of links) if (l.hash !== '#home') io.observe($(l.hash));
+  }
+
   /* Drag between the wireframe and the finished claw */
   const split = $('.split'); if (!split) return; /* the rest is for the home page */
   const cut = split.querySelector('input');

@@ -29,6 +29,8 @@
   <script src="play.js" defer></script>
 </head>
 <body>
+<!-- The menu slides in once the claw machine is out of view (site.js) -->
+<nav class="menu" aria-label="Menu"><a class="me" href="#home">Jaslee</a><a href="#work">Work</a><a href="#about">About</a><a href="#contact" class="yes">Contact</a></nav>
 <main>
   <!-- ========== HOME: a 3D claw machine (claw.js) ========== -->
   <section class="home" id="home">
@@ -48,6 +50,7 @@
     <button class="hot" type="button" id="stick" aria-label="Joystick. Use the left and right arrow keys to move the claw."></button>
     <button class="hot" type="button" id="grab" aria-label="Pick the next one"></button>
     <a class="hot" id="go" href="#work" hidden></a>
+    <a class="skip" href="#work" aria-label="See my work"><span>See my work</span><span>Work</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6 12.5l6 6 6-6"/></svg></a>
   </section>
 
   <!-- ========== ABOUT: standing behind the row of brands ========== -->
