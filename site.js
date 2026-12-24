@@ -25,13 +25,14 @@
 
   /* The tools: balls that fall into the tray and can be thrown */
   const tray = $('.tray');
+  tray.querySelectorAll('li').forEach(li => li.addEventListener('pointerdown', () => { $('.name').textContent = li.textContent; })); /* on phones the name shows under the balls */
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { $('.shake').parentElement.remove(); return; }
   tray.classList.add('live');
   let w = 0, h = 0, r = 0, seen = false, on = false, last = 0;
   const balls = [...tray.querySelectorAll('li')].map((el, i) => ({ el, i, x: 0, y: 0, vx: 0, vy: 0, a: 0, held: null }));
   function fit() {
     const first = !w; w = tray.clientWidth; h = tray.clientHeight - 46;
-    r = Math.min(66, Math.max(39, Math.sqrt(w * h / balls.length) * .4)); tray.style.setProperty('--b', r * 2 + 'px');
+    r = Math.min(72, Math.max(41, Math.sqrt(w * h / balls.length) * .4)); tray.style.setProperty('--b', r * 2 + 'px');
     const cols = Math.max(2, Math.floor(w / (r * 2.2)));
     if (first) balls.forEach(b => { b.x = r + (w - 2 * r) * ((b.i % cols) + .5) / cols + (b.i % 3 - 1) * 5; b.y = -r - Math.floor(b.i / cols) * r * 2.3 - (b.i % 2) * 20; b.vx = (b.i % 5 - 2) * 30; });
     start();
@@ -53,7 +54,7 @@
         if (v < 0) { const k = v * (v < -60 ? .68 : .5); a.vx += nx * k; a.vy += ny * k; b.vx -= nx * k; b.vy -= ny * k; }
       }
     }
-    for (const b of balls) { b.vx *= .995; const tilt = Math.sin(b.a) * 16; b.el.style.transform = `translate(${b.x - r}px, ${b.y - r}px) rotate(${tilt}deg)`; if (b.held || Math.abs(b.vx) + Math.abs(b.vy) > 14) busy = true; }
+    for (const b of balls) { b.vx *= .995; const tilt = Math.sin(b.a) * 9; b.el.style.transform = `translate(${b.x - r}px, ${b.y - r}px) rotate(${tilt}deg)`; if (b.held || Math.abs(b.vx) + Math.abs(b.vy) > 14) busy = true; }
     still = busy ? 0 : still + 1;
     if (still > 90) on = false; else requestAnimationFrame(step);
   }
