@@ -503,7 +503,9 @@
     if (onCase()) { pickNext(); return; }
     if (onCat()) { pet(); return; }
     const hit = ray.intersectObjects(balls.map(b => b.m))[0], b = hit && balls.find(b => { for (let o = hit.object; o; o = o.parent) if (o === b.m) return true; });
-    if (b) { b.vy += 9; b.vx += (rnd() - .5) * 5; quiet = 0; }
+    if (b) { b.vy += 9; b.vx += (rnd() - .5) * 5; quiet = 0; return; }
+    const d = ray.ray.direction, o = ray.ray.origin, k = (WORD_Z - o.z) / d.z, x = o.x + d.x * k, y = o.y + d.y * k, size = word.scale.x;
+    letters.forEach(l => { if (Math.abs(l.m.position.x * size - x) < l.w * size && Math.abs(y - wordY) < .55 * size) { l.v += 12; wake(); } });
   });
 
   /* ---------- Drawing ---------- */

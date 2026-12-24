@@ -14,6 +14,7 @@
   <script src="letters.js" defer></script>
   <script src="claw.js" defer></script>
   <script src="site.js" defer></script>
+  <script src="play.js" defer></script>
 </head>
 <body>
 <main>
@@ -50,10 +51,11 @@
         <div class="who"><img src="images/jaslee-laptop.webp" width="1120" height="1258" alt="Jaslee laughing and holding a laptop, popping out of a prize capsule"></div>
         <img src="images/parts/front-blue.webp" width="900" height="900" alt="">
         <span class="hello">hello</span>
+        <button class="tap" type="button" aria-label="Pop the capsule open again"></button>
       </div>
     </div>
     <div class="wrap">
-      <div class="tray-head"><h2>My tools</h2><p>Go on, grab one and throw it.</p></div>
+      <div class="tray-head"><h2>My tools</h2><p>Grab one and throw it, or <button class="shake" type="button">shake them all</button></p></div>
       <!-- EDIT: one <li> for each tool. site.js turns them into balls you can throw. -->
       <div class="tray"><ul class="tools"><li>Illustrator</li><li>Photoshop</li><li>Lightroom</li><li>Premiere Pro</li><li>After Effects</li><li>Figma</li><li>Canva</li><li>Affinity</li><li>Blender</li><li>CapCut</li><li>VS Code</li><li>Gemini</li><li>Magnific</li><li>ChatGPT</li></ul></div>
     </div>
@@ -63,16 +65,16 @@
   <section class="past" id="experience">
     <div class="wrap">
       <div class="side">
-        <h2>Experience</h2>
+        <div><h2>Experience</h2><p class="hint" id="punched" aria-live="polite">Punch the star on all 4 tickets.</p></div>
         <div class="pass"><h3>Bachelor of Science in Computer Engineering</h3><p>Polytechnic University of the Philippines</p><span class="when">October 2021 to October 2025</span></div>
       </div>
       <div class="printer">
         <!-- EDIT: copy an <li> to add a job -->
     <ol class="tickets">
-      <li class="ticket"><span class="when">September 2025 to present</span><div><h3>Multimedia Artist</h3><p>U-BIX Corporation, full-time</p></div><ul><li>Run social media from first idea to final post for U-BIX Corporation, Coffee Tonya, Bravo Hotel, Munting Paraiso and Pivo Praha.</li><li>Lead editor for video and static content across all these brands, for B2B and B2C ad campaigns.</li><li>Lay out magazines, brochures, promotional materials and event tarpaulins for U-BIX Corporation and Coffee Tonya.</li></ul></li>
-      <li class="ticket"><span class="when">November 2023 to June 2025</span><div><h3>Graphic Designer</h3><p>Municipality of San Jose Del Monte City, contractual</p></div><ul><li>Directed the visual branding and live technical work for 3 seasons of the Inter-Barangay Basketball League, including LED wall visuals and opening ceremonies.</li><li>Designed tarpaulins and event posters for community and local government projects.</li><li>Produced content for the official LGU social media pages.</li></ul></li>
-      <li class="ticket"><span class="when">August to October 2024</span><div><h3>Technical Designer</h3><p>Hooli Software Inc., internship</p></div><ul><li>Rebuilt UI/UX designs from Adobe XD in Figma.</li><li>Designed and scheduled social media content for a US-based client.</li></ul></li>
-      <li class="ticket"><span class="when">August to October 2023</span><div><h3>Graphic Designer</h3><p>Highly Succeed Inc., internship</p></div><ul><li>Intern Leader of the GFX Department, guiding fellow creatives and overseeing the visual output.</li><li>Designed custom icons for UI/UX interfaces.</li></ul></li>
+      <li class="ticket"><button class="punch" type="button" aria-pressed="false" aria-label="Punch the Multimedia Artist ticket">★</button><span class="when">September 2025 to present</span><div><h3>Multimedia Artist</h3><p>U-BIX Corporation, full-time</p></div><ul><li>Run social media from first idea to final post for U-BIX Corporation, Coffee Tonya, Bravo Hotel, Munting Paraiso and Pivo Praha.</li><li>Lead editor for video and static content across all these brands, for B2B and B2C ad campaigns.</li><li>Lay out magazines, brochures, promotional materials and event tarpaulins for U-BIX Corporation and Coffee Tonya.</li></ul></li>
+      <li class="ticket"><button class="punch" type="button" aria-pressed="false" aria-label="Punch the Graphic Designer ticket">★</button><span class="when">November 2023 to June 2025</span><div><h3>Graphic Designer</h3><p>Municipality of San Jose Del Monte City, contractual</p></div><ul><li>Directed the visual branding and live technical work for 3 seasons of the Inter-Barangay Basketball League, including LED wall visuals and opening ceremonies.</li><li>Designed tarpaulins and event posters for community and local government projects.</li><li>Produced content for the official LGU social media pages.</li></ul></li>
+      <li class="ticket"><button class="punch" type="button" aria-pressed="false" aria-label="Punch the Technical Designer ticket">★</button><span class="when">August to October 2024</span><div><h3>Technical Designer</h3><p>Hooli Software Inc., internship</p></div><ul><li>Rebuilt UI/UX designs from Adobe XD in Figma.</li><li>Designed and scheduled social media content for a US-based client.</li></ul></li>
+      <li class="ticket"><button class="punch" type="button" aria-pressed="false" aria-label="Punch the Graphic Designer ticket">★</button><span class="when">August to October 2023</span><div><h3>Graphic Designer</h3><p>Highly Succeed Inc., internship</p></div><ul><li>Intern Leader of the GFX Department, guiding fellow creatives and overseeing the visual output.</li><li>Designed custom icons for UI/UX interfaces.</li></ul></li>
     </ol>
       </div>
     </div>
@@ -82,7 +84,7 @@
   <section class="honors" id="leadership">
     <div class="wrap">
       <div class="board">
-        <img class="cat" src="images/parts/cat.webp" width="706" height="820" alt="The lucky calico cat from the claw machine" loading="lazy">
+        <button class="cat" type="button" aria-label="Pet the cat"><img src="images/parts/cat.webp" width="706" height="820" alt="" loading="lazy"></button>
         <div class="screen">
           <h2>Leadership board</h2>
           <ul>
@@ -94,13 +96,13 @@
           </ul>
         </div>
       </div>
-      <h2 class="mid">Awards</h2>
+      <div class="mid"><h2>Awards</h2><p class="led" id="coins" aria-live="polite">Tap the coins <b>0/5</b></p></div>
       <ul class="shelf">
-        <li><img src="images/parts/coin.webp" width="229" height="300" alt="" loading="lazy"><div><h3>Gawad Tanglaw 2025: Natatanging Iskolar ng Bayan</h3><p>Polytechnic University of the Philippines</p><small>2025</small></div></li>
-        <li><img src="images/parts/coin.webp" width="229" height="300" alt="" loading="lazy"><div><h3>Service Award</h3><p>Polytechnic University of the Philippines</p><small>2024 and 2025</small></div></li>
-        <li><img src="images/parts/coin.webp" width="229" height="300" alt="" loading="lazy"><div><h3>Innovative Leadership Award</h3><p>Alliances of Computer Engineering Students</p><small>2024</small></div></li>
-        <li><img src="images/parts/coin.webp" width="229" height="300" alt="" loading="lazy"><div><h3>Outstanding Commitment Award</h3><p>Alliances of Computer Engineering Students</p><small>2023</small></div></li>
-        <li><img src="images/parts/coin.webp" width="229" height="300" alt="" loading="lazy"><div><h3>Adviser's Choice Award</h3><p>Alliances of Computer Engineering Students</p><small>2023</small></div></li>
+        <li><button class="coin" type="button" aria-pressed="false" aria-label="Collect the coin for Gawad Tanglaw 2025: Natatanging Iskolar ng Bayan"><img src="images/parts/coin.webp" width="229" height="300" alt="" loading="lazy"></button><div><h3>Gawad Tanglaw 2025: Natatanging Iskolar ng Bayan</h3><p>Polytechnic University of the Philippines</p><small>2025</small></div></li>
+        <li><button class="coin" type="button" aria-pressed="false" aria-label="Collect the coin for Service Award"><img src="images/parts/coin.webp" width="229" height="300" alt="" loading="lazy"></button><div><h3>Service Award</h3><p>Polytechnic University of the Philippines</p><small>2024 and 2025</small></div></li>
+        <li><button class="coin" type="button" aria-pressed="false" aria-label="Collect the coin for Innovative Leadership Award"><img src="images/parts/coin.webp" width="229" height="300" alt="" loading="lazy"></button><div><h3>Innovative Leadership Award</h3><p>Alliances of Computer Engineering Students</p><small>2024</small></div></li>
+        <li><button class="coin" type="button" aria-pressed="false" aria-label="Collect the coin for Outstanding Commitment Award"><img src="images/parts/coin.webp" width="229" height="300" alt="" loading="lazy"></button><div><h3>Outstanding Commitment Award</h3><p>Alliances of Computer Engineering Students</p><small>2023</small></div></li>
+        <li><button class="coin" type="button" aria-pressed="false" aria-label="Collect the coin for Adviser's Choice Award"><img src="images/parts/coin.webp" width="229" height="300" alt="" loading="lazy"></button><div><h3>Adviser's Choice Award</h3><p>Alliances of Computer Engineering Students</p><small>2023</small></div></li>
       </ul>
     </div>
   </section>
@@ -168,14 +170,14 @@
 
   <!-- ========== CONTACT: the console ========== -->
   <section class="contact" id="contact">
-    <img class="cat" src="images/parts/cat.webp" width="706" height="820" alt="" loading="lazy">
     <div class="console">
       <div class="screen">
         <img src="images/jaslee.jpg" width="900" height="1125" alt="Jaslee smiling, in a black suit and tie" loading="lazy">
         <div><h2>Let's make your next <em>idea</em></h2><p class="lead">Tell me about your brand, event or campaign.</p></div>
+        <button class="cat" type="button" aria-label="Pet the cat"><img src="images/parts/cat.webp" width="706" height="820" alt="" loading="lazy"></button>
       </div>
       <div class="controls">
-        <i class="joy" aria-hidden="true"></i>
+        <div class="walk"><button class="joy" type="button" aria-label="Joystick. Use the left and right arrow keys to walk the cat."><i></i></button><small>Walk the cat</small></div>
         <p class="links"><a class="pill" href="tel:+639277219005">0927 721 9005</a><a class="pill" href="https://www.linkedin.com/in/jasleecabrera/" target="_blank" rel="noopener">LinkedIn</a></p>
         <a class="press" href="mailto:jasleecabrera.ph@gmail.com"><span><b>Press to email me</b>jasleecabrera.ph@gmail.com</span><i aria-hidden="true"></i></a>
       </div>

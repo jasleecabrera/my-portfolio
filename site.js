@@ -21,7 +21,7 @@
 
   /* The tools: balls that fall into the tray and can be thrown */
   const tray = $('.tray');
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { $('.shake').parentElement.remove(); return; }
   tray.classList.add('live');
   let w = 0, h = 0, r = 0, seen = false, on = false, last = 0;
   const balls = [...tray.querySelectorAll('li')].map((el, i) => ({ el, i, x: 0, y: 0, vx: 0, vy: 0, a: 0, held: null }));
@@ -57,10 +57,11 @@
   const start = () => { still = 0; if (on || !seen) return; on = true; last = performance.now(); requestAnimationFrame(step); };
   balls.forEach(b => {
     const point = e => { const q = tray.getBoundingClientRect(); return { x: e.clientX - q.left, y: e.clientY - q.top }; };
-    b.el.addEventListener('pointerdown', e => { b.el.setPointerCapture(e.pointerId); b.held = point(e); start(); });
+    b.el.addEventListener('pointerdown', e => { b.el.setPointerCapture(e.pointerId); b.held = point(e); b.from = { ...b.held, t: e.timeStamp }; start(); });
     b.el.addEventListener('pointermove', e => { if (b.held) b.held = point(e); });
-    for (const n of ['pointerup', 'pointercancel']) b.el.addEventListener(n, () => { b.held = null; });
+    for (const n of ['pointerup', 'pointercancel']) b.el.addEventListener(n, e => { /* a quick tap makes it hop */ if (b.held && n === 'pointerup' && e.timeStamp - b.from.t < 260 && Math.hypot(b.held.x - b.from.x, b.held.y - b.from.y) < 8) { b.vy = -900; b.vx = (Math.random() - .5) * 500; } b.held = null; });
   });
+  $('.shake').addEventListener('click', () => { for (const b of balls) { b.vy = -700 - Math.random() * 800; b.vx = (Math.random() - .5) * 1600; } start(); });
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; start(); }, { threshold: .25 }).observe(tray);
   new ResizeObserver(fit).observe(tray);
 })();
