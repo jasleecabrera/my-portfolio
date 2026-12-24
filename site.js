@@ -5,18 +5,24 @@
   /* Coming back from a project page: land right on the work, then turn smooth scrolling on */
   addEventListener('load', () => document.fonts.ready.then(() => { const to = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (to) to.scrollIntoView(); requestAnimationFrame(() => document.documentElement.classList.add('ready')); }));
 
-  /* Image viewer */
-  const viewer = $('#viewer'), img = $('#viewImg');
+  /* Pictures open in a pop-up over the page. Close it with the X, a click outside, or Esc. */
+  const viewer = $('#viewer'), img = $('#viewImg'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let set = [], at = 0;
-  const go = i => { at = (i + set.length) % set.length; const m = set[at].querySelector('img'); img.src = m.src; img.alt = m.alt; $('#viewCap').textContent = `${set[at].dataset.title}, ${at + 1} of ${set.length}`; };
-  $$('.shot').forEach(b => b.addEventListener('click', () => { set = [...b.parentElement.children]; go(set.indexOf(b)); viewer.showModal(); }));
-  $$('[data-step]').forEach(b => b.addEventListener('click', () => go(at + +b.dataset.step)));
+  const go = i => {
+    at = (i + set.length) % set.length; const m = set[at].querySelector('img'), many = set.length > 1;
+    img.src = m.src; img.alt = m.alt; img.style.setProperty('--r', m.getAttribute('width') / m.getAttribute('height')); /* its shape is known before it loads */
+    $('#viewCap').textContent = set[at].dataset.title; $('#viewNo').textContent = many ? `${at + 1} of ${set.length}` : ''; $$('.step').forEach(b => { b.hidden = !many; });
+  };
+  const step = d => { if (set.length < 2) return; go(at + d); if (!calm) img.animate([{ transform: `translateX(${d * 26}px)`, opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.2, .8, .2, 1)' }); };
+  $$('.shot').forEach(b => b.addEventListener('click', () => { set = [...b.parentElement.children].filter(c => c.matches('.shot')); go(set.indexOf(b)); document.body.style.setProperty('--bar', innerWidth - document.documentElement.clientWidth + 'px'); viewer.showModal(); }));
+  $$('[data-step]').forEach(b => b.addEventListener('click', () => step(+b.dataset.step)));
   $('#viewClose').addEventListener('click', () => viewer.close());
+  viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close(); });
   viewer.addEventListener('close', () => set[at].focus());
-  viewer.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) go(at + d); });
+  viewer.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) step(d); });
   let x0 = 0;
   img.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
-  img.addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 40) go(at - Math.sign(d)); });
+  img.addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 40) step(-Math.sign(d)); });
 
   /* Drag between the wireframe and the finished claw */
   const split = $('.split'); if (!split) return; /* the rest is for the home page */

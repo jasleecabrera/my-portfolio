@@ -210,7 +210,16 @@ main { overflow-x: clip; }
 
 footer { text-align: center; padding: 24px; font-size: .9375rem; background: #2340B4; color: #fff; }
 
-dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 20px; background: var(--paper); color: var(--ink); } dialog[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 16px; } dialog img { width: 100%; height: 100%; object-fit: contain; } dialog div { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } dialog p { margin-right: auto; font-weight: 600; } html:has(dialog[open]) { overflow: hidden; }
+/* ===== Pictures open in a pop-up. The dialog fills the screen unseen; the white card is its figure. ===== */
+dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 20px; background: none; color: var(--ink); place-items: center; overflow: hidden; opacity: 0; transition: opacity .22s, display .22s allow-discrete, overlay .22s allow-discrete; } dialog[open] { display: grid; opacity: 1; }
+dialog::backdrop { background: rgba(9, 20, 84, .62); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); opacity: 0; transition: opacity .22s, display .22s allow-discrete, overlay .22s allow-discrete; } dialog[open]::backdrop { opacity: 1; }
+@starting-style { dialog[open], dialog[open]::backdrop { opacity: 0; } }
+dialog figure { position: relative; padding: 12px; border-radius: 28px; background: #fff; box-shadow: 0 40px 80px -24px rgba(4, 10, 54, .7); } dialog[open] figure { animation: popup .34s cubic-bezier(.2, 1.300, .4, 1); } @keyframes popup { from { transform: translateY(26px) scale(.9); } }
+dialog img { width: min(82vw, 1040px, calc(72dvh * var(--r, 1))); height: auto; aspect-ratio: var(--r, 1); object-fit: contain; border-radius: 18px; }
+dialog figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; width: 0; min-width: 100%; padding: 12px 8px 4px; line-height: 1.35; } dialog figcaption span { flex: none; font-size: .9375rem; color: var(--soft); }
+#viewClose, .step { display: grid; place-content: center; width: 52px; height: 52px; border-radius: 50%; background: #fff; color: var(--accent); box-shadow: inset 0 -4px 8px rgba(47, 107, 240, .16), 0 12px 22px -8px rgba(4, 10, 54, .6); transition: scale .18s; } #viewClose:hover, .step:hover { scale: 1.08; } dialog svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } dialog :focus-visible { outline-color: var(--yellow); }
+#viewClose { position: absolute; z-index: 1; right: -16px; top: -16px; background: var(--yellow); color: var(--dark); box-shadow: inset 0 3px 1px rgba(255, 255, 255, .6), inset 0 -4px 8px rgba(180, 110, 0, .35), 0 12px 22px -8px rgba(4, 10, 54, .6); } .step { position: fixed; top: calc(50% - 26px); left: max(18px, 50% - 640px); } .step + .step { left: auto; right: max(18px, 50% - 640px); }
+html:has(dialog[open]) { overflow: hidden; } html:has(dialog[open]) body { padding-right: var(--bar, 0px); } /* --bar: the width of the scrollbar, so the page behind does not jump */
 .lost { min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 20px; } .lost h1 { font-size: clamp(4rem, 14vw, 10rem); }
 
 @media (max-width: 820px) {
@@ -232,5 +241,7 @@ dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; border
   .console .screen { grid-template-columns: minmax(0, 1fr); } .console .screen > img { aspect-ratio: 1; object-fit: cover; object-position: 50% 12%; }
   .controls { grid-template-columns: auto minmax(0, 1fr); padding: 0; } .joy { width: 88px; height: 88px; } .joy i { width: 66px; height: 66px; } .press { grid-column: 1 / -1; justify-content: space-between; text-align: left; } .press { gap: 14px; } .press i { width: 92px; height: 92px; border-width: 10px; } .press b { font-size: min(5vw, 1.250rem); } .press span { min-width: 0; font-size: min(3.700vw, 1rem); } .contact .cat { margin-left: -20px; }
 }
-@media (max-width: 480px) { dialog p { width: 100%; } dialog .pill { flex: 1; padding-inline: 8px; } }
+@media (max-width: 820px) { /* the arrows move below the card, near the thumb */
+  dialog { padding: 24px 16px 100px; } dialog img { width: min(86vw, calc(64dvh * var(--r, 1))); } #viewClose { right: -8px; top: -14px; } .step, .step + .step { top: auto; bottom: 26px; left: calc(50% - 64px); right: auto; } .step + .step { left: calc(50% + 12px); }
+}
 @media (prefers-reduced-motion: reduce) { html.ready { scroll-behavior: auto; } .loop { mask-image: none; } .loop ul { flex: 1; flex-wrap: wrap; justify-content: center; gap: 14px 0; } .loop ul + ul { display: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
