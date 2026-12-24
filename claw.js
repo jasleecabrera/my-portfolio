@@ -345,6 +345,7 @@
     catTail.rotation.z = Math.sin(clock * 1.6) * .16; const b = clock % 3.7; lids.forEach(e => { e.scale.y = b < .16 ? Math.max(.08, Math.abs(b - .08) / .08) : 1; });
   }
   function pet() {
+    document.dispatchEvent(new Event('pet'));
     hopV = 11; wave = 1.6; quiet = 0; if (busy) return;
     const back = [show.a, show.b]; if (show.a !== 'MEOW!') pet.back = back; say('MEOW!', 'HI THERE'); clearTimeout(meow); meow = setTimeout(() => { if (!busy && show.a === 'MEOW!') say(...pet.back); }, 1900);
   }

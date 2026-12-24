@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Jaslee Cabrera, Multimedia Designer</title>
   <meta name="description" content="Portfolio of Jaslee Cabrera, a multimedia designer in Bulacan, Philippines, making social media, video and print for e-commerce and corporate brands.">
+  <!-- What shows when the link is shared in a chat or a post -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jasleecabrera.vercel.app/">
+  <meta property="og:title" content="Jaslee Cabrera, Multimedia Designer">
+  <meta property="og:description" content="A portfolio inside a claw machine. No coins needed.">
+  <meta property="og:image" content="https://jasleecabrera.vercel.app/images/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231C46CF'/%3E%3Cpath d='M8 20C12 6 16 28 24 11' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,8 +47,8 @@
   <section class="about" id="about">
     <div class="wrap hero">
       <div class="copy">
-        <h2>Hi, I'm Jaslee. <em>I'm a multimedia designer.</em></h2>
-        <p class="lead">I blend engineering logic with artistic vision to build impactful e-commerce and corporate brands.</p>
+        <h2>Hi, I'm Jaslee. <em>I make brands hard to <i>scroll past.</i></em></h2>
+        <p class="lead">I'm a multimedia designer for <span class="keep">e-commerce</span> and corporate brands. I plan like an engineer, draw like an artist, and yes, I can make the logo bigger.</p>
         <dl>
           <div><dt>Based in</dt><dd>San Jose Del Monte City, Bulacan, Philippines</dd></div>
           <div><dt>Skills</dt><dd>Social media, video editing, print and editorial layout, UI/UX</dd></div>
@@ -54,6 +63,8 @@
         <button class="tap" type="button" aria-label="Pop the capsule open again"></button>
       </div>
     </div>
+    <!-- EDIT: brands you have made work for -->
+    <div class="wrap brands"><p>Brands and teams I've made work for</p><ul><li>U-BIX Corporation</li><li>Coffee Tonya</li><li>Bravo Hotel</li><li>Munting Paraiso</li><li>Pivo Praha</li><li>City of San Jose Del Monte</li></ul></div>
     <div class="wrap">
       <div class="tray-head"><h2>My tools</h2><p>Grab one and throw it, or <button class="shake" type="button">shake them all</button></p></div>
       <!-- EDIT: one <li> for each tool. site.js turns them into balls you can throw. -->
@@ -65,7 +76,7 @@
   <section class="past" id="experience">
     <div class="wrap">
       <div class="side">
-        <div><h2>Experience</h2><p class="hint" id="punched" aria-live="polite">Punch the star on all 4 tickets.</p></div>
+        <div><h2>Experience</h2><p class="hint" id="punched" aria-live="polite">My loyalty card. Punch all 4 stars.</p></div>
         <div class="pass"><h3>Bachelor of Science in Computer Engineering</h3><p>Polytechnic University of the Philippines</p><span class="when">October 2021 to October 2025</span></div>
       </div>
       <div class="printer">
@@ -118,8 +129,23 @@
     </div>
     <div class="wrap">
       <p class="big">Made for brands that sell, and brands that <em>serve.</em></p>
-      <div><p class="lead">I studied computer engineering and work as a multimedia artist, so I plan a design as carefully as I draw it.</p>
+      <div><p class="lead">I studied computer engineering and work as a multimedia artist. So I ask what a design has to do before I ask what color it is.</p>
       <ul><li>Social media, from first idea to final post</li><li>Video and graphics for B2B and B2C campaigns</li><li>Magazines, brochures and large print, true to the brand</li></ul></div>
+    </div>
+    <!-- EDIT: what a client says (dt) and what it really means (dd) -->
+    <div class="wrap translator" id="translator">
+      <h2>Feedback, <em>translated</em></h2>
+      <dl aria-live="polite">
+        <div><dt>Make it pop.</dt><dd>One clear message, more contrast, and less of everything else.</dd></div>
+        <div><dt>Can you make the logo bigger?</dt><dd>People should know who this is from in one second.</dd></div>
+        <div><dt>It's just a quick edit.</dt><dd>First I ask what changed and why. Then it really is quick.</dd></div>
+        <div><dt>Can we make it go viral?</dt><dd>Let's start with something worth sending to a friend.</dd></div>
+        <div><dt>I'll know it when I see it.</dt><dd>Two clear directions, so there is something to point at.</dd></div>
+        <div><dt>Use all our brand colors.</dt><dd>One color sells. The others hold its coat.</dd></div>
+        <div><dt>We needed this yesterday.</dt><dd>Key visual first. The other 14 sizes right after.</dd></div>
+        <div><dt>Let's go back to version 1.</dt><dd>Good thing I never delete version 1.</dd></div>
+      </dl>
+      <button class="again" type="button"><i aria-hidden="true"></i><b>More feedback, please</b></button>
     </div>
   </section>
 
@@ -132,12 +158,12 @@
     <img class="bit" src="images/parts/ball-type.webp" width="300" height="300" alt="" loading="lazy">
     <img class="bit" src="images/parts/ball-pen.webp" width="300" height="300" alt="" loading="lazy">
     <h2>The <em>work</em></h2>
-    <p class="lead">Campaigns, brochures, posters and graphics. Open a capsule.</p>
+    <p class="lead">Campaigns, brochures, posters and graphics. Open a capsule, no coins needed.</p>
     <ul>
-      <li><a href="#campaigns"><span class="capsule"><img src="images/parts/bowl-navy.webp" width="620" height="620" alt=""><span class="cards"><img src="images/empty-square.svg" alt=""><img src="images/empty-portrait.svg" alt=""><img src="images/empty-tall.svg" alt=""></span><img src="images/parts/front-navy.webp" width="620" height="620" alt=""><img class="lid" src="images/parts/dome.webp" width="900" height="900" alt=""></span><span class="txt"><b>Campaigns</b><small>Client name, year</small><span>One line about this campaign.</span><span class="pill">See the campaign</span></span></a></li>
-      <li><a href="#brochures"><span class="capsule"><img src="images/parts/bowl-sky.webp" width="620" height="620" alt=""><span class="cards"><img src="images/empty-page.svg" alt=""><img src="images/empty-page.svg" alt=""><img src="images/empty-page.svg" alt=""></span><img src="images/parts/front-sky.webp" width="620" height="620" alt=""><img class="lid" src="images/parts/dome.webp" width="900" height="900" alt=""></span><span class="txt"><b>Brochures</b><small>Client name, year</small><span>One line about this brochure.</span><span class="pill">See the brochure</span></span></a></li>
-      <li><a href="#posters"><span class="capsule"><img src="images/parts/bowl-blue.webp" width="620" height="620" alt=""><span class="cards"><img src="images/empty-portrait.svg" alt=""><img src="images/empty-portrait.svg" alt=""><img src="images/empty-portrait.svg" alt=""></span><img src="images/parts/front-blue.webp" width="620" height="620" alt=""><img class="lid" src="images/parts/dome.webp" width="900" height="900" alt=""></span><span class="txt"><b>Posters</b><small>6 posters, year</small><span>One line about your posters.</span><span class="pill">See the posters</span></span></a></li>
-      <li><a href="#graphics"><span class="capsule"><img src="images/parts/bowl-green.webp" width="620" height="620" alt=""><span class="cards"><img src="images/empty-square.svg" alt=""><img src="images/empty-tall.svg" alt=""><img src="images/empty-square.svg" alt=""></span><img src="images/parts/front-green.webp" width="620" height="620" alt=""><img class="lid" src="images/parts/dome.webp" width="900" height="900" alt=""></span><span class="txt"><b>Graphics</b><small>6 graphics, year</small><span>One line about your graphics.</span><span class="pill">See the graphics</span></span></a></li>
+      <li><a href="#campaigns"><span class="capsule"><img src="images/parts/bowl-navy.webp" width="620" height="620" alt=""><span class="cards"><img src="images/empty-square.svg" alt=""><img src="images/empty-portrait.svg" alt=""><img src="images/empty-tall.svg" alt=""></span><img src="images/parts/front-navy.webp" width="620" height="620" alt=""><img class="lid" src="images/parts/dome.webp" width="900" height="900" alt=""></span><span class="txt"><b>Campaigns</b><span>For when one post won't do it.</span><span class="pill">See the campaign</span></span></a></li>
+      <li><a href="#brochures"><span class="capsule"><img src="images/parts/bowl-sky.webp" width="620" height="620" alt=""><span class="cards"><img src="images/empty-page.svg" alt=""><img src="images/empty-page.svg" alt=""><img src="images/empty-page.svg" alt=""></span><img src="images/parts/front-sky.webp" width="620" height="620" alt=""><img class="lid" src="images/parts/dome.webp" width="900" height="900" alt=""></span><span class="txt"><b>Brochures</b><span>For people who still read. They exist.</span><span class="pill">See the brochure</span></span></a></li>
+      <li><a href="#posters"><span class="capsule"><img src="images/parts/bowl-blue.webp" width="620" height="620" alt=""><span class="cards"><img src="images/empty-portrait.svg" alt=""><img src="images/empty-portrait.svg" alt=""><img src="images/empty-portrait.svg" alt=""></span><img src="images/parts/front-blue.webp" width="620" height="620" alt=""><img class="lid" src="images/parts/dome.webp" width="900" height="900" alt=""></span><span class="txt"><b>Posters</b><span>For walls with something to say.</span><span class="pill">See the posters</span></span></a></li>
+      <li><a href="#graphics"><span class="capsule"><img src="images/parts/bowl-green.webp" width="620" height="620" alt=""><span class="cards"><img src="images/empty-square.svg" alt=""><img src="images/empty-tall.svg" alt=""><img src="images/empty-square.svg" alt=""></span><img src="images/parts/front-green.webp" width="620" height="620" alt=""><img class="lid" src="images/parts/dome.webp" width="900" height="900" alt=""></span><span class="txt"><b>Graphics</b><span>For thumbs in the middle of a scroll.</span><span class="pill">See the graphics</span></span></a></li>
     </ul>
   </section>
 
@@ -168,12 +194,30 @@
     </article>
   </section>
 
+  <!-- ========== REPORT: this visit, measured in the browser only (play.js) ========== -->
+  <section class="report" id="report">
+    <div class="wrap">
+      <div>
+        <h2>Your visit, as a <em>campaign report</em></h2>
+        <p class="lead">Marketing habit. Here is how this page performed on you.</p>
+        <dl class="kpis"><div><dd data-k="time">0:00</dd><dt>Time on page</dt></div><div><dd data-k="seen">0%</dd><dt>Of the page seen</dt></div><div><dd data-k="taps">0</dd><dt>Things you tapped</dt></div><div><dd data-k="cats">0</dd><dt>Cats petted</dt></div></dl>
+        <p class="fine">Measured in this tab only. Nothing is saved or sent.</p>
+      </div>
+      <ol class="funnel">
+        <li class="lit"><b>Awareness</b><span>You opened the page.</span></li>
+        <li><b>Interest</b><span data-yes="You kept scrolling.">Scroll a little more.</span></li>
+        <li><b>Desire</b><span data-yes="You played with it.">Go on, tap something.</span></li>
+        <li><b>Action</b><span data-yes="You said hi!">One yellow button away.</span></li>
+      </ol>
+    </div>
+  </section>
+
   <!-- ========== CONTACT: the console ========== -->
   <section class="contact" id="contact">
     <div class="console">
       <div class="screen">
         <img src="images/jaslee.jpg" width="900" height="1125" alt="Jaslee smiling, in a black suit and tie" loading="lazy">
-        <div><h2>Let's make your next <em>idea</em></h2><p class="lead">Tell me about your brand, event or campaign.</p></div>
+        <div><h2>Let's make your next <em>idea</em></h2><p class="lead">Tell me about your brand, event or campaign. No claw skills needed.</p></div>
         <button class="cat" type="button" aria-label="Pet the cat"><img src="images/parts/cat.webp" width="706" height="820" alt="" loading="lazy"></button>
       </div>
       <div class="controls">
@@ -184,7 +228,7 @@
     </div>
   </section>
 </main>
-<footer>© <span id="year">2026</span> Jaslee Cabrera</footer>
+<footer>© <span id="year">2026</span> Jaslee Cabrera. The cats worked on this for free.</footer>
 
 <dialog id="viewer" aria-label="Image viewer"><img id="viewImg" alt=""><div><p id="viewCap" aria-live="polite"></p><button class="pill" type="button" data-step="-1">Previous</button><button class="pill" type="button" data-step="1">Next</button><button class="pill solid" type="button" id="viewClose">Close</button></div></dialog>
 </body>

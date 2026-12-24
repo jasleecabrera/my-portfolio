@@ -23,11 +23,11 @@
     texts.forEach(t => t.replaceWith(...t.data.split(/(\s+)/).filter(Boolean).map(p => { if (/^\s+$/.test(p)) return ' '; const s = document.createElement('span'); s.className = 'w'; s.textContent = p; return s; })));
     const hop = w => { if (!w.getAnimations().length) move(w, [{ transform: 'none' }, { transform: 'translateY(-.22em) rotate(-4deg)', offset: .35 }, { transform: 'translateY(.05em) rotate(2deg)', offset: .7 }, { transform: 'none' }], { duration: 520 }); };
     $$('.w', h).forEach(w => { w.addEventListener('pointerenter', () => hop(w)); w.addEventListener('click', () => hop(w)); });
-    once(h, () => $$('.w', h).forEach((w, i) => setTimeout(hop, i * 70, w)), { threshold: 1 });
+    once(h, () => $$('.w', h).forEach((w, i) => move(w, [{ transform: 'translateY(.45em)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 620, delay: i * 55, fill: 'backwards', easing: 'cubic-bezier(.2, .8, .2, 1)' })), { threshold: .3 });
   });
 
   /* About: duck into the capsule, close it, pop out again */
-  const hello = $('.hello'), words = ['hello', 'kumusta', 'hi again', 'tara!']; let said = 0;
+  const hello = $('.hello'), words = ['hello', 'kumusta', 'sale!', 'joke lang', 'tara!']; let said = 0;
   $('.tap').addEventListener('click', e => {
     const who = $('.who img'), lid = $('.unboxed .lid'); if (who.getAnimations().some(a => a.id === 'pop')) return;
     const say = () => { hello.textContent = words[++said % words.length]; };
@@ -56,7 +56,7 @@
     const now = b.ariaPressed !== 'true'; b.ariaPressed = now; const n = punches.filter(p => p.ariaPressed === 'true').length;
     if (now) burst(middle(b), 12, 90);
     move(b.parentElement, [{ transform: 'none' }, { transform: 'translateX(-7px) rotate(-.6deg)' }, { transform: 'translateX(6px) rotate(.5deg)' }, { transform: 'none' }], { duration: 300 });
-    tally.textContent = n === punches.length ? 'All 4 punched. You know my whole career now!' : n ? `${n} of ${punches.length} punched.` : 'Punch the star on all 4 tickets.';
+    tally.textContent = n === punches.length ? 'Card full. Your reward: one free email to me.' : n ? `${n} of ${punches.length} punched.` : 'My loyalty card. Punch all 4 stars.';
     if (n === punches.length && now) { burst([innerWidth / 2, innerHeight / 2], 60, 360); punches.forEach((p, i) => setTimeout(() => move(p.parentElement, [{ transform: 'none' }, { transform: 'scale(1.03) rotate(-1deg)' }, { transform: 'none' }], { duration: 420 }), i * 110)); }
   }));
 
@@ -141,6 +141,31 @@
     row.addEventListener('dragstart', e => e.preventDefault());
     once(row, () => { for (const s of shots) s.v = 45; go(); });
   });
+
+  /* Feedback, translated: one at a time */
+  {
+    const box = $('#translator'), items = $$('dl > div', box); let at = 0; box.classList.add('on'); items[0].classList.add('now');
+    $('.again', box).addEventListener('click', () => {
+      items[at].classList.remove('now'); at = (at + 1) % items.length; const it = items[at]; it.classList.add('now');
+      move($('dt', it), [{ transform: 'translateY(26px) scale(.94) rotate(-2deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 340, easing: 'cubic-bezier(.2, 1.300, .4, 1)' });
+      const dd = $('dd', it), words = dd.textContent.split(' ').map(t => { const s = document.createElement('span'); s.textContent = t; return s; });
+      dd.replaceChildren(...words.flatMap((w, i) => i ? [' ', w] : [w])); words.forEach((w, i) => move(w, [{ opacity: 0 }, { opacity: 1 }], { duration: 60, delay: 380 + i * 65, fill: 'backwards' }));
+    });
+  }
+
+  /* The visit report. It only counts inside this tab. */
+  {
+    const box = $('#report'), out = k => $(`[data-k=${k}]`, box), steps = $$('.funnel li', box); let secs = 0, seen = 0, taps = 0, cats = 0;
+    const light = i => { const li = steps[i]; if (li.classList.contains('lit')) return; li.classList.add('lit'); const s = $('span', li); s.textContent = s.dataset.yes; move(li, [{ scale: 1 }, { scale: 1.05 }, { scale: 1 }], { duration: 380 }); };
+    const show = () => { out('time').textContent = `${secs / 60 | 0}:${String(secs % 60).padStart(2, '0')}`; out('seen').textContent = seen + '%'; out('taps').textContent = taps; out('cats').textContent = cats; };
+    const look = () => { seen = Math.max(seen, Math.min(100, Math.round((scrollY + innerHeight) / document.documentElement.scrollHeight * 100))); if (seen >= 40) light(1); show(); };
+    setInterval(() => { if (!document.hidden) { secs++; show(); } }, 1000); addEventListener('scroll', look, { passive: true }); look();
+    document.addEventListener('pet', () => { cats++; show(); });
+    document.addEventListener('click', e => {
+      const t = e.target; if (!t.closest('button, a, input, #home, .tools li, .pass, .board li, .bit, .w, .stats div')) return;
+      taps++; if (t.closest('.cat')) cats++; light(2); if (t.closest('.press, .links a')) light(3); show();
+    }, true);
+  }
 
   /* Contact: the joystick walks the cat across the screen */
   {
