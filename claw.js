@@ -83,7 +83,7 @@
      claw: everything that travels. head: the part that turns. Each arm has a shoulder, an elbow and a piston. */
   const claw = new T.Group(), head = new T.Group(), arms = []; scene.add(claw); claw.add(head);
   const dark = gloss('#0C1650'), FLOOR = 2.7, LIP = 3.3;
-  const white = gloss('#F4F8FF'), blue = gloss('#1F55E6'), navy = gloss('#101F6B'), yellow = gloss(C.yellow), coral = gloss('#FF5A48', { roughness: .62 }), pink = gloss('#FF9DB0');
+  const white = gloss('#F4F8FF'), blue = gloss('#1F55E6'), navy = gloss('#101F6B'), yellow = gloss(C.yellow), grip = gloss(C.yellow, { roughness: .62 });
   const glow = new T.MeshStandardMaterial({ color: '#0B1A50', emissive: '#7CD0FF', emissiveIntensity: 1, roughness: .4 });
   const lathe = pts => new T.LatheGeometry(pts.map(p => new T.Vector2(...p)).reverse(), 56), disc = (r, h) => new T.CylinderGeometry(r, r, h, 36);
   /* A tapering finger along a curve, w0 wide at the start and w1 at the end */
@@ -95,7 +95,7 @@
   /* The cable: a steel line inside a coil that stretches as the claw goes down */
   const COIL = 6, cable = new T.Group(); cable.position.y = 2.62; claw.add(cable);
   add(cable, new T.CylinderGeometry(.05, .05, COIL, 12), steel, 0, COIL / 2, 0);
-  add(cable, new T.TubeGeometry(new T.CatmullRomCurve3(Array.from({ length: 325 }, (_, i) => new T.Vector3(Math.cos(i * Math.PI / 6) * .19, i / 324 * COIL, Math.sin(i * Math.PI / 6) * .19))), 700, .055, 8), pink);
+  add(cable, new T.TubeGeometry(new T.CatmullRomCurve3(Array.from({ length: 325 }, (_, i) => new T.Vector3(Math.cos(i * Math.PI / 6) * .19, i / 324 * COIL, Math.sin(i * Math.PI / 6) * .19))), 700, .055, 8), blue);
   /* The motor */
   add(claw, lathe([[0, 2.72], [.2, 2.72], [.25, 2.67], [.25, 2.45], [.3, 2.4], [.42, 2.37], [.52, 2.28], [.56, 2.12]]), white);
   add(claw, lathe([[.56, 2.14], [.68, 2.1], [.76, 2], [.79, 1.86], [.79, 1.16], [.76, 1.04], [.66, .95], [.5, .92]]), blue);
@@ -114,7 +114,7 @@
     const up = [[0, 0], [.72, -.02], [1.34, -.3]], low = [[0, 0], [.44, -.75], [.5, -1.6], [.1, -2.62]];
     add(arm, limb(up, .17, .15, .2), white); add(arm, limb(up, .05, .045, .28, .24, .74), blue);
     add(fore, limb(low, .17, .1, .2, 0, .8), white); add(fore, limb(low, .05, .035, .28, .2, .58), blue);
-    add(fore, limb(low, .135, .1, .27, .68, 1), coral); add(fore, disc(.143, .35), coral, .1, -2.62, 0).rotation.x = Math.PI / 2; for (const y of [.74, .81, .88, .95]) { const c = new T.CatmullRomCurve3(low.map(p => new T.Vector3(...p, 0))).getPoint(y); add(fore, disc(.055, .44), coral, c.x - .1, c.y - .01, 0).rotation.x = Math.PI / 2; }
+    add(fore, limb(low, .135, .1, .27, .68, 1), grip); add(fore, disc(.143, .35), grip, .1, -2.62, 0).rotation.x = Math.PI / 2; for (const y of [.74, .81, .88, .95]) { const c = new T.CatmullRomCurve3(low.map(p => new T.Vector3(...p, 0))).getPoint(y); add(fore, disc(.055, .44), grip, c.x - .1, c.y - .01, 0).rotation.x = Math.PI / 2; }
     for (const [to, r] of [[arm, .23], [fore, .25]]) { add(to, disc(r, .42), blue).rotation.x = Math.PI / 2; add(to, disc(r * .52, .52), yellow).rotation.x = Math.PI / 2; }
     add(piston, new T.CylinderGeometry(.095, .095, .5, 18), blue, 0, .27, 0); add(piston, disc(.115, .07), yellow, 0, .52, 0); const rod = add(piston, new T.CylinderGeometry(.05, .05, 1, 14), chrome, 0, 0, 0); piston.position.set(.5, .72, 0); add(holder, new T.SphereGeometry(.13, 16, 12), navy, .5, .72, 0);
     arms.push({ arm, fore, piston, rod });
