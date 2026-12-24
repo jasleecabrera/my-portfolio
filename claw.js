@@ -498,6 +498,12 @@
     home.style.cursor = e.target === home && (onPrize() || onCase() || onCat()) ? 'pointer' : ''; wake();
   });
   home.addEventListener('pointerleave', () => { mouse.x = mouse.y = 0; });
+  let page = scrollY; /* scrolling the page shakes the machine a little */
+  addEventListener('scroll', () => {
+    const d = Math.min(60, Math.abs(scrollY - page)), way = Math.sign(scrollY - page); page = scrollY; if (calm || !seen || d < 2) return;
+    for (const b of balls) if (Math.abs(b.vy) < 1.2) { b.vy += d * (.03 + Math.random() * .1); b.vx += way * d * (Math.random() * .07 - .02); }
+    quiet = 0; wake();
+  }, { passive: true });
   home.addEventListener('click', e => {
     if (e.target !== home) return;
     aim(e);

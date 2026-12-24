@@ -7,6 +7,32 @@
   const once = (el, fn, o) => new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { io.disconnect(); fn(); } }, { threshold: .5, ...o }).observe(el);
   const middle = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 
+  /* Scrolling rocks every gacha ball: it rolls a little the way the page moves, then settles. The floating ones turn more, the one with me in it less. */
+  if (!calm) {
+    const shelf = $$('.work li .capsule'), balls = $$('.capsule, .bit, .unboxed').map((el, i) => ({ el, i, inside: $('.cards', el), floats: el.matches('.bit'), max: el.matches('.bit') ? 42 : el.matches('.unboxed') ? 5 : 22, pull: 62 + i * 7 % 5 * 6, a: 0, v: 0, seen: false }));
+    const io = new IntersectionObserver(es => es.forEach(e => { balls.find(b => b.el === e.target).seen = e.isIntersecting; })); balls.forEach(b => io.observe(b.el));
+    const show = (b, turn) => {
+      if (b.floats) { b.el.style.transform = turn ? `rotate(${turn}deg)` : ''; return; } /* its bobbing already uses rotate */
+      b.el.style.rotate = turn ? turn + 'deg' : '';
+      if (b.inside) { b.el.style.translate = turn ? turn / 57.3 * b.el.offsetWidth * .3 + 'px' : ''; b.inside.style.rotate = turn ? clamp(b.v * -.05, -9, 9) + 'deg' : ''; }
+    };
+    let y = scrollY, on = false, last = 0;
+    const rock = t => {
+      const dt = Math.min(.03, (t - last) / 1000); last = t; let busy = false;
+      for (const b of balls) {
+        if (!b.a && !b.v) continue;
+        b.v += (-b.a * b.pull - b.v * 3.6) * dt; b.a += b.v * dt;
+        if (!b.seen || Math.abs(b.a) + Math.abs(b.v) * .1 < .12) { b.a = b.v = 0; show(b, 0); } else { busy = true; show(b, Math.tanh(b.a / b.max) * b.max); }
+      }
+      if (busy) requestAnimationFrame(rock); else on = false;
+    };
+    addEventListener('scroll', () => {
+      const d = clamp(scrollY - y, -60, 60), wide = innerWidth > 820 ? 4 : 2; y = scrollY;
+      for (const b of balls) if (b.seen) { const n = shelf.indexOf(b.el), way = (n < 0 ? b.i : Math.floor(n / wide)) % 2 ? -1 : 1; b.v += d * way * (1.2 + b.i * 3 % 4 * .14); } /* one shelf rolls right, the next one left */
+      if (!on) { on = true; last = performance.now(); requestAnimationFrame(rock); }
+    }, { passive: true });
+  }
+
   /* A burst of stars and balls */
   function burst([x, y], n = 16, reach = 150) {
     if (calm) return;

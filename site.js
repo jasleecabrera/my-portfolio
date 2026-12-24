@@ -68,4 +68,10 @@
   $('.shake').addEventListener('click', () => { for (const b of balls) { b.vy = -700 - Math.random() * 800; b.vx = (Math.random() - .5) * 1600; } start(); });
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; start(); }, { threshold: .25 }).observe(tray);
   new ResizeObserver(fit).observe(tray);
+  let y0 = scrollY; /* scrolling makes them hop */
+  addEventListener('scroll', () => {
+    const d = Math.min(60, Math.abs(scrollY - y0)), way = Math.sign(scrollY - y0); y0 = scrollY; if (!seen || d < 2) return;
+    for (const b of balls) if (!b.held && b.vy > -60) { b.vy -= d * (4 + Math.random() * 7); b.vx += way * d * (Math.random() * 5 - 1); }
+    start();
+  }, { passive: true });
 })();
