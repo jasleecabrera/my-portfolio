@@ -1,4 +1,4 @@
-/* Everything below the claw machine that answers to a tap, a drag or a hover.
+/* Everything below the claw machine that answers to a tap, a drag or a hover. The project pages use the first part.
    With reduced motion on, things still work but do not move around. */
 (() => {
   const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -18,13 +18,57 @@
   }
 
   /* Headings: every word hops */
-  $$('h2:not(.sr), .big').forEach(h => {
+  $$('h2:not(.sr), .big, .cover h1').forEach(h => {
     const walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), texts = []; while (walk.nextNode()) texts.push(walk.currentNode);
     texts.forEach(t => t.replaceWith(...t.data.split(/(\s+)/).filter(Boolean).map(p => { if (/^\s+$/.test(p)) return ' '; const s = document.createElement('span'); s.className = 'w'; s.textContent = p; return s; })));
     const hop = w => { if (!w.getAnimations().length) move(w, [{ transform: 'none' }, { transform: 'translateY(-.22em) rotate(-4deg)', offset: .35 }, { transform: 'translateY(.05em) rotate(2deg)', offset: .7 }, { transform: 'none' }], { duration: 520 }); };
     $$('.w', h).forEach(w => { w.addEventListener('pointerenter', () => hop(w)); w.addEventListener('click', () => hop(w)); });
     once(h, () => $$('.w', h).forEach((w, i) => move(w, [{ transform: 'translateY(.45em)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 620, delay: i * 55, fill: 'backwards', easing: 'cubic-bezier(.2, .8, .2, 1)' })), { threshold: .3 });
   });
+
+  /* Cats */
+  $$('.cat').forEach(cat => {
+    const img = $('img', cat);
+    cat.addEventListener('click', () => {
+      cat.querySelector('.bubble')?.remove(); const b = document.createElement('span'); b.className = 'bubble'; b.textContent = any(['meow!', 'purrr', 'mew?', 'hire my human!']); cat.append(b); setTimeout(() => b.remove(), 1700);
+      move(b, [{ scale: 0 }, { scale: 1.12, offset: .6 }, { scale: 1 }], { duration: 280 });
+      move(img, [{ transform: 'none' }, { transform: 'scale(1.08, .88)', offset: .15 }, { transform: 'translateY(-17%) scale(.95, 1.07) rotate(-5deg)', offset: .45 }, { transform: 'scale(1.07, .92)', offset: .8 }, { transform: 'none' }], { duration: 640 });
+    });
+  });
+
+  /* Pictures lean toward the cursor */
+  if (!calm) $$('.formats .shot, .pages .shot').forEach(s => {
+    s.style.transition = 'transform .25s ease-out';
+    s.addEventListener('pointermove', e => { const r = s.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5, k = Math.min(1, 420 / r.width); s.style.transform = `perspective(900px) rotateX(${-y * 13 * k}deg) rotateY(${x * 15 * k}deg) scale(1.02)`; });
+    for (const n of ['pointerleave', 'pointercancel']) s.addEventListener(n, () => { s.style.transform = ''; });
+  });
+
+  /* Hanging posters: drag the rail and they swing */
+  $$('.row').forEach(row => {
+    const shots = $$('.shot', row).map((el, i) => ({ el, a: 0, v: 0, k: 40 + i % 3 * 9 })); let x = row.scrollLeft, on = false, last = 0, from = null, slide = 0;
+    const step = t => {
+      const dt = Math.min(.03, (t - last) / 1000); last = t; let busy = false;
+      if (from === null && Math.abs(slide) > .5) { row.scrollLeft -= slide; slide *= .94; busy = true; }
+      for (const s of shots) { s.v += (-s.a * s.k - s.v * 2.2) * dt; s.a = clamp(s.a + s.v * dt, -13, 13); s.el.style.transform = `rotate(${s.a}deg)`; if (Math.abs(s.a) + Math.abs(s.v) > .1) busy = true; }
+      if (busy) requestAnimationFrame(step); else on = false;
+    };
+    const go = () => { if (on || calm) return; on = true; last = performance.now(); requestAnimationFrame(step); };
+    row.addEventListener('scroll', () => { const d = row.scrollLeft - x; x = row.scrollLeft; for (const s of shots) s.v = clamp(s.v + d * .9, -70, 70); go(); }, { passive: true });
+    shots.forEach(s => s.el.addEventListener('pointerenter', () => { if (from === null) { s.v += 28; go(); } }));
+    row.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { from = e.clientX; slide = 0; } });
+    addEventListener('pointermove', e => { if (from === null) return; if (!row.classList.contains('drag') && Math.abs(e.clientX - from) < 6) return; row.classList.add('drag'); slide = e.clientX - from; row.scrollLeft -= slide; from = e.clientX; });
+    addEventListener('pointerup', () => { if (from === null) return; from = null; if (row.classList.contains('drag')) { setTimeout(() => row.classList.remove('drag')); go(); } });
+    row.addEventListener('dragstart', e => e.preventDefault());
+    once(row, () => { for (const s of shots) s.v = 45; go(); });
+  });
+
+  /* Project pages: the capsule in the cover opens, and a tap closes it */
+  {
+    const c = $('.cover .capsule'); if (c) { if (!calm) { c.classList.remove('open'); setTimeout(() => c.classList.add('open'), 500); } c.addEventListener('click', () => { if (c.classList.toggle('open')) burst(middle(c), 26, 220); }); }
+  }
+
+  /* ---------- From here on: the home page only ---------- */
+  if (!$('.hero')) return;
 
   /* About: duck into the capsule, close it, pop out again */
   const hello = $('.hello'), words = ['hello', 'kumusta', 'sale!', 'joke lang', 'tara!']; let said = 0;
@@ -59,16 +103,6 @@
     tally.textContent = n === punches.length ? 'Card full. Your reward: one free email to me.' : n ? `${n} of ${punches.length} punched.` : 'My loyalty card. Punch all 4 stars.';
     if (n === punches.length && now) { burst([innerWidth / 2, innerHeight / 2], 60, 360); punches.forEach((p, i) => setTimeout(() => move(p.parentElement, [{ transform: 'none' }, { transform: 'scale(1.03) rotate(-1deg)' }, { transform: 'none' }], { duration: 420 }), i * 110)); }
   }));
-
-  /* Cats */
-  $$('.cat').forEach(cat => {
-    const img = $('img', cat);
-    cat.addEventListener('click', () => {
-      cat.querySelector('.bubble')?.remove(); const b = document.createElement('span'); b.className = 'bubble'; b.textContent = any(['meow!', 'purrr', 'mew?', 'hire my human!']); cat.append(b); setTimeout(() => b.remove(), 1700);
-      move(b, [{ scale: 0 }, { scale: 1.12, offset: .6 }, { scale: 1 }], { duration: 280 });
-      move(img, [{ transform: 'none' }, { transform: 'scale(1.08, .88)', offset: .15 }, { transform: 'translateY(-17%) scale(.95, 1.07) rotate(-5deg)', offset: .45 }, { transform: 'scale(1.07, .92)', offset: .8 }, { transform: 'none' }], { duration: 640 });
-    });
-  });
 
   /* Scoreboard: the years spin like a counter */
   const spin = (el, real, ms) => { if (calm || el.dataset.spin) return; el.dataset.spin = 1; const t0 = performance.now(); (function f(t) { const k = (t - t0) / ms; if (k >= 1) { el.textContent = real; delete el.dataset.spin; return; } el.textContent = [...real].map((c, i) => /\d/.test(c) && i / real.length > k - .15 ? Math.random() * 10 | 0 : c).join(''); requestAnimationFrame(f); })(t0); };
@@ -114,33 +148,8 @@
 
   /* Capsules open by themselves on phones, when they reach the middle of the screen */
   if (matchMedia('(hover: none)').matches) { const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('open', e.isIntersecting)), { rootMargin: '-28% 0px -30%' }); $$('.work li a').forEach(a => io.observe(a)); }
+  $$('.work li a').forEach(a => a.addEventListener('click', () => { $('.capsule', a).style.viewTransitionName = 'capsule'; })); /* the capsule flies into the project page */
   $$('.bit').forEach(b => b.addEventListener('click', () => { if (b.getAnimations().some(a => a.id === 'gone') || calm) return; burst(middle(b), 18, 130); b.animate([{ scale: 1.25 }, { scale: 0, offset: .08 }, { scale: 0, offset: .7 }, { scale: 1.2, offset: .88 }, { scale: 1 }], { duration: 1900, id: 'gone' }); }));
-
-  /* Pictures lean toward the cursor */
-  if (!calm) $$('.formats .shot, .pages .shot').forEach(s => {
-    s.style.transition = 'transform .25s ease-out';
-    s.addEventListener('pointermove', e => { const r = s.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5, k = Math.min(1, 420 / r.width); s.style.transform = `perspective(900px) rotateX(${-y * 13 * k}deg) rotateY(${x * 15 * k}deg) scale(1.02)`; });
-    for (const n of ['pointerleave', 'pointercancel']) s.addEventListener(n, () => { s.style.transform = ''; });
-  });
-
-  /* Hanging posters: drag the rail and they swing */
-  $$('.row').forEach(row => {
-    const shots = $$('.shot', row).map((el, i) => ({ el, a: 0, v: 0, k: 40 + i % 3 * 9 })); let x = row.scrollLeft, on = false, last = 0, from = null, slide = 0;
-    const step = t => {
-      const dt = Math.min(.03, (t - last) / 1000); last = t; let busy = false;
-      if (from === null && Math.abs(slide) > .5) { row.scrollLeft -= slide; slide *= .94; busy = true; }
-      for (const s of shots) { s.v += (-s.a * s.k - s.v * 2.2) * dt; s.a = clamp(s.a + s.v * dt, -13, 13); s.el.style.transform = `rotate(${s.a}deg)`; if (Math.abs(s.a) + Math.abs(s.v) > .1) busy = true; }
-      if (busy) requestAnimationFrame(step); else on = false;
-    };
-    const go = () => { if (on || calm) return; on = true; last = performance.now(); requestAnimationFrame(step); };
-    row.addEventListener('scroll', () => { const d = row.scrollLeft - x; x = row.scrollLeft; for (const s of shots) s.v = clamp(s.v + d * .9, -70, 70); go(); }, { passive: true });
-    shots.forEach(s => s.el.addEventListener('pointerenter', () => { if (from === null) { s.v += 28; go(); } }));
-    row.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { from = e.clientX; slide = 0; } });
-    addEventListener('pointermove', e => { if (from === null) return; if (!row.classList.contains('drag') && Math.abs(e.clientX - from) < 6) return; row.classList.add('drag'); slide = e.clientX - from; row.scrollLeft -= slide; from = e.clientX; });
-    addEventListener('pointerup', () => { if (from === null) return; from = null; if (row.classList.contains('drag')) { setTimeout(() => row.classList.remove('drag')); go(); } });
-    row.addEventListener('dragstart', e => e.preventDefault());
-    once(row, () => { for (const s of shots) s.v = 45; go(); });
-  });
 
   /* Feedback, translated: one at a time */
   {

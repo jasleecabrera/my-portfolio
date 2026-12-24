@@ -2,22 +2,22 @@
   "redirects": [
     {
       "source": "/posters.html",
-      "destination": "/#posters",
+      "destination": "/#work",
       "permanent": false
     },
     {
       "source": "/graphics.html",
-      "destination": "/#graphics",
+      "destination": "/#work",
       "permanent": false
     },
     {
       "source": "/brochures.html",
-      "destination": "/#brochures",
+      "destination": "/#work",
       "permanent": false
     },
     {
       "source": "/campaigns.html",
-      "destination": "/#campaigns",
+      "destination": "/#work",
       "permanent": false
     },
     {

@@ -2,6 +2,9 @@
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   $('#year').textContent = new Date().getFullYear();
 
+  /* Coming back from a project page: land right on the work, then turn smooth scrolling on */
+  addEventListener('load', () => document.fonts.ready.then(() => { const to = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (to) to.scrollIntoView(); requestAnimationFrame(() => document.documentElement.classList.add('ready')); }));
+
   /* Image viewer */
   const viewer = $('#viewer'), img = $('#viewImg');
   let set = [], at = 0;
@@ -16,7 +19,8 @@
   img.addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 40) go(at - Math.sign(d)); });
 
   /* Drag between the wireframe and the finished claw */
-  const split = $('.split'), cut = split.querySelector('input');
+  const split = $('.split'); if (!split) return; /* the rest is for the home page */
+  const cut = split.querySelector('input');
   cut.addEventListener('input', () => split.style.setProperty('--cut', cut.value + '%'));
 
   /* The tools: balls that fall into the tray and can be thrown */

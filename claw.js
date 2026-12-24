@@ -470,7 +470,7 @@
     await run(200, t => { open = t * .35; }); scene.attach(box); held = false; inBin = true;
     fall = { x: box.position.x, y: box.position.y, z: 0, roll: box.rotation.z, vx: vx * .5, vy: 0, vz: 0, spin: 0, out: false, k: 1 };
     const landed = new Promise(ok => { fall.ok = ok; }); run(260, t => { open = .35 + ease(t) * .65; }); await landed;
-    say('TAP THE BALL', p.name.toUpperCase(), 'win'); info.textContent = 'You got: ' + p.name; go.setAttribute('aria-label', 'See the ' + p.name.toLowerCase()); go.href = p.link.getAttribute('href'); go.hidden = false; hopV = 9;
+    say('TAP THE BALL', p.name.toUpperCase(), 'win'); info.textContent = 'You got: ' + p.name; go.setAttribute('aria-label', 'Open ' + p.link.textContent); go.href = p.link.getAttribute('href'); go.hidden = false; hopV = 9;
     await slide(park, 700 + Math.abs(goal - park) * 80); await run(300, t => { open = mix(1, IDLE, ease(t)); });
     busy = false; grab.disabled = false;
   }
