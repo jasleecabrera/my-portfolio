@@ -7,9 +7,9 @@
   const once = (el, fn, o) => new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { io.disconnect(); fn(); } }, { threshold: .5, ...o }).observe(el);
   const middle = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 
-  /* Scrolling rocks every gacha ball: it rolls a little the way the page moves, then settles. The floating ones turn more, the one with me in it less. */
+  /* Scrolling rocks every gacha ball: it rolls a little the way the page moves, then settles. The floating ones turn more. */
   if (!calm) {
-    const shelf = $$('.work li .capsule'), balls = $$('.capsule, .bit, .unboxed').map((el, i) => ({ el, i, inside: $('.cards', el), floats: el.matches('.bit'), max: el.matches('.bit') ? 42 : el.matches('.unboxed') ? 5 : 22, pull: 62 + i * 7 % 5 * 6, a: 0, v: 0, seen: false }));
+    const shelf = $$('.work li .capsule'), balls = $$('.capsule, .bit').map((el, i) => ({ el, i, inside: $('.cards', el), floats: el.matches('.bit'), max: el.matches('.bit') ? 42 : 22, pull: 62 + i * 7 % 5 * 6, a: 0, v: 0, seen: false }));
     const io = new IntersectionObserver(es => es.forEach(e => { balls.find(b => b.el === e.target).seen = e.isIntersecting; })); balls.forEach(b => io.observe(b.el));
     const show = (b, turn) => {
       if (b.floats) { b.el.style.transform = turn ? `rotate(${turn}deg)` : ''; return; } /* its bobbing already uses rotate */
@@ -94,15 +94,13 @@
   /* ---------- From here on: the home page only ---------- */
   if (!$('.hero')) return;
 
-  /* About: duck into the capsule, close it, pop out again */
+  /* About: duck behind the row of brands, then come up with a new word */
   const hello = $('.hello'), words = ['hello', 'kumusta', 'sale!', 'joke lang', 'tara!']; let said = 0;
   $('.tap').addEventListener('click', e => {
-    const who = $('.who img'), lid = $('.unboxed .lid'); if (who.getAnimations().some(a => a.id === 'pop')) return;
+    const who = $('.who img'); if (who.getAnimations().some(a => a.id === 'pop')) return;
     const say = () => { hello.textContent = words[++said % words.length]; };
     if (calm) { say(); return; }
-    who.animate([{}, { transform: 'translateY(105%)', offset: .28 }, { transform: 'translateY(105%)', offset: .55, easing: 'cubic-bezier(.2, 1.500, .4, 1)' }, {}], { duration: 1700, easing: 'ease-in', id: 'pop' });
-    lid.animate([{}, { translate: '0 0', rotate: '0deg', offset: .32 }, { translate: '0 0', rotate: '0deg', offset: .52, easing: 'cubic-bezier(.2, 1.400, .4, 1)' }, {}], { duration: 1700, easing: 'ease-in' });
-    move($('.unboxed'), [{ transform: 'none' }, { transform: 'rotate(-3deg)' }, { transform: 'rotate(3deg)' }, { transform: 'rotate(-3deg)' }, { transform: 'none' }], { delay: 560, duration: 380 });
+    who.animate([{}, { transform: 'translateY(105%)', offset: .28 }, { transform: 'translateY(105%)', offset: .55, easing: 'cubic-bezier(.2, .9, .3, 1)' }, {}], { duration: 1700, easing: 'ease-in', id: 'pop' });
     move(hello, [{ scale: 1 }, { scale: 0, offset: .15 }, { scale: 0, offset: .75 }, { scale: 1.15, offset: .9 }, { scale: 1 }], { duration: 1700 });
     setTimeout(say, 960);
   });
